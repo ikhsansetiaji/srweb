@@ -8,6 +8,7 @@ use App\Models\CafeModel;
 use App\Models\UserModel;
 use App\Services\QueueService;
 use App\Services\SpotifyService;
+use App\Services\AggregateQueueService;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -371,6 +372,11 @@ class SongRequestController extends BaseController
 
         // Get full queue dengan priority dan fifo
         $queue = $this->queueService->getFullQueue($cafeId);
+        $aggregateEnabled = AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false);
+        $queue['aggregate_enabled'] = $aggregateEnabled;
+        $queue['aggregates'] = $aggregateEnabled
+            ? (new AggregateQueueService())->getWaitingSongAggregates($cafeId)
+            : [];
 
         // Add now_playing
         $currentlyPlaying = $this->requestModel->getCurrentlyPlaying($cafeId);
@@ -543,4 +549,3 @@ class SongRequestController extends BaseController
         ]);
     }
 }
-

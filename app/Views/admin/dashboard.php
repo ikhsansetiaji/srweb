@@ -70,6 +70,9 @@
     .queue-card .card-header { background: #fff; border-bottom: 1px solid #f0f0f0; border-radius: 12px 12px 0 0 !important; padding: 16px 20px; }
     .queue-item { border-radius: 8px !important; margin-bottom: 6px; border: 1px solid #f0f0f0 !important; transition: background 0.15s; }
     .queue-item:hover { background: #fafafa; }
+    .aggregate-item { border: 1px solid #eef2f7; border-radius: 10px; }
+    .aggregate-rank { width: 30px; height: 30px; flex: 0 0 30px; }
+    .aggregate-total { color: #047857; font-size: 0.95rem; font-weight: 800; white-space: nowrap; }
     .stat-card { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.15s; }
     .stat-card:hover { transform: translateY(-2px); }
 
@@ -229,12 +232,12 @@
 
             <!-- Aggregate toggle -->
             <div class="form-check form-switch mb-0">
-                <input class="form-check-input" type="checkbox" role="switch" id="aggregateSwitch" <?= (!empty($cafe['aggregate_enabled']) ? 'checked' : '') ?> onclick="toggleAggregate(event)">
+                <input class="form-check-input" type="checkbox" role="switch" id="aggregateSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? 'checked' : '') ?> onclick="toggleAggregate(event)">
                 <label class="form-check-label small fw-bold" style="color: rgba(255,255,255,0.7);" for="aggregateSwitch">
                     <i class="fas fa-layer-group text-info me-1"></i> Aggregat
                 </label>
                 <div class="small text-muted" style="max-width: 260px;">
-                    Prioritaskan lagu berdasarkan jumlah request dan total saweran.
+                    Minimal 3 request lagu yang sama dapat unggul jika total nominalnya melebihi request terbaik lainnya.
                 </div>
             </div>
         </div>
@@ -326,6 +329,20 @@
                 </div>
                 <div class="card-body p-3" id="fifoQueueList" style="max-height: 380px; overflow-y: auto;">
                     <div class="text-center py-4 text-muted small">Antrean kosong</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4" id="aggregateQueueSection" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? '' : 'hidden') ?>>
+        <div class="col-12">
+            <div class="card queue-card">
+                <div class="card-header">
+                    <strong class="text-success"><i class="fas fa-layer-group me-1"></i> Ranking agregat lagu</strong>
+                    <div class="small text-muted mt-1">Total nominal request lagu yang sama dan masih menunggu. Peringkat dihitung ulang setelah setiap request selesai.</div>
+                </div>
+                <div class="card-body p-3" id="aggregateQueueList" style="max-height: 360px; overflow-y: auto;">
+                    <div class="text-center py-4 text-muted small">Memuat ringkasan agregat...</div>
                 </div>
             </div>
         </div>
@@ -609,7 +626,7 @@ const csrfName  = '<?= csrf_token() ?>';
 document.addEventListener('DOMContentLoaded', function() {
     const cb = document.getElementById('aggregateSwitch');
     if (!cb) return;
-    const serverValue = <?= json_encode((bool) ($cafe['aggregate_enabled'] ?? false)) ?>;
+    const serverValue = <?= json_encode(\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false)) ?>;
     cb.checked = serverValue;
 });
 let currentTrack = null;
@@ -1296,6 +1313,34 @@ function renderQueueLists(queue) {
     pendingList.innerHTML = pendingItems.length === 0
         ? '<div class="text-center py-3 text-muted small">Tidak ada request yang menunggu pembayaran</div>'
         : pendingItems.map((item, i) => queueItemHTML(item, i, 'pending')).join('');
+
+    const aggregateSection = document.getElementById('aggregateQueueSection');
+    const aggregateEnabled = queue.aggregate_enabled === true || queue.aggregate_enabled === 1 || queue.aggregate_enabled === '1';
+    if (aggregateSection) aggregateSection.hidden = !aggregateEnabled;
+    if (aggregateEnabled) renderAggregateQueue(queue.aggregates || []);
+}
+
+function renderAggregateQueue(aggregates) {
+    const list = document.getElementById('aggregateQueueList');
+    if (!list) return;
+
+    if (!aggregates.length) {
+        list.innerHTML = '<div class="text-center py-4 text-muted small"><i class="fas fa-music d-block mb-2"></i>Belum ada lagu berbayar yang sedang menunggu.</div>';
+        return;
+    }
+
+    list.innerHTML = aggregates.map((item, index) => `
+        <div class="aggregate-item d-flex align-items-center gap-3 p-3 mb-2">
+            <span class="aggregate-rank badge ${index === 0 ? 'bg-success' : 'bg-light text-dark'} rounded-circle d-flex align-items-center justify-content-center">${index + 1}</span>
+            ${item.thumbnail ? `<img src="${escapeHtml(item.thumbnail)}" alt="" width="44" height="44" class="rounded" style="object-fit:cover;">` : ''}
+            <div class="flex-grow-1 min-width-0">
+                <div class="fw-bold text-truncate">${escapeHtml(item.title || 'Judul tidak tersedia')}</div>
+                <small class="text-muted text-truncate d-block">${escapeHtml(item.artist || 'Artis tidak tersedia')}</small>
+                <small class="text-muted">${Number(item.request_count) || 0} request</small>
+            </div>
+            <div class="aggregate-total text-end">${formatCurrency(item.total_nominal)}</div>
+        </div>
+    `).join('');
 }
 
 function queueItemHTML(item, idx, type) {

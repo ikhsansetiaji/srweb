@@ -96,7 +96,8 @@ class SongRequestModel extends Model
     {
         $cafeModel = new \App\Models\CafeModel();
         $cafe = $cafeModel->find($cafeId);
-        $aggregateEnabled = !empty($cafe) && !empty($cafe['aggregate_enabled']);
+        $aggregateEnabled = !empty($cafe)
+            && AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false);
 
         if ($aggregateEnabled) {
             $aggRequest = $this->getAggregatedNextSong($cafeId);
