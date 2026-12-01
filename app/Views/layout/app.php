@@ -6,14 +6,14 @@
     <meta name="description" content="<?= $description ?? 'Song Request - Layanan Request Lagu Berbasis Saweran' ?>">
     <title><?= $title ?? 'Song Request' ?></title>
 
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/images/song-request-mark.svg') ?>">
 
-    <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Locally hosted vendor assets -->
+    <link href="<?= base_url('assets/css/bootstrap.min.css') ?>" rel="stylesheet">
+    <link href="<?= base_url('assets/css/fontawesome.min.css') ?>" rel="stylesheet">
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="<?= base_url('assets/fonts/inter-400.woff2') ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?= base_url('assets/fonts/poppins-600.woff2') ?>" as="font" type="font/woff2" crossorigin>
 
     <!-- Custom CSS -->
     <link href="<?= base_url('assets/css/style.css') ?>" rel="stylesheet">
@@ -35,7 +35,7 @@
     <nav class="navbar navbar-expand-lg navbar-sr sticky-top">
         <div class="container-lg">
             <a class="navbar-brand" href="<?= base_url('/') ?>">
-                <i class="fas fa-compact-disc text-coral"></i>
+                <img class="brand-mark" src="<?= base_url('assets/images/song-request-mark.svg') ?>" alt="">
                 <span>Song Request</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -125,7 +125,7 @@
                 <div class="col-lg-5">
                     <div class="footer-brand">
                         <h4>
-                            <i class="fas fa-music text-coral me-2"></i>Song Request
+                            <img class="brand-mark me-2" src="<?= base_url('assets/images/song-request-mark.svg') ?>" alt="">Song Request
                         </h4>
                         <p>
                             Jadikan setiap lagu sebagai bagian dari pengalaman nongkrong.
@@ -167,8 +167,7 @@
      
 
 
-    <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
 
     <!-- Global Helpers -->
     <script src="<?= base_url('assets/js/helpers.js') ?>"></script>
@@ -268,4 +267,3 @@
     <?= $this->renderSection('js') ?>
 </body>
 </html>
-

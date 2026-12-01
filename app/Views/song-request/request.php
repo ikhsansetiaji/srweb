@@ -46,7 +46,7 @@
     .search-input-wrapper .search-icon {
         position: absolute;
         left: 18px;
-        color: var(--accent-coral);
+        color: var(--accent-green);
         font-size: 1.15rem;
         pointer-events: none;
     }
@@ -57,14 +57,14 @@
         height: 56px;
         font-size: 1rem;
         border-radius: 14px;
-        border: 1.5px solid rgba(224, 90, 71, 0.2);
+        border: 1.5px solid rgba(47, 155, 69, 0.2);
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
     }
 
     .search-input-wrapper .search-spinner {
         position: absolute;
         right: 18px;
-        color: var(--accent-coral);
+        color: var(--accent-green);
         display: none;
     }
 
@@ -85,9 +85,9 @@
 
     .song-result-item:hover {
         background: var(--bg-cream-light);
-        border-color: var(--accent-coral);
+        border-color: var(--accent-green);
         transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(224, 90, 71, 0.1);
+        box-shadow: 0 6px 18px rgba(47, 155, 69, 0.1);
     }
 
     .song-result-thumb {
@@ -100,11 +100,11 @@
     }
 
     .selected-song-card {
-        background: linear-gradient(135deg, rgba(224, 90, 71, 0.04) 0%, rgba(244, 239, 234, 0.6) 100%);
-        border: 2px solid var(--accent-coral);
+        background: linear-gradient(135deg, rgba(47, 155, 69, 0.04) 0%, rgba(239, 228, 210, 0.6) 100%);
+        border: 2px solid var(--accent-green);
         border-radius: 16px;
         padding: 20px;
-        box-shadow: 0 6px 20px rgba(224, 90, 71, 0.08);
+        box-shadow: 0 6px 20px rgba(47, 155, 69, 0.08);
     }
 
     /* Queue Type Selection Cards */
@@ -122,18 +122,18 @@
     }
 
     .queue-card-option:hover {
-        border-color: rgba(224, 90, 71, 0.4);
+        border-color: rgba(47, 155, 69, 0.4);
         background: var(--bg-cream-light);
     }
 
     .queue-radio-input:checked + .queue-card-option {
-        border-color: var(--accent-coral);
+        border-color: var(--accent-green);
         background: var(--bg-cream-light);
-        box-shadow: 0 6px 20px rgba(224, 90, 71, 0.12);
+        box-shadow: 0 6px 20px rgba(47, 155, 69, 0.12);
     }
 
     .nominal-btn-pill {
-        border: 1.5px solid rgba(224, 90, 71, 0.25);
+        border: 1.5px solid rgba(47, 155, 69, 0.25);
         background: #FFFFFF;
         color: var(--text-dark);
         font-weight: 600;
@@ -144,11 +144,11 @@
     }
 
     .nominal-btn-pill:hover, .nominal-btn-pill.active {
-        background: var(--accent-coral);
-        border-color: var(--accent-coral);
+        background: var(--accent-green);
+        border-color: var(--accent-green);
         color: #FFFFFF;
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px var(--accent-coral-shadow);
+        box-shadow: 0 4px 12px var(--accent-green-shadow);
     }
 
     .empty-state-box {
@@ -159,7 +159,7 @@
 
     .empty-state-icon {
         font-size: 2.5rem;
-        color: var(--accent-coral);
+        color: var(--accent-green);
         opacity: 0.5;
         margin-bottom: 12px;
     }
@@ -420,6 +420,7 @@
 </div>
 
 <script>
+const defaultAlbumImage = <?= json_encode(base_url('assets/images/default-album.svg'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 let selectedSong = null;
 let searchTimeout;
 
@@ -479,7 +480,7 @@ function renderSongs(songs) {
 
     songList.innerHTML = songs.map(song => {
         const songId = song.local_id || song.id;
-        const thumb = song.thumbnail || '/assets/images/default-album.png';
+        const thumb = song.thumbnail || defaultAlbumImage;
         const songData = JSON.stringify(Object.assign({}, song, { id: songId })).replace(/'/g, '&#39;');
 
         return `
@@ -499,6 +500,11 @@ function renderSongs(songs) {
 
     // Attach click events
     document.querySelectorAll('.song-result-item').forEach(item => {
+        const image = item.querySelector('.song-result-thumb');
+        image.onerror = function() {
+            this.onerror = null;
+            this.src = defaultAlbumImage;
+        };
         item.addEventListener('click', function() {
             const song = JSON.parse(this.dataset.song);
             selectSong(song);
@@ -522,7 +528,12 @@ function selectSong(song) {
     document.getElementById('songTitle').textContent = song.title;
     document.getElementById('songArtist').textContent = song.artist;
     document.getElementById('songDuration').textContent = formatDuration(song.duration);
-    document.getElementById('songThumbnail').src = song.thumbnail || '/assets/images/default-album.png';
+    const thumbnail = document.getElementById('songThumbnail');
+    thumbnail.onerror = function() {
+        this.onerror = null;
+        this.src = defaultAlbumImage;
+    };
+    thumbnail.src = song.thumbnail || defaultAlbumImage;
     
     document.getElementById('selectedSongInfo').style.display = 'block';
     searchInput.value = '';

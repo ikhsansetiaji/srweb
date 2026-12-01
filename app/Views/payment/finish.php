@@ -51,7 +51,7 @@ $cfg = [
 
             <?php if ($status === 'success'): ?>
             <!-- Status Antrean Section (Dipisahkan secara eksplisit) -->
-            <div class="p-3 mb-4 text-start rounded-3 border" style="background: rgba(224, 90, 71, 0.04); border-color: rgba(224, 90, 71, 0.2) !important;">
+            <div class="p-3 mb-4 text-start rounded-3 border" style="background: rgba(47, 155, 69, 0.04); border-color: rgba(47, 155, 69, 0.2) !important;">
                 <div class="d-flex align-items-center gap-2 mb-1">
                     <span class="badge badge-coral" style="font-size:0.7rem;">STATUS ANTREAN</span>
                     <strong class="text-dark small">Antrean Prioritas Aktif</strong>

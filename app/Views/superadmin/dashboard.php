@@ -6,14 +6,14 @@
     .sa-wrapper {
         display: flex;
         min-height: calc(100vh - 56px);
-        background: #f4f6fb;
+        background: #EFE4D2;
     }
 
     /* Sidebar */
     .sa-sidebar {
         width: 240px;
         flex-shrink: 0;
-        background: #1a1a2e;
+        background: #2B1B13;
         padding: 24px 0;
         position: sticky;
         top: 56px;
@@ -30,7 +30,7 @@
     }
     .sa-sidebar-brand .brand-icon {
         width: 36px; height: 36px;
-        background: linear-gradient(135deg, #e53935, #ff5252);
+        background: linear-gradient(135deg, #2F9B45, #247B37);
         border-radius: 8px;
         display: flex; align-items: center; justify-content: center;
         color: #fff; font-size: 1rem;
@@ -48,7 +48,7 @@
         transition: all 0.2s; text-decoration: none;
     }
     .sa-nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); text-decoration: none; }
-    .sa-nav-item.active { color: #fff; background: rgba(229,57,53,0.15); border-left-color: #e53935; }
+    .sa-nav-item.active { color: #fff; background: rgba(47,155,69,0.15); border-left-color: #2F9B45; }
     .sa-nav-item i { width: 18px; text-align: center; font-size: 0.9rem; }
     .sa-nav-section {
         padding: 16px 20px 6px;
@@ -69,7 +69,7 @@
         margin-bottom: 28px;
     }
     .sa-page-header h1 {
-        font-size: 1.5rem; font-weight: 700; color: #1a1a2e; margin: 0 0 4px;
+        font-size: 1.5rem; font-weight: 700; color: #2B1B13; margin: 0 0 4px;
     }
     .sa-page-header p { color: #6b7280; font-size: 0.85rem; margin: 0; }
     .sa-badge-live {
@@ -102,7 +102,7 @@
         display: flex; align-items: center; justify-content: center;
         font-size: 1.1rem; margin-bottom: 14px;
     }
-    .sa-stat-value { font-size: 1.65rem; font-weight: 800; color: #1a1a2e; margin: 0 0 2px; }
+    .sa-stat-value { font-size: 1.65rem; font-weight: 800; color: #2B1B13; margin: 0 0 2px; }
     .sa-stat-label { font-size: 0.78rem; color: #6b7280; margin: 0; }
     .sa-stat-sub { font-size: 0.72rem; color: #9ca3af; margin-top: 4px; }
 
@@ -120,11 +120,11 @@
         display: flex; align-items: center; justify-content: space-between;
     }
     .sa-card-header h5 {
-        font-size: 0.9rem; font-weight: 700; color: #1a1a2e; margin: 0;
+        font-size: 0.9rem; font-weight: 700; color: #2B1B13; margin: 0;
         display: flex; align-items: center; gap: 8px;
     }
     .sa-card-header .badge-count {
-        background: #fee2e2; color: #e53935;
+        background: #EAF5EB; color: #2F9B45;
         font-size: 0.7rem; font-weight: 700;
         padding: 2px 7px; border-radius: 10px;
     }
@@ -171,8 +171,8 @@
     /* Withdrawal filter bar */
     .wd-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
     .wd-filter-btn { padding: 5px 14px; border-radius: 20px; font-size: 0.76rem; font-weight: 600; border: 1px solid #e5e7eb; background: #f9fafb; color: #6b7280; cursor: pointer; transition: all 0.15s; }
-    .wd-filter-btn:hover { border-color: #1a1a2e; color: #1a1a2e; }
-    .wd-filter-btn.active { background: #1a1a2e; color: #fff; border-color: #1a1a2e; }
+    .wd-filter-btn:hover { border-color: #2B1B13; color: #2B1B13; }
+    .wd-filter-btn.active { background: #2B1B13; color: #fff; border-color: #2B1B13; }
 
     /* Tabs */
     .sa-tabs { display: flex; gap: 4px; margin-bottom: 20px; }
@@ -180,7 +180,7 @@
         padding: 7px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
         cursor: pointer; border: none; background: #f3f4f6; color: #6b7280; transition: all 0.15s;
     }
-    .sa-tab.active { background: #1a1a2e; color: #fff; }
+    .sa-tab.active { background: #2B1B13; color: #fff; }
 
     /* Tab panes */
     .tab-pane { display: none; }
@@ -189,7 +189,7 @@
     /* Toast */
     .sa-toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
     .sa-toast {
-        background: #1a1a2e; color: #fff;
+        background: #2B1B13; color: #fff;
         padding: 12px 18px; border-radius: 10px;
         font-size: 0.82rem; font-weight: 500;
         box-shadow: 0 8px 24px rgba(0,0,0,0.2);
@@ -197,7 +197,7 @@
         animation: slideUp 0.3s ease;
         border-left: 3px solid #10b981;
     }
-    .sa-toast.error { border-left-color: #e53935; }
+    .sa-toast.error { border-left-color: #dc2626; }
     @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     /* Loading skeleton */
@@ -211,10 +211,10 @@
         background: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 440px;
         box-shadow: 0 20px 60px rgba(0,0,0,0.2);
     }
-    .sa-modal h5 { font-size: 1rem; font-weight: 700; color: #1a1a2e; margin: 0 0 6px; }
+    .sa-modal h5 { font-size: 1rem; font-weight: 700; color: #2B1B13; margin: 0 0 6px; }
     .sa-modal p { font-size: 0.82rem; color: #6b7280; margin: 0 0 16px; }
     .sa-modal textarea { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; font-size: 0.83rem; resize: vertical; min-height: 90px; }
-    .sa-modal textarea:focus { outline: none; border-color: #e53935; box-shadow: 0 0 0 3px rgba(229,57,53,0.1); }
+    .sa-modal textarea:focus { outline: none; border-color: #2F9B45; box-shadow: 0 0 0 3px rgba(47,155,69,0.1); }
     .sa-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
 
     /* ===== RESPONSIVE MOBILE ===== */
@@ -309,7 +309,7 @@
         display: none;
         align-items: center;
         justify-content: space-between;
-        background: #1a1a2e;
+        background: #2B1B13;
         padding: 10px 16px;
         position: sticky;
         top: 56px;
@@ -317,7 +317,7 @@
         border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .sa-mobile-topbar .brand { color: #fff; font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
-    .sa-mobile-topbar .brand i { color: #e53935; }
+    .sa-mobile-topbar .brand i { color: #2F9B45; }
     .sa-hamburger {
         background: rgba(255,255,255,0.08);
         border: none; border-radius: 8px; padding: 6px 10px;

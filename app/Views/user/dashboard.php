@@ -5,14 +5,14 @@
     body { background: #F4EFEA; color: #34373C; }
 
     .user-hero {
-        background: linear-gradient(135deg, #E05A47 0%, #FF6347 100%);
+        background: linear-gradient(135deg, #2F9B45 0%, #247B37 100%);
         border-radius: 20px;
         padding: 40px;
         color: #fff;
         position: relative;
         overflow: hidden;
         margin-bottom: 30px;
-        box-shadow: 0 8px 25px rgba(224, 90, 71, 0.15);
+        box-shadow: 0 8px 25px rgba(47, 155, 69, 0.15);
     }
     .user-hero::before {
         content: '';
@@ -29,7 +29,7 @@
 
     .stat-card {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.12);
+        border: 1px solid rgba(47, 155, 69, 0.12);
         border-radius: 16px;
         padding: 20px;
         text-align: center;
@@ -38,13 +38,13 @@
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
     }
     .stat-card:hover { transform: translateY(-3px); }
-    .stat-card .stat-icon { font-size: 1.6rem; margin-bottom: 8px; color: #E05A47; }
-    .stat-card .stat-value { font-size: 1.5rem; font-weight: 700; color: #E05A47; }
+    .stat-card .stat-icon { font-size: 1.6rem; margin-bottom: 8px; color: #2F9B45; }
+    .stat-card .stat-value { font-size: 1.5rem; font-weight: 700; color: #2F9B45; }
     .stat-card .stat-label { font-size: 0.8rem; color: #666; }
 
     .cafe-card-sr {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.12);
+        border: 1px solid rgba(47, 155, 69, 0.12);
         border-radius: 16px;
         padding: 20px;
         color: #34373C;
@@ -53,16 +53,16 @@
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
     }
     .cafe-card-sr:hover {
-        border-color: #E05A47;
+        border-color: #2F9B45;
         transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(224, 90, 71, 0.15);
+        box-shadow: 0 8px 25px rgba(47, 155, 69, 0.15);
     }
     .cafe-card-sr h6 { font-weight: 700; margin-bottom: 6px; color: #34373C; }
     .cafe-card-sr .meta { font-size: 0.85rem; color: #666; }
 
     .history-item {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.1);
+        border: 1px solid rgba(47, 155, 69, 0.1);
         border-radius: 12px;
         padding: 14px 18px;
         color: #34373C;
@@ -88,7 +88,7 @@
         color: #34373C;
         margin-bottom: 20px;
     }
-    .section-title i { color: #E05A47; }
+    .section-title i { color: #2F9B45; }
 </style>
 <?= $this->endSection() ?>
 
@@ -159,7 +159,7 @@
                         <div class="col-sm-6">
                             <a href="/song-request/request?cafe_id=<?= $cafe['id'] ?>" class="text-decoration-none">
                                 <div class="cafe-card-sr">
-                                    <h6><i class="fas fa-mug-hot me-2" style="color:#FF4500"></i><?= esc($cafe['nama_kafe']) ?></h6>
+                                    <h6><i class="fas fa-mug-hot me-2" style="color:#2F9B45"></i><?= esc($cafe['nama_kafe']) ?></h6>
                                     <p class="meta mb-2"><i class="fas fa-map-marker-alt me-1"></i><?= esc($cafe['alamat']) ?></p>
                                     <span class="badge bg-danger text-white">
                                         <i class="fas fa-play-circle me-1"></i>Request Lagu

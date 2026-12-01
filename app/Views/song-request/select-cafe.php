@@ -33,7 +33,7 @@
 
     .search-input-sr {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.15);
+        border: 1px solid rgba(47, 155, 69, 0.15);
         border-radius: 50px;
         color: #34373C;
         padding: 18px 25px 18px 60px;
@@ -44,8 +44,8 @@
 
     .search-input-sr:focus {
         background: #ffffff;
-        border-color: #E05A47;
-        box-shadow: 0 10px 30px rgba(224, 90, 71, 0.15);
+        border-color: #2F9B45;
+        box-shadow: 0 10px 30px rgba(47, 155, 69, 0.15);
         outline: none;
     }
 
@@ -60,7 +60,7 @@
 
     .cafe-card {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.12);
+        border: 1px solid rgba(47, 155, 69, 0.12);
         border-radius: 20px;
         color: #34373C;
         transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -73,8 +73,8 @@
 
     .cafe-card:hover {
         transform: translateY(-5px);
-        border-color: #E05A47;
-        box-shadow: 0 15px 35px rgba(224, 90, 71, 0.15);
+        border-color: #2F9B45;
+        box-shadow: 0 15px 35px rgba(47, 155, 69, 0.15);
     }
 
     .cafe-card-body {
@@ -88,8 +88,8 @@
         width: 60px;
         height: 60px;
         border-radius: 14px;
-        background: linear-gradient(135deg, #F4EFEA 0%, #E05A47 100%);
-        border: 1px solid rgba(224, 90, 71, 0.15);
+        background: linear-gradient(135deg, #F8F3EA 0%, #EFE4D2 100%);
+        border: 1px solid rgba(47, 155, 69, 0.15);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -116,7 +116,7 @@
     }
 
     .cafe-meta i {
-        color: #E05A47;
+        color: #2F9B45;
         margin-top: 3px;
         width: 16px;
     }
@@ -126,7 +126,7 @@
     }
 
     .btn-select-cafe {
-        background: #E05A47;
+        background: #2F9B45;
         color: #fff;
         border: none;
         border-radius: 12px;
@@ -141,7 +141,7 @@
 
     .btn-select-cafe:hover {
         background: #d9533f;
-        box-shadow: 0 5px 15px rgba(224, 90, 71, 0.3);
+        box-shadow: 0 5px 15px rgba(47, 155, 69, 0.3);
         color: #fff;
     }
 
@@ -155,7 +155,7 @@
     .empty-state i {
         font-size: 3.5rem;
         margin-bottom: 20px;
-        color: #E05A47;
+        color: #2F9B45;
     }
 
     .empty-state h5 {

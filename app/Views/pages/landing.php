@@ -1,9 +1,5 @@
 <?= $this->extend('layout/app') ?>
 
-<?= $this->section('css') ?>
-<link href="<?= base_url('assets/css/landingbaru.css') ?>" rel="stylesheet">
-<?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
 
 <!-- Hero Section -->

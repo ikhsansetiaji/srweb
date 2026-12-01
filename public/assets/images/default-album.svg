@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Album">
+  <rect width="160" height="160" rx="20" fill="#EFE4D2"/>
+  <circle cx="80" cy="80" r="52" fill="#2B1B13"/>
+  <circle cx="80" cy="80" r="34" fill="none" stroke="#EFE4D2" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="80" cy="80" r="20" fill="#2F9B45"/>
+  <circle cx="80" cy="80" r="5" fill="#EFE4D2"/>
+  <path d="M108 35v34.5a11 11 0 1 1-5-9.2V45l22-6v25.5a11 11 0 1 1-5-9.2V33z" fill="#EFE4D2"/>
+</svg>

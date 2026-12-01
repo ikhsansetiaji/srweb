@@ -1,32 +1,41 @@
 /* ============================================
    SONG REQUEST KAFE SMALL SPACE — DESIGN SYSTEM
-   Theme: Warm Cream (#F4EFEA) & Coral (#E05A47)
+   Theme: Warm Sand (#EFE4D2), Espresso (#2B1B13) & Leaf Green (#2F9B45)
    ============================================ */
 
 :root {
+    --bs-primary: #2F9B45;
+    --bs-primary-rgb: 47, 155, 69;
+    --bs-success: #2F9B45;
+    --bs-success-rgb: 47, 155, 69;
+    --bs-body-color: #2B1B13;
+    --bs-body-bg: #EFE4D2;
+    --bs-link-color: #247B37;
+    --bs-link-hover-color: #1D642D;
+
     /* Primary Color Tokens */
-    --bg-cream: #F4EFEA;
-    --bg-cream-light: #FAF7F4;
-    --bg-cream-dark: #EDE6DF;
+    --bg-cream: #EFE4D2;
+    --bg-cream-light: #F8F3EA;
+    --bg-cream-dark: #E3D6C3;
     
-    --accent-coral: #E05A47;
-    --accent-coral-hover: #C94B39;
-    --accent-coral-active: #B33D2D;
-    --accent-coral-light: rgba(224, 90, 71, 0.08);
-    --accent-coral-border: rgba(224, 90, 71, 0.16);
-    --accent-coral-shadow: rgba(224, 90, 71, 0.22);
+    --accent-green: #2F9B45;
+    --accent-green-hover: #247B37;
+    --accent-green-active: #1D642D;
+    --accent-green-light: rgba(47, 155, 69, 0.08);
+    --accent-green-border: rgba(47, 155, 69, 0.16);
+    --accent-green-shadow: rgba(47, 155, 69, 0.18);
 
     /* Text & Neutral Tokens */
-    --text-dark: #34373C;
-    --text-secondary: #575E66;
-    --text-muted: #7E8691;
-    --card-bg: #FFFFFF;
-    --border-color: rgba(224, 90, 71, 0.12);
-    --border-subtle: #F0EAE3;
+    --text-dark: #2B1B13;
+    --text-secondary: #5D5148;
+    --text-muted: #766B62;
+    --card-bg: #FFFDFA;
+    --border-color: rgba(43, 27, 19, 0.12);
+    --border-subtle: #E8DECF;
 
     /* Semantic Status Tokens */
-    --status-success: #10B981;
-    --status-success-bg: #ECFDF5;
+    --status-success: #2F9B45;
+    --status-success-bg: #EAF5EB;
     --status-warning: #F59E0B;
     --status-warning-bg: #FFFBEB;
     --status-danger: #EF4444;
@@ -42,18 +51,73 @@
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.03);
     --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.04);
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.06);
-    --shadow-coral: 0 8px 24px var(--accent-coral-shadow);
+    --shadow-green: 0 8px 24px var(--accent-green-shadow);
 }
 
 /* ============================================
    Global Reset & Base
    ============================================ */
 
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter-400.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter-500.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter-600.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter-700.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/poppins-500.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/poppins-600.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/poppins-700.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html {
@@ -65,6 +129,7 @@ html {
 body {
     background-color: var(--bg-cream);
     color: var(--text-dark);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.6;
     overflow-x: hidden;
     min-height: 100vh;
@@ -81,19 +146,23 @@ h1, h2, h3, h4, h5, h6 {
     letter-spacing: -0.02em;
 }
 
+button, input, select, textarea {
+    font: inherit;
+}
+
 p {
     line-height: 1.65;
     color: var(--text-secondary);
 }
 
 a {
-    color: var(--accent-coral);
+    color: var(--accent-green);
     text-decoration: none;
     transition: all 0.25s ease;
 }
 
 a:hover {
-    color: var(--accent-coral-hover);
+    color: var(--accent-green-hover);
 }
 
 /* ============================================
@@ -118,8 +187,20 @@ a:hover {
     letter-spacing: -0.02em;
 }
 
+.navbar-sr .brand-mark {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+}
+
+.footer-brand .brand-mark {
+    width: 28px;
+    height: 28px;
+    vertical-align: -5px;
+}
+
 .navbar-sr .navbar-brand i {
-    color: var(--accent-coral);
+    color: var(--accent-green);
 }
 
 .navbar-sr .nav-link {
@@ -132,12 +213,12 @@ a:hover {
 }
 
 .navbar-sr .nav-link:hover {
-    color: var(--accent-coral) !important;
-    background: var(--accent-coral-light);
+    color: var(--accent-green) !important;
+    background: var(--accent-green-light);
 }
 
 .navbar-sr .nav-link.active {
-    color: var(--accent-coral) !important;
+    color: var(--accent-green) !important;
     font-weight: 600;
 }
 
@@ -159,8 +240,8 @@ a:hover {
 }
 
 .navbar-sr .dropdown-item:hover {
-    background: var(--accent-coral-light);
-    color: var(--accent-coral);
+    background: var(--accent-green-light);
+    color: var(--accent-green);
 }
 
 .navbar-sr .navbar-toggler {
@@ -236,36 +317,62 @@ a:hover {
 
 /* Coral primary button (replaces old generic red/orange) */
 .btn-danger, .btn-coral {
-    background: var(--accent-coral) !important;
+    background: var(--accent-green) !important;
     color: #FFFFFF !important;
-    border: 1px solid var(--accent-coral) !important;
-    box-shadow: 0 4px 14px var(--accent-coral-shadow);
+    border: 1px solid var(--accent-green) !important;
+    box-shadow: 0 4px 14px var(--accent-green-shadow);
+}
+
+.btn-primary {
+    background: var(--accent-green) !important;
+    border-color: var(--accent-green) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background: var(--accent-green-hover) !important;
+    border-color: var(--accent-green-hover) !important;
+}
+
+.btn-outline-primary {
+    color: var(--accent-green) !important;
+    border-color: var(--accent-green) !important;
+}
+
+.btn-outline-primary:hover {
+    background: var(--accent-green) !important;
+    color: #FFFFFF !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--accent-green);
+    border-color: var(--accent-green);
 }
 
 .btn-danger:hover, .btn-coral:hover {
-    background: var(--accent-coral-hover) !important;
-    border-color: var(--accent-coral-hover) !important;
+    background: var(--accent-green-hover) !important;
+    border-color: var(--accent-green-hover) !important;
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px var(--accent-coral-shadow);
+    box-shadow: 0 8px 20px var(--accent-green-shadow);
     color: #FFFFFF !important;
 }
 
 .btn-danger:active, .btn-coral:active {
-    background: var(--accent-coral-active) !important;
+    background: var(--accent-green-active) !important;
     transform: translateY(0);
 }
 
 .btn-outline-danger, .btn-coral-outline {
     background: transparent !important;
-    color: var(--accent-coral) !important;
-    border: 1.5px solid var(--accent-coral) !important;
+    color: var(--accent-green) !important;
+    border: 1.5px solid var(--accent-green) !important;
 }
 
 .btn-outline-danger:hover, .btn-coral-outline:hover {
-    background: var(--accent-coral) !important;
+    background: var(--accent-green) !important;
     color: #FFFFFF !important;
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px var(--accent-coral-shadow);
+    box-shadow: 0 6px 18px var(--accent-green-shadow);
 }
 
 .btn-secondary-custom {
@@ -277,8 +384,8 @@ a:hover {
 
 .btn-secondary-custom:hover {
     background: var(--bg-cream-light);
-    color: var(--accent-coral);
-    border-color: var(--accent-coral);
+    color: var(--accent-green);
+    border-color: var(--accent-green);
     transform: translateY(-2px);
 }
 
@@ -311,7 +418,7 @@ a:hover {
 
 .form-control, .form-select {
     background-color: #FFFFFF;
-    border: 1.5px solid rgba(224, 90, 71, 0.18);
+    border: 1.5px solid rgba(43, 27, 19, 0.16);
     border-radius: 10px;
     padding: 10px 16px;
     font-size: 0.95rem;
@@ -321,8 +428,8 @@ a:hover {
 
 .form-control:focus, .form-select:focus {
     background-color: #FFFFFF;
-    border-color: var(--accent-coral);
-    box-shadow: 0 0 0 3.5px var(--accent-coral-light);
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 3.5px var(--accent-green-light);
     outline: none;
     color: var(--text-dark);
 }
@@ -341,7 +448,7 @@ a:hover {
 
 .input-group-text {
     background-color: var(--bg-cream-light);
-    border: 1.5px solid rgba(224, 90, 71, 0.18);
+    border: 1.5px solid rgba(43, 27, 19, 0.16);
     color: var(--text-secondary);
     border-radius: 10px;
 }
@@ -358,9 +465,9 @@ a:hover {
 }
 
 .badge-coral {
-    background: var(--accent-coral-light);
-    color: var(--accent-coral);
-    border: 1px solid var(--accent-coral-border);
+    background: var(--accent-green-light);
+    color: var(--accent-green);
+    border: 1px solid var(--accent-green-border);
 }
 
 .badge-success-subtle {
@@ -397,7 +504,7 @@ a:hover {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-coral);
+    background: var(--accent-green);
 }
 
 /* ============================================
@@ -405,11 +512,11 @@ a:hover {
    ============================================ */
 
 .text-danger, .text-coral {
-    color: var(--accent-coral) !important;
+    color: var(--accent-green) !important;
 }
 
 .bg-danger, .bg-coral {
-    background-color: var(--accent-coral) !important;
+    background-color: var(--accent-green) !important;
 }
 
 .bg-cream {
@@ -475,7 +582,7 @@ a:hover {
 }
 
 .footer-sr .footer-links a:hover {
-    color: var(--accent-coral);
+    color: var(--accent-green);
     padding-left: 4px;
 }
 

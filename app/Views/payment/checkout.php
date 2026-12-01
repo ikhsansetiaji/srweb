@@ -7,7 +7,8 @@ $nominal   = (int)($req['nominal']   ?? 0);
 $title     = $req['title']           ?? 'Lagu';
 $artist    = $req['artist']          ?? '-';
 $cafeName  = $req['nama_kafe']       ?? '-';
-$thumbnail = $req['thumbnail']       ?? '/assets/images/default-album.png';
+$defaultAlbumImage = base_url('assets/images/default-album.svg');
+$thumbnail = !empty($req['thumbnail']) ? $req['thumbnail'] : $defaultAlbumImage;
 $requestId = (int)($req['id']        ?? 0);
 $cafeId    = (int)($req['cafe_id']   ?? 0);
 $guestName = $req['guest_name']      ?? 'Anonim';
@@ -40,9 +41,9 @@ $isSandbox = !env('MIDTRANS_IS_PRODUCTION', false);
             </div>
 
             <div class="d-flex gap-3 align-items-center mb-3 pb-3 border-bottom">
-                <img src="<?= esc($thumbnail) ?>" alt="cover"
+                <img src="<?= esc($thumbnail, 'attr') ?>" alt="cover"
                      style="width:68px;height:68px;object-fit:cover;border-radius:10px"
-                     onerror="this.src='/assets/images/default-album.png'">
+                     onerror="this.onerror=null;this.src='<?= esc($defaultAlbumImage, 'attr') ?>'">
                 <div class="min-width-0">
                     <div class="fw-bold text-dark text-truncate"><?= esc($title) ?></div>
                     <div class="text-muted small text-truncate"><?= esc($artist) ?></div>

@@ -3,7 +3,11 @@
    ============================================ */
 
 * {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+    font-family: 'Poppins', sans-serif;
 }
 
 body {
@@ -16,11 +20,11 @@ html {
 }
 
 :root {
-    --primary: #FF4500;
-    --primary-dark: #FF4500;
+    --primary: #2F9B45;
+    --primary-dark: #247B37;
     --secondary: #6c757d;
-    --dark: #333333;
-    --light: #F5F5DC;
+    --dark: #2B1B13;
+    --light: #EFE4D2;
 }
 
 /* ============================================
@@ -31,14 +35,14 @@ html {
     min-height: 100vh;
     background:
         radial-gradient(circle at top left,
-            rgba(224, 90, 71, .15),
+            rgba(47, 155, 69, .15),
             transparent 35%),
 
         radial-gradient(circle at bottom right,
-            rgba(224, 90, 71, .12),
+            rgba(47, 155, 69, .12),
             transparent 30%),
 
-        #F4EFEA;
+        #EFE4D2;
 
     position: relative;
     display: flex;
@@ -54,7 +58,7 @@ html {
     right: -10%;
     width: 500px;
     height: 500px;
-    background: radial-gradient(circle, rgba(255, 69, 0, 0.15) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(47, 155, 69, 0.15) 0%, transparent 70%);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -80,14 +84,14 @@ html {
     font-size: clamp(3rem, 7vw, 5.8rem);
     font-weight: 800;
     line-height: 1.15;
-    color: #34373C;
+    color: #2B1B13;
     text-align: center;
     margin: 0 auto 24px auto;
 }
 
 .hero-title span {
     display: block;
-    color: #E05A47;
+    color: #2F9B45;
 }
 
 .hero-center {
@@ -108,7 +112,7 @@ html {
 }
 
 .typewriter-text {
-    color: #FF4500;
+    color: #2F9B45;
     font-weight: 600;
     font-size: 1.3rem;
     letter-spacing: 1px;
@@ -127,7 +131,7 @@ html {
     display: inline-block;
     width: 3px;
     height: 1em;
-    background-color: #FF4500;
+    background-color: #2F9B45;
     margin-left: 4px;
     animation: blink 0.7s infinite;
     vertical-align: middle;
@@ -138,13 +142,13 @@ html {
     0%,
     49%,
     100% {
-        background-color: #FF4500;
+        background-color: #2F9B45;
         opacity: 1;
     }
 
     50%,
     99% {
-        background-color: #FF4500;
+        background-color: #2F9B45;
         opacity: 0;
     }
 }
@@ -166,7 +170,7 @@ html {
 
 .hero-cta .btn-danger:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(255, 69, 0, 0.4);
+    box-shadow: 0 10px 25px rgba(47, 155, 69, 0.4);
 }
 
 .hero-cta .btn-outline-light:hover {
@@ -176,7 +180,7 @@ html {
 }
 
 .btn-primary-custom {
-    background: #E05A47;
+    background: #2F9B45;
     color: white;
     padding: 16px 32px;
     border-radius: 999px;
@@ -186,12 +190,12 @@ html {
 
 .btn-primary-custom:hover {
     transform: translateY(-3px);
-    background: #D9533F;
+    background: #247B37;
 }
 
 .btn-secondary-custom {
     background: white;
-    color: #34373C;
+    color: #2B1B13;
     padding: 16px 32px;
     border-radius: 999px;
     text-decoration: none;
@@ -200,7 +204,7 @@ html {
 
 .music-float {
     position: absolute;
-    color: rgba(224, 90, 71, .12);
+    color: rgba(47, 155, 69, .12);
     pointer-events: none;
     animation: floatMusic 12s linear infinite;
 }
@@ -268,12 +272,12 @@ html {
     0%,
     100% {
         transform: scale(1);
-        box-shadow: 0 15px 50px rgba(255, 69, 0, 0.5);
+        box-shadow: 0 15px 50px rgba(47, 155, 69, 0.5);
     }
 
     50% {
         transform: scale(1.05);
-        box-shadow: 0 20px 70px rgba(255, 69, 0, 0.7);
+        box-shadow: 0 20px 70px rgba(47, 155, 69, 0.7);
     }
 }
 
@@ -284,13 +288,13 @@ html {
 /*cara kerja*/
 .how-section {
     padding: 120px 0;
-    background: #F5F5F5;
+    background: #F8F3EA;
 }
 
 .how-title {
     font-size: 3rem;
     font-weight: 800;
-    color: #34373C;
+    color: #2B1B13;
     margin-bottom: 16px;
 }
 
@@ -322,17 +326,17 @@ html {
 .how-card:hover {
     transform: translateY(-8px);
     box-shadow:
-        0 20px 40px rgba(224, 90, 71, .12);
+        0 20px 40px rgba(47, 155, 69, .12);
 }
 
 .how-card i {
     font-size: 42px;
-    color: #E05A47;
+    color: #2F9B45;
     margin-bottom: 20px;
 }
 
 .how-number {
-    color: #E05A47;
+    color: #2F9B45;
     font-weight: 700;
     margin-bottom: 20px;
     letter-spacing: 2px;
@@ -340,7 +344,7 @@ html {
 
 .how-arrow {
     font-size: 40px;
-    color: #E05A47;
+    color: #2F9B45;
     font-weight: 700;
 }
 
@@ -368,20 +372,20 @@ html {
     padding: 120px 0;
     background:
         radial-gradient(circle at top left,
-            rgba(224, 90, 71, .15),
+            rgba(47, 155, 69, .15),
             transparent 35%),
 
         radial-gradient(circle at bottom right,
-            rgba(224, 90, 71, .12),
+            rgba(47, 155, 69, .12),
             transparent 30%),
 
-        #F4EFEA;
+        #EFE4D2;
     position: relative;
     overflow: hidden;
 }
 
 .features h2 {
-    color: #34373C;
+    color: #2B1B13;
     font-weight: 800;
     margin-bottom: 16px;
 }
@@ -402,7 +406,7 @@ html {
 
 .feature-box {
     background: #FFFFFF;
-    border: 1px solid rgba(224, 90, 71, .08);
+    border: 1px solid rgba(47, 155, 69, .08);
     border-radius: 28px;
     padding: 40px;
     transition: .35s ease;
@@ -413,9 +417,9 @@ html {
 .feature-box:hover {
     transform:
         translateY(-10px);
-    border-color: #E05A47;
+    border-color: #2F9B45;
     box-shadow:
-        0 20px 45px rgba(224, 90, 71, .15);
+        0 20px 45px rgba(47, 155, 69, .15);
 }
 
 .feature-emoji {
@@ -428,13 +432,13 @@ html {
     border-radius: 18px;
     background:
         linear-gradient(135deg,
-            rgba(224, 90, 71, .15),
-            rgba(224, 90, 71, .05));
+            rgba(47, 155, 69, .15),
+            rgba(47, 155, 69, .05));
     margin-bottom: 24px;
 }
 
 .feature-box h4 {
-    color: #34373C;
+    color: #2B1B13;
     font-weight: 700;
     margin-bottom: 14px;
     line-height: 1.4;
@@ -470,21 +474,21 @@ html {
 }
 
 .partner-card {
-    background: #F4EFEA;
+    background: #EFE4D2;
     border-radius: 24px;
     padding: 32px;
     text-align: center;
     transition: .3s;
-    border: 1px solid rgba(224, 90, 71, .08);
+    border: 1px solid rgba(47, 155, 69, .08);
 }
 
 .partner-card:hover {
     transform: translateY(-6px);
-    border-color: #E05A47;
+    border-color: #2F9B45;
 }
 
 .partner-card h5 {
-    color: #34373C;
+    color: #2B1B13;
     font-weight: 700;
     margin-bottom: 8px;
 }
@@ -535,7 +539,7 @@ html {
 
 .faq-section {
     padding: 120px 0;
-    background: #F4EFEA;
+    background: #EFE4D2;
 }
 
 .faq-wrapper {
@@ -560,13 +564,13 @@ html {
     padding: 24px 28px;
     font-weight: 600;
     font-size: 1.05rem;
-    color: #34373C;
+    color: #2B1B13;
     background: #fff;
 }
 
 .accordion-button:not(.collapsed) {
     background: #fff;
-    color: #E05A47;
+    color: #2F9B45;
     box-shadow: none;
 }
 
@@ -606,14 +610,14 @@ CTA SECTION
 .cta-card {
     background:
         radial-gradient(circle at top right,
-            rgba(224, 90, 71, .18),
+            rgba(47, 155, 69, .18),
             transparent 35%),
 
         radial-gradient(circle at bottom left,
-            rgba(224, 90, 71, .12),
+            rgba(47, 155, 69, .12),
             transparent 30%),
 
-        #34373C;
+        #2B1B13;
 
     border-radius: 36px;
     padding: 80px 40px;
@@ -655,7 +659,7 @@ CTA SECTION
 }
 
 .btn-cta-primary {
-    background: #E05A47;
+    background: #2F9B45;
     color: white;
     text-decoration: none;
     padding: 16px 30px;
@@ -665,7 +669,7 @@ CTA SECTION
 }
 
 .btn-cta-primary:hover {
-    background: #D9533F;
+    background: #247B37;
     transform: translateY(-3px);
     color: white;
 }
@@ -753,15 +757,15 @@ CTA SECTION
    ============================================ */
 
 .navbar {
-    background: rgba(244, 239, 234, 0.85);
+    background: rgba(239, 228, 210, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(224, 90, 71, 0.08);
+    border-bottom: 1px solid rgba(47, 155, 69, 0.08);
     transition: all 0.3s ease;
 }
 
 .navbar-brand {
-    color: #F5F5DC !important;
+    color: #2B1B13 !important;
     font-weight: 700;
     letter-spacing: -0.5px;
 }
@@ -771,31 +775,31 @@ CTA SECTION
 }
 
 .navbar-brand i {
-    color: #E05A47;
+    color: #2F9B45;
 }
 
 .nav-link {
-    color: #3D4147 !important;
+    color: #2B1B13 !important;
     font-weight: 500;
     position: relative;
 }
 
 .nav-link:hover {
-    color: #E05A47 !important;
+    color: #2F9B45 !important;
 }
 
 .nav-item .btn-danger {
-    background: linear-gradient(135deg, #FF4500 0%, #FF6347 100%);
+    background: linear-gradient(135deg, #2F9B45 0%, #247B37 100%);
     border: none;
 }
 
 .nav-item .btn-danger:hover {
-    background: linear-gradient(135deg, #E63E00 0%, #FF5030 100%);
+    background: linear-gradient(135deg, #247B37 0%, #247B37 100%);
 }
 
 /*tambahan*/
 .navbar.scrolled {
-    background: rgba(244, 239, 234, 0.95);
+    background: rgba(239, 228, 210, 0.95);
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
 }
 
@@ -806,7 +810,7 @@ CTA SECTION
     bottom: -4px;
     width: 0;
     height: 2px;
-    background: #E05A47;
+    background: #2F9B45;
     transition: 0.3s;
 }
 
@@ -822,14 +826,14 @@ CTA SECTION
     margin-top: 120px;
     background:
         radial-gradient(circle at top left,
-            rgba(224, 90, 71, .15),
+            rgba(47, 155, 69, .15),
             transparent 30%),
 
         radial-gradient(circle at bottom right,
-            rgba(224, 90, 71, .10),
+            rgba(47, 155, 69, .10),
             transparent 35%),
 
-        #34373C;
+        #2B1B13;
 
     color: white;
     position: relative;
@@ -847,13 +851,13 @@ CTA SECTION
     background:
         linear-gradient(90deg,
             transparent,
-            rgba(224, 90, 71, .5),
+            rgba(47, 155, 69, .5),
             transparent);
 }
 
 .footer-brand h4 {
     font-weight: 800;
-    color: #F5F5DC;
+    color: #EFE4D2;
     margin-bottom: 16px;
 }
 
@@ -886,7 +890,7 @@ CTA SECTION
 }
 
 .footer-links a:hover {
-    color: #E05A47;
+    color: #2F9B45;
     padding-left: 4px;
 }
 

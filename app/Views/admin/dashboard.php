@@ -32,11 +32,11 @@
     .track-detail-card .track-artist { color: rgba(255,255,255,0.6); font-size: 0.95rem; }
     .track-detail-card .track-meta { color: rgba(255,255,255,0.45); font-size: 0.8rem; }
     .track-detail-card img { border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
-    .badge-priority { background: linear-gradient(135deg, #e53935, #ff5252); color: #fff; }
+    .badge-priority { background: linear-gradient(135deg, #2F9B45, #247B37); color: #fff; }
     .badge-fifo { background: linear-gradient(135deg, #f9a825, #ffc107); color: #333; }
     .btn-action { border-radius: 8px; font-weight: 600; font-size: 0.82rem; padding: 8px 14px; }
     .btn-done { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; }
-    .btn-done:hover { background: rgba(255,82,82,0.3); border-color: #ff5252; color: #ff5252; }
+    .btn-done:hover { background: rgba(47, 155, 69,0.3); border-color: #247B37; color: #247B37; }
     .btn-skip { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); }
     .btn-skip:hover { background: rgba(255,255,255,0.15); color: #fff; }
     .btn-spotify-open { background: #1DB954; border: none; color: #fff; }
@@ -48,7 +48,7 @@
     .empty-player .spotify-icon { font-size: 3rem; color: #1DB954; margin-bottom: 16px; }
     .empty-player p { margin: 0 0 16px; font-size: 1rem; }
     .btn-play-first {
-        background: linear-gradient(135deg, #e53935, #ff5252);
+        background: linear-gradient(135deg, #2F9B45, #247B37);
         border: none; color: #fff; padding: 12px 32px; border-radius: 50px;
         font-weight: 700; font-size: 1rem; letter-spacing: 0.3px;
         box-shadow: 0 4px 20px rgba(229,57,53,0.4);
@@ -170,7 +170,7 @@
     }
     .finance-nav-pills .nav-link.active {
         color: #ffffff !important;
-        background: #e53935 !important;
+        background: #2F9B45 !important;
         box-shadow: 0 4px 12px rgba(229, 57, 53, 0.25);
     }
     .finance-nav-pills .nav-link.active i {
@@ -195,12 +195,12 @@
     }
     .pagination .page-link:hover {
         background: #f8fafc;
-        color: #e53935;
+        color: #2F9B45;
         border-color: #cbd5e1;
     }
     .pagination .page-item.active .page-link {
-        background: #e53935 !important;
-        border-color: #e53935 !important;
+        background: #2F9B45 !important;
+        border-color: #2F9B45 !important;
         color: #ffffff !important;
         box-shadow: 0 2px 8px rgba(229, 57, 53, 0.3);
     }
@@ -619,6 +619,7 @@
 </div>
 
 <script>
+const defaultAlbumImage = <?= json_encode(base_url('assets/images/default-album.svg'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 const cafeId = <?= esc($cafe['id']) ?>;
 const csrfToken = '<?= csrf_hash() ?>';
 const csrfName  = '<?= csrf_token() ?>';
@@ -1259,7 +1260,7 @@ function updateTrackDetail() {
 
     card.innerHTML = `
         <div class="d-flex align-items-center gap-3 flex-wrap">
-            <img src="${currentTrack.thumbnail || '/assets/images/default-album.png'}" alt="" width="64" height="64" style="object-fit:cover;">
+            <img src="${currentTrack.thumbnail || defaultAlbumImage}" alt="" width="64" height="64" style="object-fit:cover;" onerror="this.onerror=null;this.src='<?= esc(base_url('assets/images/default-album.svg'), 'attr') ?>'">
             <div class="flex-grow-1" style="min-width: 180px;">
                 <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                     ${qBadge}

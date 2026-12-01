@@ -11,7 +11,7 @@
 
     .profile-card {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.12);
+        border: 1px solid rgba(47, 155, 69, 0.12);
         border-radius: 16px;
         color: #34373C;
         padding: 40px;
@@ -23,7 +23,7 @@
         display: flex;
         align-items: center;
         gap: 24px;
-        border-bottom: 1px solid rgba(224, 90, 71, 0.12);
+        border-bottom: 1px solid rgba(47, 155, 69, 0.12);
         padding-bottom: 30px;
         margin-bottom: 30px;
     }
@@ -32,14 +32,14 @@
         width: 90px;
         height: 90px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #E05A47 0%, #FF6347 100%);
+        background: linear-gradient(135deg, #2F9B45 0%, #247B37 100%);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 2.5rem;
         font-weight: 700;
         color: #fff;
-        box-shadow: 0 8px 20px rgba(224, 90, 71, 0.3);
+        box-shadow: 0 8px 20px rgba(47, 155, 69, 0.3);
     }
 
     .profile-info h3 {
@@ -50,9 +50,9 @@
     }
 
     .profile-info .role-badge {
-        background: rgba(224, 90, 71, 0.1);
-        color: #E05A47;
-        border: 1px solid rgba(224, 90, 71, 0.2);
+        background: rgba(47, 155, 69, 0.1);
+        color: #2F9B45;
+        border: 1px solid rgba(47, 155, 69, 0.2);
         padding: 4px 12px;
         border-radius: 50px;
         font-size: 0.8rem;
@@ -68,8 +68,8 @@
 
     .stat-box {
         flex: 1;
-        background: rgba(224, 90, 71, 0.03);
-        border: 1px solid rgba(224, 90, 71, 0.08);
+        background: rgba(47, 155, 69, 0.03);
+        border: 1px solid rgba(47, 155, 69, 0.08);
         border-radius: 12px;
         padding: 20px;
         text-align: center;
@@ -78,7 +78,7 @@
     .stat-box .value {
         font-size: 1.8rem;
         font-weight: 700;
-        color: #E05A47;
+        color: #2F9B45;
         margin-bottom: 4px;
     }
 
@@ -101,7 +101,7 @@
 
     .form-control-sr {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.12);
+        border: 1px solid rgba(47, 155, 69, 0.12);
         border-radius: 10px;
         color: #34373C;
         padding: 12px 16px;
@@ -112,19 +112,19 @@
 
     .form-control-sr:focus {
         background: #ffffff;
-        border-color: #E05A47;
+        border-color: #2F9B45;
         outline: none;
-        box-shadow: 0 0 0 3px rgba(224, 90, 71, 0.25);
+        box-shadow: 0 0 0 3px rgba(47, 155, 69, 0.25);
     }
 
     .form-control-sr:disabled {
         opacity: 0.55;
-        background: rgba(224, 90, 71, 0.03);
+        background: rgba(47, 155, 69, 0.03);
         cursor: not-allowed;
     }
 
     .btn-save-profile {
-        background: #E05A47;
+        background: #2F9B45;
         color: #fff;
         border: none;
         font-weight: 600;
@@ -139,7 +139,7 @@
     .btn-save-profile:hover {
         background: #d9533f;
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(224, 90, 71, 0.3);
+        box-shadow: 0 5px 15px rgba(47, 155, 69, 0.3);
     }
 </style>
 <?= $this->endSection() ?>

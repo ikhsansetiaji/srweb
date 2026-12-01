@@ -6,7 +6,7 @@
     
     .history-card {
         background: #ffffff;
-        border: 1px solid rgba(224, 90, 71, 0.12);
+        border: 1px solid rgba(47, 155, 69, 0.12);
         border-radius: 16px;
         color: #34373C;
         padding: 30px;
@@ -32,8 +32,8 @@
     }
 
     .table-sr th {
-        background: rgba(224, 90, 71, 0.03);
-        border-bottom: 2px solid rgba(224, 90, 71, 0.12);
+        background: rgba(47, 155, 69, 0.03);
+        border-bottom: 2px solid rgba(47, 155, 69, 0.12);
         padding: 12px 16px;
         font-weight: 600;
         text-align: left;
@@ -45,7 +45,7 @@
 
     .table-sr td {
         padding: 16px;
-        border-bottom: 1px solid rgba(224, 90, 71, 0.08);
+        border-bottom: 1px solid rgba(47, 155, 69, 0.08);
         vertical-align: middle;
     }
 
@@ -91,9 +91,9 @@
     }
 
     .btn-action-view {
-        background: rgba(224, 90, 71, 0.05);
-        color: #E05A47;
-        border: 1px solid rgba(224, 90, 71, 0.15);
+        background: rgba(47, 155, 69, 0.05);
+        color: #2F9B45;
+        border: 1px solid rgba(47, 155, 69, 0.15);
         padding: 6px 14px;
         font-size: 0.8rem;
         border-radius: 8px;
@@ -102,9 +102,9 @@
     }
 
     .btn-action-view:hover {
-        background: #E05A47;
+        background: #2F9B45;
         color: #fff;
-        border-color: #E05A47;
+        border-color: #2F9B45;
     }
 
     .empty-state {
@@ -116,7 +116,7 @@
     .empty-state i {
         font-size: 3rem;
         margin-bottom: 15px;
-        color: #E05A47;
+        color: #2F9B45;
     }
 </style>
 <?= $this->endSection() ?>

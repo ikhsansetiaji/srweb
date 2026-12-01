@@ -10,14 +10,14 @@
         align-items: center;
         justify-content: center;
         padding: 24px 16px;
-        background: radial-gradient(ellipse at 60% 20%, rgba(229,57,53,0.12) 0%, transparent 60%),
+        background: radial-gradient(ellipse at 60% 20%, rgba(47,155,69,0.12) 0%, transparent 60%),
                     radial-gradient(ellipse at 20% 80%, rgba(26,26,46,0.8) 0%, transparent 60%),
                     #0f0f1a;
     }
     .vd-card {
         width: 100%;
         max-width: 460px;
-        background: #1a1a2e;
+        background: #2B1B13;
         border-radius: 20px;
         overflow: hidden;
         box-shadow: 0 24px 80px rgba(0,0,0,0.5);
@@ -26,17 +26,17 @@
     .vd-header {
         padding: 36px 36px 28px;
         text-align: center;
-        background: linear-gradient(135deg, rgba(229,57,53,0.15) 0%, transparent 60%);
+        background: linear-gradient(135deg, rgba(47,155,69,0.15) 0%, transparent 60%);
         border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .vd-shield-icon {
         width: 72px; height: 72px;
-        background: linear-gradient(135deg, #e53935, #ff5252);
+        background: linear-gradient(135deg, #2F9B45, #247B37);
         border-radius: 18px;
         display: inline-flex; align-items: center; justify-content: center;
         font-size: 1.8rem; color: #fff;
         margin-bottom: 18px;
-        box-shadow: 0 8px 24px rgba(229,57,53,0.35);
+        box-shadow: 0 8px 24px rgba(47,155,69,0.35);
         animation: float 3s ease-in-out infinite;
     }
     @keyframes float {
@@ -60,7 +60,7 @@
         display: flex; align-items: center; gap: 12px;
     }
     .vd-device-info i {
-        color: #e53935; font-size: 1.2rem; flex-shrink: 0;
+        color: #2F9B45; font-size: 1.2rem; flex-shrink: 0;
     }
     .vd-device-info span { color: rgba(255,255,255,0.55); font-size: 0.8rem; line-height: 1.4; }
     .vd-device-info strong { color: rgba(255,255,255,0.85); }
@@ -75,8 +75,8 @@
     }
     .vd-email-badge .email {
         color: #fff; font-size: 0.92rem; font-weight: 600;
-        background: rgba(229,57,53,0.12);
-        border: 1px solid rgba(229,57,53,0.25);
+        background: rgba(47,155,69,0.12);
+        border: 1px solid rgba(47,155,69,0.25);
         border-radius: 8px;
         padding: 6px 14px;
         display: inline-block;
@@ -87,14 +87,14 @@
         width: 100%;
         padding: 12px;
         border-radius: 10px;
-        background: linear-gradient(135deg, #e53935, #ff5252);
+        background: linear-gradient(135deg, #2F9B45, #247B37);
         color: #fff; font-size: 0.88rem; font-weight: 700;
         border: none; cursor: pointer;
         transition: all 0.2s;
         margin-bottom: 20px;
         display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .btn-send-otp:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(229,57,53,0.4); }
+    .btn-send-otp:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(47,155,69,0.4); }
     .btn-send-otp:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     /* OTP Input */
@@ -114,12 +114,12 @@
         font-family: 'Courier New', monospace;
     }
     .otp-digit:focus {
-        border-color: #e53935;
-        background: rgba(229,57,53,0.08);
-        box-shadow: 0 0 0 3px rgba(229,57,53,0.15);
+        border-color: #2F9B45;
+        background: rgba(47,155,69,0.08);
+        box-shadow: 0 0 0 3px rgba(47,155,69,0.15);
     }
-    .otp-digit.filled { border-color: rgba(229,57,53,0.5); color: #ff5252; }
-    .otp-digit.error { border-color: #e53935; background: rgba(229,57,53,0.1); animation: shake 0.4s; }
+    .otp-digit.filled { border-color: rgba(47,155,69,0.5); color: #247B37; }
+    .otp-digit.error { border-color: #dc2626; background: rgba(220,38,38,0.1); animation: shake 0.4s; }
     @keyframes shake {
         0%, 100% { transform: translateX(0); }
         25% { transform: translateX(-6px); }
@@ -130,7 +130,7 @@
     .otp-timer {
         text-align: center; color: rgba(255,255,255,0.4); font-size: 0.78rem; margin-bottom: 16px;
     }
-    .otp-timer span { color: #ff5252; font-weight: 700; }
+    .otp-timer span { color: #247B37; font-weight: 700; }
 
     /* Trust checkbox */
     .trust-check {
@@ -141,7 +141,7 @@
         padding: 12px 14px; margin-bottom: 20px; cursor: pointer;
     }
     .trust-check input[type="checkbox"] {
-        width: 18px; height: 18px; accent-color: #e53935; flex-shrink: 0; cursor: pointer;
+        width: 18px; height: 18px; accent-color: #2F9B45; flex-shrink: 0; cursor: pointer;
     }
     .trust-check label {
         color: rgba(255,255,255,0.65); font-size: 0.8rem; cursor: pointer; line-height: 1.4;
@@ -169,7 +169,7 @@
     }
     .vd-alert.show { display: flex; align-items: center; gap: 8px; }
     .vd-alert.success { background: rgba(5,150,105,0.15); color: #34d399; border: 1px solid rgba(5,150,105,0.25); }
-    .vd-alert.error   { background: rgba(229,57,53,0.15);  color: #f87171; border: 1px solid rgba(229,57,53,0.25); }
+    .vd-alert.error   { background: rgba(47,155,69,0.15);  color: #f87171; border: 1px solid rgba(47,155,69,0.25); }
 
     /* Resend */
     .otp-resend {
@@ -180,7 +180,7 @@
         font-size: 0.78rem; cursor: not-allowed;
         transition: all 0.2s;
     }
-    .otp-resend button.active { color: #ff5252; cursor: pointer; }
+    .otp-resend button.active { color: #247B37; cursor: pointer; }
     .otp-resend button.active:hover { text-decoration: underline; }
 
     /* Footer */
