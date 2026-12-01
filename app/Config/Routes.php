@@ -159,6 +159,8 @@ $routes->group('api', static function ($routes) {
 
         // Public endpoints - Cafes
         $routes->get('cafes', 'API\CafeController::index');
+        $routes->post('cafes/(:num)/aggregate', 'API\CafeController::toggleAggregate/$1');
+        $routes->put('cafes/(:num)/aggregate', 'API\CafeController::toggleAggregate/$1');
         
         // Protected endpoints (require auth token)
         $routes->post('song-request/create', 'API\SongRequestController::create');

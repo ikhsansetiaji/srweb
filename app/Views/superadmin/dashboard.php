@@ -766,6 +766,13 @@
                 <label for="new_cafe_desc" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Deskripsi (Opsional)</label>
                 <textarea class="form-control form-control-sm" id="new_cafe_desc" name="deskripsi" rows="2" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;resize:vertical;" placeholder="Deskripsi singkat kafe..."></textarea>
             </div>
+
+            <div class="mb-3">
+                <label for="new_cafe_logo" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Logo Kafe (Opsional)</label>
+                <input type="file" class="form-control form-control-sm" id="new_cafe_logo" name="logo" accept="image/jpeg,image/png,image/webp">
+                <div class="form-text text-muted small">JPG, PNG, atau WebP; maksimal 2 MB.</div>
+                <img id="new_cafe_logo_preview" alt="Pratinjau logo kafe" class="mt-2 rounded" style="display:none;width:76px;height:76px;object-fit:cover;">
+            </div>
             
             <div class="mb-3">
                 <label for="new_cafe_phone" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nomor Telepon / WA</label>
@@ -1677,21 +1684,25 @@ document.getElementById('createCafeForm').addEventListener('submit', async funct
     btn.textContent = 'Menyimpan...';
 
     const formData = new FormData(this);
-    const data = Object.fromEntries(formData);
-    
-    if (!data.is_active_now) {
-        data.is_active_now = '0';
+    formData.append(csrfName, csrfToken);
+    if (!formData.get('is_active_now')) {
+        formData.set('is_active_now', '0');
     }
 
     try {
-        const res = await postData('superadmin/cafe-create', data);
+        const res = await fetch(BASE + 'superadmin/cafe-create', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: formData
+        });
         const json = await res.json();
         if (json.success) {
             toast(json.message || 'Kafe berhasil dibuat!');
             closeCreateCafeModal();
             setTimeout(() => location.reload(), 1000);
         } else {
-            toast(json.message || 'Gagal menyimpan kafe', true);
+            const validationErrors = json.errors ? Object.values(json.errors).join(' ') : '';
+            toast(validationErrors || json.message || 'Gagal menyimpan kafe', true);
         }
     } catch(e) {
         toast('Error: ' + e.message, true);
@@ -1699,6 +1710,18 @@ document.getElementById('createCafeForm').addEventListener('submit', async funct
         btn.disabled = false;
         btn.textContent = 'Simpan Kafe';
     }
+});
+
+document.getElementById('new_cafe_logo').addEventListener('change', function() {
+    const preview = document.getElementById('new_cafe_logo_preview');
+    const file = this.files && this.files[0];
+    if (!file) {
+        preview.removeAttribute('src');
+        preview.style.display = 'none';
+        return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
 });
 
 // Close modal on click overlay

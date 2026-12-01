@@ -611,4 +611,56 @@ a:hover {
     .card {
         border-radius: var(--radius-md);
     }
+
+    .footer-sr {
+        padding: 36px 0 20px;
+        margin-top: 40px;
+    }
+
+    .footer-sr .footer-bottom {
+        margin-top: 28px;
+    }
+
+    .modal-dialog {
+        margin: 12px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    body {
+        font-size: 14px;
+    }
+
+    .container,
+    .container-fluid,
+    .container-lg {
+        --bs-gutter-x: 1.25rem;
+    }
+
+    .btn:not(.btn-sm):not(.btn-lg) {
+        min-height: 42px;
+    }
+
+    .modal-dialog {
+        margin: 8px;
+    }
+
+    .modal-content {
+        border-radius: var(--radius-md) !important;
+    }
+
+    .footer-sr .footer-brand p {
+        max-width: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

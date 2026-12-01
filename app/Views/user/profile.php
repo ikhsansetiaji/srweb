@@ -141,6 +141,71 @@
         transform: translateY(-2px);
         box-shadow: 0 5px 15px rgba(47, 155, 69, 0.3);
     }
+
+    @media (max-width: 767.98px) {
+        .profile-card {
+            padding: 24px;
+        }
+        .profile-header {
+            gap: 16px;
+            padding-bottom: 22px;
+            margin-bottom: 22px;
+        }
+        .profile-avatar {
+            width: 72px;
+            height: 72px;
+            flex: 0 0 72px;
+            font-size: 2rem;
+        }
+        .profile-info h3 {
+            font-size: 1.2rem;
+            overflow-wrap: anywhere;
+        }
+        .stats-row {
+            gap: 12px;
+        }
+        .stat-box {
+            padding: 16px 12px;
+        }
+        .stat-box .value {
+            font-size: 1.4rem;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .profile-card {
+            padding: 18px 16px;
+        }
+        .profile-card > .d-flex {
+            align-items: flex-start !important;
+            gap: 12px;
+        }
+        .profile-header {
+            align-items: flex-start;
+        }
+        .profile-avatar {
+            width: 58px;
+            height: 58px;
+            flex-basis: 58px;
+            font-size: 1.6rem;
+        }
+        .stats-row {
+            flex-direction: column;
+            gap: 10px;
+        }
+        .stat-box {
+            padding: 14px;
+        }
+        .profile-actions {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+        .profile-actions .btn,
+        .profile-actions .btn-save-profile {
+            width: 100%;
+        }
+    }
 </style>
 <?= $this->endSection() ?>
 
@@ -186,8 +251,12 @@
                 </div>
                 <div class="stat-box">
                     <div class="value">Rp <?= number_format($totalSpent, 2, ',', '.') ?></div>
-                    <div class="label">Total Saweran</div>
+                    <div class="label">Pembayaran Berhasil</div>
                 </div>
+                <a href="/user/history" class="stat-box text-decoration-none">
+                    <div class="value"><?= esc($pendingPayments ?? 0) ?></div>
+                    <div class="label">Perlu Pembayaran</div>
+                </a>
             </div>
 
             <!-- Form Edit -->
@@ -265,7 +334,7 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap">
+                <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap profile-actions">
                     <button type="button" class="btn btn-outline-danger rounded-pill px-4" id="testEmailBtn">
                         <i class="fas fa-paper-plane me-2"></i>Kirim Email Percobaan
                     </button>

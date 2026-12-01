@@ -35,7 +35,7 @@ class SongRequestModel extends Model
      */
     public function getRequestWithDetails(int $requestId): ?array
     {
-        return $this->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail, cafes.nama_kafe, cafes.id as cafe_id')
+        return $this->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail, cafes.nama_kafe, cafes.logo as cafe_logo, cafes.id as cafe_id')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
             ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
             ->find($requestId);

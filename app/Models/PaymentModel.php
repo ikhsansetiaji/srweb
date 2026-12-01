@@ -13,7 +13,7 @@ class PaymentModel extends Model
     protected $useSoftDeletes = false;
     protected $allowedFields = [
         'request_id', 'cafe_id', 'payment_method', 'transaction_id',
-        'external_reference', 'amount', 'payment_status', 'paid_at', 'updated_at'
+        'external_reference', 'snap_token', 'amount', 'payment_status', 'paid_at', 'updated_at'
     ];
     protected $useTimestamps = false;
 
@@ -35,12 +35,28 @@ class PaymentModel extends Model
         $data['payment_status'] = 'pending';
         $data['created_at'] = date('Y-m-d H:i:s');
 
-        // Jika sudah ada payment pending untuk request ini, return ID yang ada
-        $existing = $this->where('request_id', $data['request_id'])
-                         ->where('payment_status', 'pending')
-                         ->first();
+        $existing = $this->where('request_id', $data['request_id'])->first();
         if ($existing) {
-            return $existing['id'];
+            if ($existing['payment_status'] === 'success') {
+                return false;
+            }
+
+            if ($existing['payment_status'] === 'pending') {
+                return (int) $existing['id'];
+            }
+
+            $updated = $this->update($existing['id'], [
+                'payment_method' => $data['payment_method'],
+                'amount' => $data['amount'],
+                'payment_status' => 'pending',
+                'transaction_id' => null,
+                'external_reference' => null,
+                'snap_token' => null,
+                'paid_at' => null,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return $updated ? (int) $existing['id'] : false;
         }
 
         if ($this->insert($data)) {

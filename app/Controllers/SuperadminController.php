@@ -202,6 +202,8 @@ class SuperadminController extends BaseController
 
     public function createCafe()
     {
+        $logoFile = $this->request->getFile('logo');
+        $hasLogo = $logoFile && $logoFile->getError() !== UPLOAD_ERR_NO_FILE;
         $rules = [
             'admin_id'          => 'required|integer',
             'nama_kafe'         => 'required|string|max_length[100]',
@@ -217,6 +219,9 @@ class SuperadminController extends BaseController
             'payment_gate_token'=> 'permit_empty|string',
             'is_active_now'     => 'permit_empty|in_list[0,1,on]',
         ];
+        if ($hasLogo) {
+            $rules['logo'] = 'uploaded[logo]|is_image[logo]|mime_in[logo,image/jpeg,image/png,image/webp]|max_size[logo,2048]';
+        }
 
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
@@ -231,6 +236,42 @@ class SuperadminController extends BaseController
         $existingCafe = $this->cafeModel->where('admin_id', $adminId)->first();
         if ($existingCafe) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Admin ini sudah memiliki kafe terdaftar']);
+        }
+
+        $logoPath = null;
+        if ($hasLogo) {
+            $extension = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+            ][$logoFile->getMimeType()] ?? null;
+            if (!$extension) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'success' => false,
+                    'message' => 'Format logo harus JPG, PNG, atau WebP.',
+                ]);
+            }
+
+            $uploadPath = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'cafe-logos';
+            if (!is_dir($uploadPath) && !mkdir($uploadPath, 0755, true) && !is_dir($uploadPath)) {
+                log_message('error', 'Unable to create cafe logo upload directory: ' . $uploadPath);
+                return $this->response->setStatusCode(500)->setJSON([
+                    'success' => false,
+                    'message' => 'Folder penyimpanan logo tidak dapat dibuat.',
+                ]);
+            }
+
+            $filename = bin2hex(random_bytes(16)) . '.' . $extension;
+            try {
+                $logoFile->move($uploadPath, $filename);
+            } catch (\Throwable $e) {
+                log_message('error', 'Cafe logo upload failed: ' . $e->getMessage());
+                return $this->response->setStatusCode(500)->setJSON([
+                    'success' => false,
+                    'message' => 'Logo kafe gagal diunggah.',
+                ]);
+            }
+            $logoPath = 'uploads/cafe-logos/' . $filename;
         }
 
         $namaKafe = $this->request->getPost('nama_kafe');
@@ -252,6 +293,7 @@ class SuperadminController extends BaseController
             $cafeData = [
                 'admin_id'           => $adminId,
                 'nama_kafe'          => $namaKafe,
+                'logo'               => $logoPath,
                 'slug'               => $slug,
                 'alamat'             => $this->request->getPost('alamat'),
                 'deskripsi'          => $this->request->getPost('deskripsi'),
@@ -275,6 +317,21 @@ class SuperadminController extends BaseController
             }
 
             $cafeId = $this->cafeModel->insert($cafeData);
+
+            if (!$cafeId) {
+                $db->transRollback();
+                log_message('error', 'Manual cafe creation failed while inserting cafe data');
+                if ($logoPath) {
+                    $savedLogoPath = FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath);
+                    if (is_file($savedLogoPath) && !unlink($savedLogoPath)) {
+                        log_message('error', 'Failed to remove uploaded logo after cafe insert failure: ' . $savedLogoPath);
+                    }
+                }
+                return $this->response->setStatusCode(400)->setJSON([
+                    'success' => false,
+                    'message' => 'Gagal menyimpan data kafe.',
+                ]);
+            }
 
             if ($approved && $cafeId) {
                 $this->balanceModel->insert([
@@ -308,6 +365,9 @@ class SuperadminController extends BaseController
             log_message('error', 'Manual Cafe creation error: ' . $e->getMessage());
         }
 
+        if ($logoPath && is_file(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath))) {
+            unlink(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath));
+        }
         return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Gagal membuat kafe']);
     }
 

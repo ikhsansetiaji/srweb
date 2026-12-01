@@ -49,6 +49,9 @@ class PaymentController extends BaseController
 
         // Cek apakah sudah ada payment untuk request ini
         $existingPayment = $this->paymentService->getPaymentByRequestId($requestId);
+        if (!PaymentService::canRetryPayment($requestDetail, $existingPayment)) {
+            return redirect()->to(base_url('user/history'));
+        }
 
         return view('payment/checkout', [
             'request'         => $requestDetail,
@@ -89,6 +92,13 @@ class PaymentController extends BaseController
                 (int)$requestId
             );
 
+            if (!$snapToken) {
+                return $this->response->setStatusCode(502)->setJSON([
+                    'success' => false,
+                    'message' => 'Snap belum dapat dibuka. Request tetap tersimpan; silakan coba lagi.',
+                ]);
+            }
+
             return $this->response->setJSON([
                 'success'    => true,
                 'message'    => 'Payment created',
@@ -120,39 +130,40 @@ class PaymentController extends BaseController
     {
         $orderId = $this->request->getGet('order_id') ?? '';
         $status  = $this->request->getGet('transaction_status') ?? $this->request->getGet('status') ?? '';
-        $payment = $this->paymentService->getPaymentByOrderId($orderId);
-        $cafeId  = $payment['cafe_id'] ?? 0;
-        $isSuccess = in_array($status, ['settlement', 'capture', 'success']);
-        $isPending = in_array($status, ['pending', 'authorize']);
-        return view('payment/finish', [
-            'status'  => $isSuccess ? 'success' : ($isPending ? 'pending' : 'failed'),
-            'order_id'=> $orderId,
-            'payment' => $payment,
-            'cafe_id' => $cafeId,
-        ]);
+        return $this->renderFinishPage($orderId, $status);
     }
 
     public function pending()
     {
         $orderId = $this->request->getGet('order_id') ?? '';
-        $payment = $this->paymentService->getPaymentByOrderId($orderId);
-        return view('payment/finish', [
-            'status'  => 'pending',
-            'order_id'=> $orderId,
-            'payment' => $payment,
-            'cafe_id' => $payment['cafe_id'] ?? 0,
-        ]);
+        return $this->renderFinishPage($orderId, 'pending');
     }
 
     public function error()
     {
         $orderId = $this->request->getGet('order_id') ?? '';
+        return $this->renderFinishPage($orderId, 'failed');
+    }
+
+    private function renderFinishPage(string $orderId, string $fallbackStatus)
+    {
         $payment = $this->paymentService->getPaymentByOrderId($orderId);
+        $request = !empty($payment['request_id'])
+            ? $this->requestModel->find((int) $payment['request_id'])
+            : null;
+        $status = match ($payment['payment_status'] ?? null) {
+            'success' => 'success',
+            'failed', 'expired' => 'failed',
+            default => in_array($fallbackStatus, ['pending', 'authorize', 'settlement', 'capture', 'success'], true) ? 'pending' : 'failed',
+        };
+
         return view('payment/finish', [
-            'status'  => 'failed',
+            'status'  => $status,
             'order_id'=> $orderId,
             'payment' => $payment,
             'cafe_id' => $payment['cafe_id'] ?? 0,
+            'request_id' => $payment['request_id'] ?? null,
+            'can_retry' => !empty($request) && PaymentService::canRetryPayment($request, $payment),
         ]);
     }
 

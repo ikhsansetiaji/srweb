@@ -12,6 +12,10 @@ $thumbnail = !empty($req['thumbnail']) ? $req['thumbnail'] : $defaultAlbumImage;
 $requestId = (int)($req['id']        ?? 0);
 $cafeId    = (int)($req['cafe_id']   ?? 0);
 $guestName = $req['guest_name']      ?? 'Anonim';
+$cafeLogo = $req['cafe_logo'] ?? '';
+$cafeLogoSrc = preg_match('/^https?:\\/\\//i', $cafeLogo)
+    ? $cafeLogo
+    : base_url(ltrim($cafeLogo, '/'));
 $clientKey = env('MIDTRANS_CLIENT_KEY', '');
 $isSandbox = !env('MIDTRANS_IS_PRODUCTION', false);
 ?>
@@ -47,7 +51,14 @@ $isSandbox = !env('MIDTRANS_IS_PRODUCTION', false);
                 <div class="min-width-0">
                     <div class="fw-bold text-dark text-truncate"><?= esc($title) ?></div>
                     <div class="text-muted small text-truncate"><?= esc($artist) ?></div>
-                    <div class="text-muted small mt-1"><i class="fas fa-store me-1 text-coral"></i><?= esc($cafeName) ?></div>
+                    <div class="text-muted small mt-1">
+                        <?php if ($cafeLogo): ?>
+                            <img src="<?= esc($cafeLogoSrc, 'attr') ?>" alt="Logo <?= esc($cafeName, 'attr') ?>" style="width:20px;height:20px;object-fit:cover;border-radius:5px;vertical-align:middle;">
+                        <?php else: ?>
+                            <i class="fas fa-store me-1 text-coral"></i>
+                        <?php endif; ?>
+                        <?= esc($cafeName) ?>
+                    </div>
                 </div>
             </div>
 
@@ -77,6 +88,9 @@ $isSandbox = !env('MIDTRANS_IS_PRODUCTION', false);
         <i class="fas fa-lock me-2"></i>
         <?= $clientKey ? 'Bayar Sekarang' : 'Simulasi Bayar (Demo)' ?>
     </button>
+    <div id="paymentResumeMessage" class="alert alert-warning small d-none" role="status">
+        Pembayaran belum selesai. Request lagu Anda tetap tersimpan; tekan tombol di atas untuk membuka Snap kembali.
+    </div>
 
     <div class="text-center">
         <a href="javascript:history.back()" class="text-muted small text-decoration-none">
@@ -128,6 +142,7 @@ async function startPayment() {
                 resetBtn(btn);
             },
             onClose: function() {
+                document.getElementById('paymentResumeMessage').classList.remove('d-none');
                 resetBtn(btn);
             }
         });

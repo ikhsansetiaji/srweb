@@ -171,6 +171,53 @@ class CafeController extends ResourceController
 
         return $this->fail('Failed to reject cafe', 400);
     }
+    /**
+     * Toggle aggregate_enabled for cafe
+     * POST /api/v1/cafes/(:num)/aggregate
+     */
+    public function toggleAggregate($cafeId = null)
+    {
+        $token = $this->getBearerToken();
+        if (!$token || !$this->verifyApiToken($token)) {
+            return $this->failUnauthorized("Invalid API token");
+        }
+
+        $userId = $this->getUserIdFromToken($token);
+        if (!$userId) {
+            return $this->failUnauthorized("User not found");
+        }
+
+        $cafe = $this->cafeModel->find($cafeId);
+        if (!$cafe) {
+            return $this->failNotFound("Cafe not found");
+        }
+
+        $userModel = new \App\Models\UserModel();
+        $user = $userModel->find($userId);
+        if (!$user || ($user["role"] !== "superadmin" && (int)$cafe["admin_id"] !== $userId)) {
+            return $this->failForbidden("Unauthorized to modify this cafe");
+        }
+
+        $json = $this->request->getJSON(true) ?: [];
+        $posted = $json["aggregate_enabled"] ?? $this->request->getVar("aggregate_enabled");
+        $enabledBool = (bool) filter_var($posted, FILTER_VALIDATE_BOOLEAN);
+
+        $db = \Config\Database::connect();
+        $builder = $db->table("cafes");
+        $builder->where("id", $cafeId);
+        $builder->set("aggregate_enabled", $enabledBool ? "TRUE" : "FALSE", false);
+        $builder->set("updated_at", date("Y-m-d H:i:s"));
+
+        if ($builder->update()) {
+            return $this->respond([
+                "success" => true,
+                "message" => "Pengaturan agregat berhasil diperbarui",
+                "aggregate_enabled" => $enabledBool
+            ]);
+        }
+
+        return $this->fail("Gagal memperbarui agregat", 500);
+    }
 
     /**
      * Token helpers
@@ -198,4 +245,3 @@ class CafeController extends ResourceController
         return $userId ? (int)$userId : null;
     }
 }
-

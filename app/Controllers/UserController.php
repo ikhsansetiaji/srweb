@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\SongRequestModel;
 use App\Models\CafeModel;
 use App\Models\UserModel;
+use App\Models\PaymentModel;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -14,6 +15,7 @@ class UserController extends BaseController
     protected $requestModel;
     protected $cafeModel;
     protected $userModel;
+    protected $paymentModel;
     protected $notificationEmailService;
 
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
@@ -22,6 +24,7 @@ class UserController extends BaseController
         $this->requestModel = new SongRequestModel();
         $this->cafeModel = new CafeModel();
         $this->userModel = new UserModel();
+        $this->paymentModel = new PaymentModel();
         $this->notificationEmailService = service('notificationEmail');
     }
 
@@ -36,19 +39,40 @@ class UserController extends BaseController
 
         // Get 5 recent requests
         $recentRequests = $this->requestModel
-            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe')
+            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe, payments.payment_status')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
             ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
+            ->join('payments', 'payments.request_id = song_requests.id', 'left')
             ->where('song_requests.user_id', $userId)
             ->orderBy('song_requests.requested_at', 'DESC')
             ->limit(5)
             ->find();
+
+        $totalRequests = $this->requestModel
+            ->where('user_id', $userId)
+            ->where('status !=', 'cancelled')
+            ->countAllResults();
+        $priorityRequests = $this->requestModel
+            ->where('user_id', $userId)
+            ->where('queue_type', 'priority')
+            ->where('status !=', 'cancelled')
+            ->countAllResults();
+        $regularRequests = $this->requestModel
+            ->where('user_id', $userId)
+            ->where('queue_type', 'fifo')
+            ->where('status !=', 'cancelled')
+            ->countAllResults();
+        $pendingPayments = $this->countActionablePayments((int) $userId);
 
         $user = $this->userModel->find($userId);
 
         return view('user/dashboard', [
             'cafes' => $cafes,
             'recentRequests' => $recentRequests ?: [],
+            'totalRequests' => $totalRequests,
+            'priorityRequests' => $priorityRequests,
+            'regularRequests' => $regularRequests,
+            'pendingPayments' => $pendingPayments,
             'user' => $user,
         ]);
     }
@@ -61,9 +85,10 @@ class UserController extends BaseController
         $userId = session()->get('user_id');
 
         $requests = $this->requestModel
-            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe')
+            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe, payments.payment_status')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
             ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
+            ->join('payments', 'payments.request_id = song_requests.id', 'left')
             ->where('song_requests.user_id', $userId)
             ->orderBy('song_requests.requested_at', 'DESC')
             ->findAll();
@@ -82,17 +107,40 @@ class UserController extends BaseController
         $user = $this->userModel->find($userId);
 
         // Stats
-        $totalRequests = $this->requestModel->where('user_id', $userId)->countAllResults(false);
-        $totalSpent = $this->requestModel
-            ->selectSum('nominal')
+        $totalRequests = $this->requestModel
             ->where('user_id', $userId)
+            ->where('status !=', 'cancelled')
+            ->countAllResults();
+        $totalSpent = $this->paymentModel
+            ->selectSum('payments.amount', 'total')
+            ->join('song_requests', 'song_requests.id = payments.request_id')
+            ->where('song_requests.user_id', $userId)
+            ->where('payments.payment_status', 'success')
             ->first();
+        $pendingPayments = $this->countActionablePayments((int) $userId);
 
         return view('user/profile', [
             'user' => $user,
             'totalRequests' => $totalRequests,
-            'totalSpent' => (int)($totalSpent['nominal'] ?? 0),
+            'totalSpent' => (int)($totalSpent['total'] ?? 0),
+            'pendingPayments' => $pendingPayments,
         ]);
+    }
+
+    private function countActionablePayments(int $userId): int
+    {
+        return $this->requestModel
+            ->select('song_requests.id')
+            ->join('payments', 'payments.request_id = song_requests.id', 'left')
+            ->where('song_requests.user_id', $userId)
+            ->groupStart()
+                ->where('song_requests.status', 'pending_payment')
+                ->orGroupStart()
+                    ->where('song_requests.status', 'cancelled')
+                    ->whereIn('payments.payment_status', ['failed', 'expired'])
+                ->groupEnd()
+            ->groupEnd()
+            ->countAllResults();
     }
 
     /**

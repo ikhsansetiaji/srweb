@@ -4,6 +4,8 @@
 $status  = $status  ?? 'failed';
 $cafeId  = (int)($cafeId  ?? 0);
 $payment = $payment ?? [];
+$requestId = (int)($request_id ?? $payment['request_id'] ?? 0);
+$canRetry = (bool)($can_retry ?? false);
 
 $cfg = [
     'success' => [
@@ -76,6 +78,14 @@ $cfg = [
                 </div>
                 <?php endif; ?>
             </div>
+            <?php endif; ?>
+
+            <?php if ($canRetry && $requestId): ?>
+            <a href="<?= esc(base_url('payment/checkout?request_id=' . $requestId), 'attr') ?>"
+               class="btn btn-warning w-100 py-3 mb-2">
+                <i class="fas fa-redo me-2"></i>Tampilkan Pembayaran Lagi
+            </a>
+            <p class="small text-muted mb-3">Jika popup Snap tertutup atau transaksi dibatalkan, buka kembali pembayaran dari sini. Tidak perlu membuat request lagu baru.</p>
             <?php endif; ?>
 
             <a href="<?= $cafeId ? '/song-request/request?cafe_id=' . $cafeId : '/' ?>"

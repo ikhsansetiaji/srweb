@@ -138,6 +138,7 @@ AGENTS.md
 # Upload file dari user (lagu, gambar, dll)
 /public/uploads/*
 !/public/uploads/.gitkeep
+!/public/uploads/.htaccess
 
 # Node modules jika pakai frontend build tool
 node_modules/

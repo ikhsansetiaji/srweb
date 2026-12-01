@@ -89,6 +89,56 @@
         margin-bottom: 20px;
     }
     .section-title i { color: #2F9B45; }
+
+    @media (max-width: 767.98px) {
+        .user-hero {
+            padding: 28px 24px;
+            border-radius: 16px;
+        }
+        .user-hero h2 {
+            font-size: 1.35rem;
+        }
+        .user-hero .lead {
+            font-size: 0.92rem;
+        }
+        .user-hero-cta {
+            width: 100%;
+            margin-top: 18px;
+        }
+        .history-item {
+            padding: 12px;
+            gap: 10px;
+        }
+        .history-item .song-title,
+        .history-item .song-meta {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .user-hero {
+            padding: 22px 18px;
+            margin-bottom: 22px;
+        }
+        .user-hero h2 {
+            font-size: 1.2rem;
+        }
+        .stat-card {
+            padding: 14px 10px;
+        }
+        .stat-card .stat-value {
+            font-size: 1.25rem;
+        }
+        .stat-card .stat-label {
+            font-size: 0.72rem;
+        }
+        .section-title {
+            font-size: 1.05rem;
+        }
+        .history-item .badge-status {
+            flex: 0 0 auto;
+        }
+    }
 </style>
 <?= $this->endSection() ?>
 
@@ -102,8 +152,8 @@
                 <h2><i class="fas fa-coffee me-2"></i>Halo, <?= esc($user['name'] ?? 'Penikmat Musik') ?>!</h2>
                 <p class="lead mb-0 text-light">Temukan kafe favorit dan request lagu kesukaanmu. Musik terbaik menunggu untuk diputar!</p>
             </div>
-            <div class="col-md-4 text-end d-none d-md-block">
-                <a href="/song-request/request" class="btn btn-danger btn-lg px-4">
+            <div class="col-12 col-md-4 text-md-end">
+                <a href="/song-request/request" class="btn btn-danger btn-lg px-4 user-hero-cta">
                     <i class="fas fa-music me-2 "></i>Request Lagu
                 </a>
             </div>
@@ -112,33 +162,42 @@
 
     <!-- Stats -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-lg">
             <div class="stat-card">
                 <div class="stat-icon"><i class="fas fa-headphones"></i></div>
-                <div class="stat-value"><?= count($recentRequests) ?></div>
-                <div class="stat-label">Request Terbaru</div>
+                <div class="stat-value"><?= esc($totalRequests ?? 0) ?></div>
+                <div class="stat-label">Total Request</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-lg">
             <div class="stat-card">
                 <div class="stat-icon"><i class="fas fa-store"></i></div>
                 <div class="stat-value"><?= count($cafes) ?></div>
                 <div class="stat-label">Kafe Aktif</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-lg">
             <div class="stat-card">
                 <div class="stat-icon"><i class="fas fa-star"></i></div>
-                <div class="stat-value"><?= count(array_filter($recentRequests, fn($r) => $r['queue_type'] === 'priority')) ?></div>
+                <div class="stat-value"><?= esc($priorityRequests ?? 0) ?></div>
                 <div class="stat-label">Priority</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-lg">
             <div class="stat-card">
                 <div class="stat-icon"><i class="fas fa-list-ol"></i></div>
-                <div class="stat-value"><?= count(array_filter($recentRequests, fn($r) => $r['queue_type'] === 'fifo')) ?></div>
+                <div class="stat-value"><?= esc($regularRequests ?? 0) ?></div>
                 <div class="stat-label">Regular (FIFO)</div>
             </div>
+        </div>
+        <div class="col-6 col-lg">
+            <a href="/user/history" class="text-decoration-none">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="stat-value"><?= esc($pendingPayments ?? 0) ?></div>
+                    <div class="stat-label">Perlu Pembayaran</div>
+                </div>
+            </a>
         </div>
     </div>
 
@@ -156,9 +215,22 @@
                     </div>
                 <?php else: ?>
                     <?php foreach ($cafes as $cafe): ?>
+                        <?php
+                            $cafeLogo = $cafe['logo'] ?? '';
+                            $cafeLogoSrc = preg_match('/^https?:\\/\\//i', $cafeLogo)
+                                ? $cafeLogo
+                                : base_url(ltrim($cafeLogo, '/'));
+                        ?>
                         <div class="col-sm-6">
                             <a href="/song-request/request?cafe_id=<?= $cafe['id'] ?>" class="text-decoration-none">
                                 <div class="cafe-card-sr">
+                                    <?php if (!empty($cafe['logo'])): ?>
+                                        <img src="<?= esc($cafeLogoSrc, 'attr') ?>" alt="Logo <?= esc($cafe['nama_kafe'], 'attr') ?>" style="width:48px;height:48px;object-fit:cover;border-radius:10px;margin-bottom:10px;">
+                                    <?php else: ?>
+                                        <div style="width:48px;height:48px;border-radius:10px;background:#F4EFEA;display:flex;align-items:center;justify-content:center;color:#2F9B45;margin-bottom:10px;">
+                                            <i class="fas fa-mug-hot"></i>
+                                        </div>
+                                    <?php endif; ?>
                                     <h6><i class="fas fa-mug-hot me-2" style="color:#2F9B45"></i><?= esc($cafe['nama_kafe']) ?></h6>
                                     <p class="meta mb-2"><i class="fas fa-map-marker-alt me-1"></i><?= esc($cafe['alamat']) ?></p>
                                     <span class="badge bg-danger text-white">
@@ -205,14 +277,25 @@
                         </div>
                         <?php
                             $statusColors = [
+                                'pending_payment' => 'warning',
                                 'waiting' => 'warning',
                                 'playing' => 'info',
                                 'done' => 'success',
                                 'cancelled' => 'secondary',
                             ];
                             $color = $statusColors[$req['status']] ?? 'secondary';
+                            $canRetryPayment = $req['queue_type'] === 'priority'
+                                && in_array($req['status'], ['pending_payment', 'cancelled'], true)
+                                && (($req['payment_status'] ?? null) === null
+                                    || in_array($req['payment_status'], ['pending', 'failed', 'expired'], true));
+                            $statusLabel = $req['status'] === 'pending_payment' ? 'Menunggu pembayaran' : ucfirst($req['status']);
                         ?>
-                        <span class="badge bg-<?= $color ?> badge-status"><?= ucfirst($req['status']) ?></span>
+                        <div class="text-end">
+                            <span class="badge bg-<?= $color ?> badge-status"><?= esc($statusLabel) ?></span>
+                            <?php if ($canRetryPayment): ?>
+                                <a href="/payment/checkout?request_id=<?= (int) $req['id'] ?>" class="btn btn-sm btn-warning d-block mt-2">Lanjut Bayar</a>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 <?php endforeach; ?>
             <?php endif; ?>

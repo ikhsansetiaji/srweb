@@ -89,13 +89,37 @@ class CafeController extends BaseController
     /**
      * Update cafe info (admin only)
      */
+    private function getUserIdFromRequest(): ?int
+    {
+        if (session()->has('user_id')) {
+            return (int) session()->get('user_id');
+        }
+        $header = $this->request->getHeaderLine('Authorization');
+        if (preg_match('/Bearer\s+(.+)/', $header, $matches)) {
+            $hashedToken = hash('sha256', $matches[1]);
+            $userId = cache()->get("api_token_val_{$hashedToken}");
+            return $userId ? (int) $userId : null;
+        }
+        return null;
+    }
+
+    /**
+     * Update cafe info (admin only)
+     */
     public function updateCafe(int $cafeId)
     {
-        if (!session()->has('user_id')) {
+        $userId = $this->getUserIdFromRequest();
+        if (!$userId) {
+            if ($this->request->isAJAX() || $this->request->hasHeader('Authorization')) {
+                return $this->response->setStatusCode(401)->setJSON([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ]);
+            }
             return redirect()->to('/auth/login');
         }
 
-        $cafe = $this->cafeModel->getCafeByAdmin($cafeId, session()->get('user_id'));
+        $cafe = $this->cafeModel->getCafeByAdmin($cafeId, $userId);
 
         if (!$cafe) {
             return $this->response->setStatusCode(403)->setJSON([

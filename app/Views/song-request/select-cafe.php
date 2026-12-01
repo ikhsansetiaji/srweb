@@ -94,8 +94,16 @@
         align-items: center;
         justify-content: center;
         font-size: 1.8rem;
-        color: #ffffff;
+        color: #2B1B13;
         margin-bottom: 20px;
+        overflow: hidden;
+        flex: 0 0 60px;
+    }
+
+    .cafe-logo-placeholder img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .cafe-title {
@@ -162,6 +170,33 @@
         color: #34373C;
         font-weight: 600;
     }
+
+    @media (max-width: 575.98px) {
+        .select-cafe-container {
+            padding: 0;
+        }
+        .select-cafe-container .header-section {
+            margin-bottom: 26px;
+        }
+        .select-cafe-container .header-section h2 {
+            font-size: 1.45rem;
+        }
+        .select-cafe-container .header-section p {
+            font-size: 0.95rem;
+        }
+        .select-cafe-container .search-wrapper {
+            margin-bottom: 26px;
+        }
+        .select-cafe-container .search-input-sr {
+            min-height: 54px;
+            padding: 14px 18px 14px 50px;
+            font-size: 0.95rem;
+        }
+        .select-cafe-container .search-icon {
+            left: 18px;
+            font-size: 1.1rem;
+        }
+    }
 </style>
 <?= $this->endSection() ?>
 
@@ -206,6 +241,7 @@
 <?= $this->section('js') ?>
 <script>
 let allCafes = [];
+const CAFE_ASSET_BASE = <?= json_encode(base_url()) ?>;
 
 // Load active cafes
 async function loadCafes() {
@@ -242,12 +278,17 @@ function renderCafes(cafes) {
 
     cafes.forEach(cafe => {
         const initial = cafe.nama_kafe.charAt(0).toUpperCase();
+        const logoUrl = cafe.logo
+            ? (/^https?:\/\//i.test(cafe.logo) ? cafe.logo : CAFE_ASSET_BASE + cafe.logo.replace(/^\/+/, ''))
+            : '';
         const html = `
             <div class="col-md-6 col-lg-4 cafe-item-card">
                 <div class="cafe-card shadow-sm">
                     <div class="cafe-card-body">
                         <div class="cafe-logo-placeholder">
-                            ${initial}
+                            ${logoUrl
+                                ? `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(cafe.nama_kafe)}" data-initial="${escapeHtml(initial)}" onerror="this.replaceWith(document.createTextNode(this.dataset.initial))">`
+                                : initial}
                         </div>
                         <h4 class="cafe-title">${escapeHtml(cafe.nama_kafe)}</h4>
                         <div class="cafe-meta text-muted">
@@ -262,7 +303,7 @@ function renderCafes(cafes) {
                         ` : ''}
                     </div>
                     <div class="cafe-card-footer">
-                        <a href="/song-request/request?cafe_id=${cafe.id}" class="btn-select-cafe">
+                        <a href="/song-request/request?cafe_id=${encodeURIComponent(String(cafe.id))}" class="btn-select-cafe">
                             <i class="fas fa-music me-2"></i>Pilih Kafe
                         </a>
                     </div>
@@ -285,7 +326,8 @@ function showError(message) {
 }
 
 function escapeHtml(str) {
-    if (!str) return '';
+    if (str === null || str === undefined) return '';
+    str = String(str);
     return str.replace(/&/g, "&amp;")
               .replace(/</g, "&lt;")
               .replace(/>/g, "&gt;")
@@ -314,5 +356,3 @@ document.getElementById('cafeSearch').addEventListener('input', function(e) {
 loadCafes();
 </script>
 <?= $this->endSection() ?>
-
-

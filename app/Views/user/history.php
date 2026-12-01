@@ -118,6 +118,49 @@
         margin-bottom: 15px;
         color: #2F9B45;
     }
+
+    @media (max-width: 767.98px) {
+        .history-card {
+            padding: 20px;
+        }
+        .history-card-title {
+            font-size: 1.2rem;
+            margin-bottom: 0;
+        }
+        .history-table-container {
+            margin: 0 -20px;
+            padding: 0 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .table-sr {
+            min-width: 760px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .history-card {
+            padding: 16px;
+        }
+        .history-card > .d-flex {
+            align-items: flex-start !important;
+            gap: 12px;
+        }
+        .history-card-title {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        .history-card > .d-flex .btn {
+            flex: 0 0 auto;
+            padding: 6px 10px !important;
+        }
+        .history-table-container {
+            margin: 0 -16px;
+            padding: 0 16px;
+        }
+        .empty-state {
+            padding: 36px 8px;
+        }
+    }
 </style>
 <?= $this->endSection() ?>
 
@@ -193,14 +236,23 @@
                                 <td>
                                     <?php
                                         $statusColors = [
+                                            'pending_payment' => 'warning',
                                             'waiting' => 'warning',
                                             'playing' => 'info',
                                             'done' => 'success',
                                             'cancelled' => 'secondary',
                                         ];
                                         $color = $statusColors[$req['status']] ?? 'secondary';
+                                        $statusLabel = $req['status'] === 'pending_payment' ? 'Menunggu pembayaran' : ucfirst($req['status']);
+                                        $canRetryPayment = $req['queue_type'] === 'priority'
+                                            && in_array($req['status'], ['pending_payment', 'cancelled'], true)
+                                            && (($req['payment_status'] ?? null) === null
+                                                || in_array($req['payment_status'], ['pending', 'failed', 'expired'], true));
                                     ?>
-                                    <span class="badge bg-<?= $color ?> badge-status"><?= esc(ucfirst($req['status'])) ?></span>
+                                    <span class="badge bg-<?= $color ?> badge-status"><?= esc($statusLabel) ?></span>
+                                    <?php if ($req['status'] === 'cancelled' && in_array($req['payment_status'] ?? '', ['failed', 'expired'], true)): ?>
+                                        <div class="small text-muted mt-1">Pembayaran <?= esc($req['payment_status']) ?></div>
+                                    <?php endif; ?>
                                 </td>
                                 <td>
                                     <span class="small opacity-75">
@@ -208,9 +260,15 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="/song-request/request?cafe_id=<?= $req['cafe_id'] ?>" class="btn-action-view">
-                                        <i class="fas fa-play me-1"></i>Request Lagi
-                                    </a>
+                                    <?php if ($canRetryPayment): ?>
+                                        <a href="/payment/checkout?request_id=<?= (int) $req['id'] ?>" class="btn-action-view">
+                                            <i class="fas fa-credit-card me-1"></i>Lanjut Bayar
+                                        </a>
+                                    <?php else: ?>
+                                        <a href="/song-request/request?cafe_id=<?= $req['cafe_id'] ?>" class="btn-action-view">
+                                            <i class="fas fa-play me-1"></i>Request Lagi
+                                        </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

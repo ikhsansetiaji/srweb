@@ -752,6 +752,62 @@ CTA SECTION
     }
 }
 
+@media (max-width: 575.98px) {
+    .hero-section {
+        min-height: auto;
+        padding: 64px 0;
+    }
+
+    .hero-center {
+        padding: 0 4px;
+    }
+
+    .hero-cta {
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .hero-cta .btn {
+        width: 100%;
+        margin-left: 0 !important;
+    }
+
+    .how-section,
+    .features,
+    .partner-section,
+    .faq-section,
+    .cta-section {
+        padding-top: 64px;
+        padding-bottom: 64px;
+    }
+
+    .how-title {
+        font-size: 2rem;
+    }
+
+    .how-card,
+    .feature-box,
+    .partner-card {
+        padding: 24px;
+        border-radius: 18px;
+    }
+
+    .feature-grid,
+    .partner-grid {
+        margin-top: 32px;
+    }
+
+    .cta-card {
+        padding: 40px 20px;
+        border-radius: 24px;
+    }
+
+    .cta-card p {
+        font-size: 1rem;
+        margin-bottom: 28px;
+    }
+}
+
 /* ============================================
    Navbar Styles
    ============================================ */

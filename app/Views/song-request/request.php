@@ -163,12 +163,47 @@
         opacity: 0.5;
         margin-bottom: 12px;
     }
+
+    @media (max-width: 575.98px) {
+        .song-request-page {
+            padding-top: 16px !important;
+            padding-bottom: 24px !important;
+        }
+        .song-request-page .request-hero-banner {
+            padding: 18px 16px;
+            margin-bottom: 16px;
+        }
+        .song-request-page .request-hero-banner h3 {
+            font-size: 1.15rem;
+            overflow-wrap: anywhere;
+        }
+        .song-request-page .card-body {
+            padding: 16px !important;
+        }
+        .song-request-page .song-result-item {
+            padding: 10px;
+            gap: 10px;
+        }
+        .song-request-page .song-result-item .btn {
+            padding: 6px 10px !important;
+        }
+        .song-request-page .selected-song-card {
+            padding: 14px;
+        }
+        .song-request-page .selected-song-card > .d-flex:first-child {
+            align-items: flex-start !important;
+            gap: 8px;
+        }
+        .song-request-page .nominal-btn-pill {
+            padding: 8px 12px;
+        }
+    }
 </style>
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
 
-<div class="container-lg py-4 py-md-5">
+<div class="container-lg py-4 py-md-5 song-request-page">
     <div class="row justify-content-center">
         <div class="col-lg-8">
 
@@ -180,7 +215,18 @@
                             <i class="fas fa-arrow-left me-1"></i> Ganti Kafe
                         </a>
                         <h3 class="fw-bold mb-1">
-                            <i class="fas fa-store text-coral me-2"></i><?= esc($cafe['nama_kafe']) ?>
+                            <?php if (!empty($cafe['logo'])): ?>
+                                <?php
+                                    $requestCafeLogo = $cafe['logo'];
+                                    $requestCafeLogoSrc = preg_match('/^https?:\\/\\//i', $requestCafeLogo)
+                                        ? $requestCafeLogo
+                                        : base_url(ltrim($requestCafeLogo, '/'));
+                                ?>
+                                <img src="<?= esc($requestCafeLogoSrc, 'attr') ?>" alt="Logo <?= esc($cafe['nama_kafe'], 'attr') ?>" style="width:32px;height:32px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px;">
+                            <?php else: ?>
+                                <i class="fas fa-store text-coral me-2"></i>
+                            <?php endif; ?>
+                            <?= esc($cafe['nama_kafe']) ?>
                         </h3>
                         <p class="text-muted mb-0 small">
                             <i class="fas fa-map-marker-alt me-1 text-coral"></i> <?= esc($cafe['alamat'] ?? 'Yogyakarta') ?>

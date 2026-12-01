@@ -209,6 +209,92 @@
         color: #cbd5e1;
         border-color: #f1f5f9;
     }
+
+    @media (max-width: 767.98px) {
+        .admin-dashboard > .dashboard-header {
+            align-items: stretch !important;
+            flex-direction: column;
+        }
+        .admin-dashboard .dashboard-header-actions {
+            align-items: flex-start !important;
+            flex-wrap: wrap;
+            gap: 12px !important;
+        }
+        .admin-dashboard .player-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+        }
+        .admin-dashboard .player-header > div {
+            flex-wrap: wrap;
+        }
+        .admin-dashboard .track-detail-card {
+            margin: 12px;
+            padding: 14px;
+        }
+        .admin-dashboard .finance-shell {
+            padding: 16px !important;
+        }
+        .admin-dashboard .finance-nav-pills {
+            display: flex;
+            flex-wrap: nowrap;
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .admin-dashboard .finance-nav-pills .nav-item {
+            flex: 0 0 auto;
+        }
+        .admin-dashboard .finance-table {
+            min-width: 600px;
+        }
+        .admin-dashboard .finance-card {
+            padding: 12px !important;
+        }
+        .admin-dashboard .finance-card > .d-flex {
+            align-items: flex-start !important;
+            gap: 10px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .admin-dashboard {
+            padding-top: 16px !important;
+        }
+        .admin-dashboard .dashboard-header h4 {
+            font-size: 1.1rem;
+            overflow-wrap: anywhere;
+        }
+        .admin-dashboard .dashboard-header-actions > .badge {
+            white-space: normal;
+        }
+        .admin-dashboard .aggregate-settings {
+            max-width: 100%;
+        }
+        .admin-dashboard .autoplay-timer {
+            flex-wrap: wrap;
+        }
+        .admin-dashboard .empty-player {
+            min-height: 180px;
+            padding: 20px 14px;
+            text-align: center;
+        }
+        .admin-dashboard .btn-play-first {
+            max-width: 100%;
+            padding: 12px 20px;
+        }
+        .admin-dashboard .finance-mini {
+            padding: 14px;
+        }
+        .admin-dashboard .finance-mini .value {
+            font-size: 1rem;
+            overflow-wrap: anywhere;
+        }
+        .admin-dashboard .finance-nav-pills .nav-link {
+            padding: 8px 12px;
+        }
+    }
 </style>
 <?= $this->endSection() ?>
 
@@ -216,22 +302,22 @@
 
 
 
-<div class="container-lg py-4">
+<div class="container-lg py-4 admin-dashboard">
     <!-- Compact Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 dashboard-header">
         <div>
             <h4 class="fw-bold mb-0">
                 <i class="fas fa-store text-danger"></i> <?= esc($cafe['nama_kafe']) ?>
             </h4>
             <small class="text-muted">Dashboard • Kelola antrean dan putar lagu</small>
         </div>
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 dashboard-header-actions">
             <span class="badge bg-light text-dark border px-3 py-2">
                 <i class="fas fa-hourglass-half text-warning me-1"></i> Antrian: <strong id="statTotalWaiting"><?= esc($queue_stats['waiting_requests'] ?? 0) ?></strong>
             </span>
 
             <!-- Aggregate toggle -->
-            <div class="form-check form-switch mb-0">
+            <div class="form-check form-switch mb-0 aggregate-settings">
                 <input class="form-check-input" type="checkbox" role="switch" id="aggregateSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? 'checked' : '') ?> onclick="toggleAggregate(event)">
                 <label class="form-check-label small fw-bold" style="color: rgba(255,255,255,0.7);" for="aggregateSwitch">
                     <i class="fas fa-layer-group text-info me-1"></i> Aggregat
