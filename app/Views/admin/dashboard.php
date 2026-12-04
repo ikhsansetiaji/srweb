@@ -28,9 +28,6 @@
                 <label class="form-check-label small fw-bold" for="aggregateSwitch">
                     <i class="fas fa-layer-group text-dark me-1"></i> Aggregat
                 </label>
-                <div class="small text-muted" style="max-width: 260px;">
-                    Minimal 3 request lagu yang sama dapat unggul jika total nominalnya melebihi request terbaik lainnya.
-                </div>
             </div>
         </div>
     </div>
@@ -131,7 +128,7 @@
             <div class="card queue-card">
                 <div class="card-header">
                     <strong class="text-success"><i class="fas fa-layer-group me-1"></i> Ranking agregat lagu</strong>
-                    <div class="small text-muted mt-1">Total nominal request lagu yang sama dan masih menunggu. Peringkat dihitung ulang setelah setiap request selesai.</div>
+                    <div class="small text-muted mt-1">Request lagu yang sama digabung berdasarkan total nominal dan diurutkan dari total tertinggi.</div>
                 </div>
                 <div class="card-body p-3" id="aggregateQueueList" style="max-height: 360px; overflow-y: auto;">
                     <div class="text-center py-4 text-muted small">Memuat ringkasan agregat...</div>
@@ -1118,7 +1115,7 @@ function renderAggregateQueue(aggregates) {
     if (!list) return;
 
     if (!aggregates.length) {
-        list.innerHTML = '<div class="text-center py-4 text-muted small"><i class="fas fa-music d-block mb-2"></i>Belum ada lagu berbayar yang sedang menunggu.</div>';
+        list.innerHTML = '<div class="text-center py-4 text-muted small"><i class="fas fa-music d-block mb-2"></i>Belum ada lagu yang sedang menunggu.</div>';
         return;
     }
 

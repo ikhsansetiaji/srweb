@@ -23,16 +23,6 @@ class AggregateQueueService
         return in_array(strtolower(trim($value)), ['1', 't', 'true', 'yes', 'on'], true);
     }
 
-    public static function isQualifiedRequestCount(int $requestCount): bool
-    {
-        return $requestCount >= 3;
-    }
-
-    public static function isAggregatePreferred(int $totalNominal, int $nextRequestNominal): bool
-    {
-        return $totalNominal > $nextRequestNominal;
-    }
-
     /**
      * Sort aggregated candidates deterministically.
      *
@@ -123,15 +113,14 @@ SQL,
     }
 
     /**
-     * Get next request from aggregated songs.
-     * Songs with at least three waiting requests qualify when their total exceeds
-     * the strongest individual request; the aggregate is recalculated on every turn.
+     * Get the earliest waiting request from the song with the highest combined nominal.
+     * Every waiting song qualifies, including songs with only one request.
      */
     public function getNextSong(int $cafeId): ?array
     {
         $db = Database::connect();
 
-        $qualifiedSongs = $db->query(
+        $aggregatedSongs = $db->query(
             <<<SQL
 WITH waiting_requests AS (
     SELECT
@@ -168,7 +157,6 @@ song_stats AS (
         MIN(requested_at) AS first_requested_at
     FROM waiting_requests
     GROUP BY song_id
-    HAVING COUNT(*) >= 3
 )
 SELECT *
 FROM song_stats
@@ -176,40 +164,9 @@ SQL,
             [$cafeId]
         )->getResultArray();
 
-        $qualifiedSong = self::pickTopCandidate($qualifiedSongs);
+        $aggregatedSong = self::pickTopCandidate($aggregatedSongs);
 
-        if (empty($qualifiedSong) || empty($qualifiedSong['track_key'])) {
-            return null;
-        }
-
-        $nextRequest = $db->table('song_requests')
-            ->select('nominal')
-            ->where('cafe_id', $cafeId)
-            ->where('queue_type', 'priority')
-            ->where('status', 'waiting')
-            ->orderBy('nominal', 'DESC')
-            ->orderBy('requested_at', 'ASC')
-            ->get()
-            ->getRowArray();
-
-        if (!$nextRequest) {
-            $nextRequest = $db->table('song_requests')
-                ->select('nominal')
-                ->where('cafe_id', $cafeId)
-                ->where('queue_type', 'fifo')
-                ->where('status', 'waiting')
-                ->orderBy('requested_at', 'ASC')
-                ->get()
-                ->getRowArray();
-        }
-
-        if (
-            $nextRequest
-            && !self::isAggregatePreferred(
-                (int) $qualifiedSong['total_nominal'],
-                (int) $nextRequest['nominal']
-            )
-        ) {
+        if (empty($aggregatedSong) || empty($aggregatedSong['track_key'])) {
             return null;
         }
 
@@ -225,7 +182,7 @@ WHERE sr.cafe_id = ?
 ORDER BY sr.requested_at ASC, sr.id ASC
 LIMIT 1
 SQL,
-            [$cafeId, (int) $qualifiedSong['song_id']]
+            [$cafeId, (int) $aggregatedSong['song_id']]
         )->getRowArray();
 
         return $request ?: null;
