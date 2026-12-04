@@ -1,8 +1,6 @@
 <?php
-
 use App\Services\AggregateQueueService;
 use CodeIgniter\Test\CIUnitTestCase;
-
 final class AggregateQueueServiceTest extends CIUnitTestCase
 {
     public function testAggregateToggleHandlesPostgresBooleanValues(): void
@@ -13,7 +11,6 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
         $this->assertFalse(AggregateQueueService::isEnabled('f'));
         $this->assertFalse(AggregateQueueService::isEnabled(null));
     }
-
     public function testHigherAggregateTotalWinsOverLowerTotal(): void
     {
         $candidates = [
@@ -32,12 +29,9 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
                 'first_requested_at' => '2026-10-13 09:00:00',
             ],
         ];
-
         $picked = AggregateQueueService::pickTopCandidate($candidates);
-
         $this->assertSame('spotify-a', $picked['track_key']);
     }
-
     public function testTwoRequestsForSameSongAreSortedByCombinedNominal(): void
     {
         $candidates = [
@@ -52,12 +46,9 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
                 'request_count' => 1,
             ],
         ];
-
         $picked = AggregateQueueService::pickTopCandidate($candidates);
-
         $this->assertSame('song-a', $picked['track_key']);
     }
-
     public function testSingleRequestSongIsEligibleForAggregation(): void
     {
         $picked = AggregateQueueService::pickTopCandidate([
@@ -67,10 +58,8 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
                 'request_count' => 1,
             ],
         ]);
-
         $this->assertSame('single-request-song', $picked['track_key']);
     }
-
     public function testEarlierReachedAtWinsWhenTotalsMatch(): void
     {
         $candidates = [
@@ -89,12 +78,9 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
                 'first_requested_at' => '2026-10-13 09:45:00',
             ],
         ];
-
         $picked = AggregateQueueService::pickTopCandidate($candidates);
-
         $this->assertSame('spotify-c', $picked['track_key']);
     }
-
     public function testRequestCountBreaksRemainingTie(): void
     {
         $candidates = [
@@ -113,12 +99,9 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
                 'first_requested_at' => '2026-10-13 09:30:00',
             ],
         ];
-
         $picked = AggregateQueueService::pickTopCandidate($candidates);
-
         $this->assertSame('spotify-z', $picked['track_key']);
     }
-
     public function testEmptyCandidateListReturnsNull(): void
     {
         $this->assertNull(AggregateQueueService::pickTopCandidate([]));

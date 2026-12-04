@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Controllers;
-
 use App\Models\CafeModel;
 use App\Services\QueueService;
 use App\Models\SongRequestModel;
@@ -11,7 +9,6 @@ use App\Services\WithdrawalService;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
-
 class AdminController extends BaseController
 {
     protected $cafeModel;
@@ -20,7 +17,6 @@ class AdminController extends BaseController
     protected $paymentModel;
     protected $balanceModel;
     protected $withdrawalService;
-
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
@@ -31,7 +27,6 @@ class AdminController extends BaseController
         $this->balanceModel      = new CafeBalanceModel();
         $this->withdrawalService = new WithdrawalService();
     }
-
     // =========================================================================
     // HELPER: Ambil cafe milik admin yang sedang login
     // =========================================================================
@@ -41,16 +36,13 @@ class AdminController extends BaseController
         $cafe    = $this->cafeModel->where('admin_id', $adminId)->first();
         return $cafe ?: null;
     }
-
     private function requireAdmin(): bool
     {
         return session()->get('user_role') === 'admin';
     }
-
     // =========================================================================
     // DASHBOARD
     // =========================================================================
-
     /**
      * Admin cafe dashboard
      */
@@ -59,33 +51,24 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return redirect()->to('/auth/login');
         }
-
         $adminId = session()->get('user_id');
         $cafe    = $this->cafeModel->where('admin_id', $adminId)->first();
-
         if (!$cafe) {
             return view('admin/no-cafe', ['status' => 'no_registered']);
         }
-
         if ($cafe['status'] === 'pending') {
             return view('admin/no-cafe', ['status' => 'pending', 'cafe' => $cafe]);
         }
-
         if ($cafe['status'] === 'rejected') {
             return view('admin/no-cafe', ['status' => 'rejected', 'cafe' => $cafe]);
         }
-
         $balance    = $this->balanceModel->getBalance($cafe['id']);
         $todayRequests = $this->queueService->getTodayRequestCount($cafe['id']);
-
         $paymentService = new \App\Services\PaymentService();
         $dailyIncome    = $paymentService->getDailyIncome($cafe['id']);
-
         $queueStats = $this->queueService->getQueueStats($cafe['id']);
-
         // Finance summary untuk header dashboard
         $financeSummary = $this->withdrawalService->getCafeFinanceSummary($cafe['id']);
-
         $data = [
             'cafe'           => $cafe,
             'balance'        => $balance,
@@ -94,44 +77,34 @@ class AdminController extends BaseController
             'queue_stats'    => $queueStats,
             'finance_summary' => $financeSummary,
         ];
-
         return view('admin/dashboard', $data);
     }
-
     // =========================================================================
     // QUEUE MANAGEMENT (tidak berubah)
     // =========================================================================
-
     public function getQueue()
     {
         if (!$this->requireAdmin()) {
             return redirect()->to('/auth/login');
         }
-
         $cafeId = $this->request->getGet('cafe_id');
         $cafe   = $this->cafeModel->getCafeByAdmin($cafeId, session()->get('user_id'));
-
         if (!$cafe) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $queue = $this->queueService->getFullQueue($cafeId);
         return $this->response->setJSON(['success' => true, 'data' => $queue]);
     }
-
     public function playNextSong()
     {
         if (!$this->requireAdmin()) {
             return redirect()->to('/auth/login');
         }
-
         $cafeId = $this->request->getPost('cafe_id');
         $cafe   = $this->cafeModel->getCafeByAdmin($cafeId, session()->get('user_id'));
-
         if (!$cafe) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $songRequestModel = new \App\Models\SongRequestModel();
         $currentlyPlaying = $songRequestModel->getCurrentlyPlaying($cafeId);
         if ($currentlyPlaying) {
@@ -150,13 +123,10 @@ class AdminController extends BaseController
                 log_message('error', 'Email onSongStatusChanged done error: ' . $emailEx->getMessage());
             }
         }
-
         $nextSong = $this->queueService->getNextSong($cafeId);
-
         if (!$nextSong) {
             return $this->response->setJSON(['success' => false, 'message' => 'Tidak ada lagu dalam antrian']);
         }
-
         if ($this->queueService->playSong($nextSong['id'])) {
             // Notifikasi WA & Email: lagu baru mulai diputar
             try {
@@ -171,15 +141,12 @@ class AdminController extends BaseController
             } catch (\Throwable $emailEx) {
                 log_message('error', 'Email onSongStatusChanged playing error: ' . $emailEx->getMessage());
             }
-
             $spotifyToken        = \App\Controllers\SpotifyAuthController::getValidAccessToken();
             $spotifyPlaybackStatus = null;
             $spotifyPlaybackMsg    = '';
-
             if ($spotifyToken && !empty($nextSong['api_song_id'])) {
                 $spotifyService  = new \App\Services\SpotifyService();
                 $playbackResult  = $spotifyService->playTrackForUser($spotifyToken, $nextSong['api_song_id']);
-
                 if ($playbackResult['status'] === 204) {
                     $spotifyPlaybackStatus = 'success';
                     $spotifyPlaybackMsg    = 'Espresso Musik mengalir! Lagu diputar langsung di Spotify Anda.';
@@ -191,7 +158,6 @@ class AdminController extends BaseController
                     $spotifyPlaybackMsg    = 'Sedikit gangguan pada mesin kopi (HTTP ' . $playbackResult['status'] . ').';
                 }
             }
-
             return $this->response->setJSON([
                 'success'          => true,
                 'message'          => 'Lagu berikutnya mulai diseduh!',
@@ -202,26 +168,20 @@ class AdminController extends BaseController
                 ],
             ]);
         }
-
         return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Failed to play song']);
     }
-
     public function markSongDone()
     {
         if (!$this->requireAdmin()) {
             return redirect()->to('/auth/login');
         }
-
         $cafeId    = $this->request->getPost('cafe_id');
         $requestId = $this->request->getPost('request_id');
         $cafe      = $this->cafeModel->getCafeByAdmin($cafeId, session()->get('user_id'));
-
         if (!$cafe) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $song = $this->queueService->nextSong($cafeId, $requestId);
-
         // Notifikasi WA & Email: lagu selesai diputar
         try {
             $wa = service('whatsappNotification');
@@ -235,14 +195,11 @@ class AdminController extends BaseController
         } catch (\Throwable $emailEx) {
             log_message('error', 'Email onSongStatusChanged done markSongDone error: ' . $emailEx->getMessage());
         }
-
         return $this->response->setJSON(['success' => true, 'message' => 'Song marked as done', 'next_song' => $song]);
     }
-
     // =========================================================================
     // FINANCE — Data Endpoints
     // =========================================================================
-
     /**
      * GET /admin/finance/summary — ringkasan keuangan untuk panel finance.
      */
@@ -251,16 +208,13 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $cafe = $this->getAdminCafe();
         if (!$cafe) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Cafe not found']);
         }
-
         $summary = $this->withdrawalService->getCafeFinanceSummary($cafe['id']);
         return $this->response->setJSON(['success' => true, 'data' => $summary]);
     }
-
     /**
      * GET /admin/dashboard-stats — data untuk dua seksi dashboard (10 transaksi + 10 request).
      */
@@ -269,27 +223,21 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $cafe = $this->getAdminCafe();
         if (!$cafe) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Cafe not found']);
         }
-
         $cafeId = (int)$cafe['id'];
-
         // Maksimal 10 transaksi keuangan terbaru
         $recentPayments = $this->paymentModel->getCafePayments($cafeId, 10, 0);
-
         // Maksimal 10 request lagu terbaru
         $recentRequests = $this->requestModel->getCafeRequests($cafeId, 10, 0);
-
         return $this->response->setJSON([
             'success'         => true,
             'recent_payments' => $recentPayments,
             'recent_requests' => $recentRequests,
         ]);
     }
-
     /**
      * GET /admin/payments — daftar transaksi keuangan dengan pagination.
      */
@@ -298,25 +246,20 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $cafe = $this->getAdminCafe();
         if (!$cafe) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Cafe not found']);
         }
-
         $page   = max(1, (int)($this->request->getGet('page') ?? 1));
         $limit  = (int)($this->request->getGet('limit') ?? 10);
         if ($limit <= 0 || $limit > 100) $limit = 10;
         $offset = ($page - 1) * $limit;
-
         // Filter opsional
         $status    = $this->request->getGet('status') ?? '';
         $dateFrom  = $this->request->getGet('date_from') ?? '';
         $dateTo    = $this->request->getGet('date_to') ?? '';
-
         $payments = $this->paymentModel->getCafePayments($cafe['id'], $limit, $offset, $status, $dateFrom, $dateTo);
         $total    = $this->paymentModel->countCafePayments($cafe['id'], $status, $dateFrom, $dateTo);
-
         return $this->response->setJSON([
             'success'     => true,
             'data'        => $payments,
@@ -326,7 +269,6 @@ class AdminController extends BaseController
             'total_pages' => (int)ceil($total / $limit),
         ]);
     }
-
     /**
      * GET /admin/requests — daftar request lagu dengan pagination.
      */
@@ -335,25 +277,20 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $cafe = $this->getAdminCafe();
         if (!$cafe) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Cafe not found']);
         }
-
         $page   = max(1, (int)($this->request->getGet('page') ?? 1));
         $limit  = (int)($this->request->getGet('limit') ?? 10);
         if ($limit <= 0 || $limit > 100) $limit = 10;
         $offset = ($page - 1) * $limit;
-
         $status   = $this->request->getGet('status') ?? '';
         $dateFrom = $this->request->getGet('date_from') ?? '';
         $dateTo   = $this->request->getGet('date_to') ?? '';
         $search   = $this->request->getGet('search') ?? '';
-
         $requests = $this->requestModel->getCafeRequestsFiltered($cafe['id'], $limit, $offset, $status, $dateFrom, $dateTo, $search);
         $total    = $this->requestModel->countCafeRequests($cafe['id'], $status, $dateFrom, $dateTo, $search);
-
         return $this->response->setJSON([
             'success'     => true,
             'data'        => $requests,
@@ -363,7 +300,6 @@ class AdminController extends BaseController
             'total_pages' => (int)ceil($total / $limit),
         ]);
     }
-
     /**
      * GET /admin/withdrawals — riwayat withdrawal dengan pagination.
      */
@@ -372,20 +308,16 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $cafe = $this->getAdminCafe();
         if (!$cafe) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Cafe not found']);
         }
-
         $page   = max(1, (int)($this->request->getGet('page') ?? 1));
         $limit  = (int)($this->request->getGet('limit') ?? 10);
         if ($limit <= 0 || $limit > 100) $limit = 10;
         $offset = ($page - 1) * $limit;
-
         $withdrawals = $this->withdrawalService->getCafeWithdrawalHistory($cafe['id'], $limit, $offset);
         $total       = $this->withdrawalService->countCafeWithdrawalHistory($cafe['id']);
-
         return $this->response->setJSON([
             'success'     => true,
             'data'        => array_map(fn($w) => $this->maskAccountNumber($w), $withdrawals),
@@ -395,7 +327,6 @@ class AdminController extends BaseController
             'total_pages' => (int)ceil($total / $limit),
         ]);
     }
-
     /**
      * POST /admin/withdrawal/request — ajukan withdrawal baru.
      */
@@ -404,12 +335,10 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $cafe = $this->getAdminCafe();
         if (!$cafe) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Cafe not found']);
         }
-
         $rules = [
             'amount'           => 'required|integer|greater_than[0]',
             'destination_type' => 'required|in_list[bank_transfer,e_wallet]',
@@ -418,14 +347,12 @@ class AdminController extends BaseController
             'account_holder'   => 'required|string|max_length[100]',
             'notes'            => 'permit_empty|string|max_length[500]',
         ];
-
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON([
                 'success' => false,
                 'errors'  => $this->validator->getErrors(),
             ]);
         }
-
         $payload = [
             'amount'           => (int)$this->request->getPost('amount'),
             'destination_type' => $this->request->getPost('destination_type'),
@@ -434,20 +361,16 @@ class AdminController extends BaseController
             'account_holder'   => $this->request->getPost('account_holder'),
             'notes'            => $this->request->getPost('notes') ?? '',
         ];
-
         $result = $this->withdrawalService->requestWithdrawal(
             (int)$cafe['id'],
             $payload,
             (int)session()->get('user_id')
         );
-
         if ($result['success']) {
             return $this->response->setJSON($result);
         }
-
         return $this->response->setStatusCode(400)->setJSON($result);
     }
-
     // =========================================================================
     // HELPER: Masking nomor rekening
     // =========================================================================

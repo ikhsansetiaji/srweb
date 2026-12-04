@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class CreatePaymentsTable extends Migration
 {
     public function up()
@@ -62,20 +59,16 @@ class CreatePaymentsTable extends Migration
                 'null' => true,
             ],
         ]);
-
         $this->forge->addKey('id', true);
         $this->forge->addForeignKey('request_id', 'song_requests', 'id', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('cafe_id', 'cafes', 'id', 'CASCADE', 'CASCADE');
         $this->forge->createTable('payments');
-
         // Add indexes for payment tracking
         $this->db->query('CREATE INDEX idx_payments_status ON payments(payment_status)');
         $this->db->query('CREATE INDEX idx_payments_cafe ON payments(cafe_id)');
     }
-
     public function down()
     {
         $this->forge->dropTable('payments');
     }
 }
-

@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class CreateSuperadminDeviceTokens extends Migration
 {
     public function up(): void
@@ -71,12 +68,10 @@ class CreateSuperadminDeviceTokens extends Migration
                 'default' => 1,
             ],
         ]);
-
         $this->forge->addPrimaryKey('id');
         $this->forge->addKey('user_id');
         $this->forge->addUniqueKey('token_hash');
         $this->forge->createTable('superadmin_device_tokens');
-
         // Tabel untuk OTP verifikasi device superadmin
         $this->forge->addField([
             'id' => [
@@ -131,12 +126,10 @@ class CreateSuperadminDeviceTokens extends Migration
                 'null' => true,
             ],
         ]);
-
         $this->forge->addPrimaryKey('id');
         $this->forge->addKey('user_id');
         $this->forge->createTable('superadmin_otp_codes');
     }
-
     public function down(): void
     {
         $this->forge->dropTable('superadmin_device_tokens', true);

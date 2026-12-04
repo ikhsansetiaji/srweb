@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Helpers;
-
 /**
  * Security Helper - Password hashing, encryption, dan security utilities
  */
@@ -19,7 +17,6 @@ class SecurityHelper
     {
         return password_hash($password, PASSWORD_BCRYPT, ['cost' => $cost]);
     }
-
     /**
      * Verify password dengan hash
      *
@@ -31,7 +28,6 @@ class SecurityHelper
     {
         return password_verify($password, $hash);
     }
-
     /**
      * Check password strength
      * Requirements:
@@ -48,12 +44,10 @@ class SecurityHelper
         if (strlen($password) < 8) {
             return false;
         }
-
         return preg_match('/[A-Z]/', $password) &&
                preg_match('/[a-z]/', $password) &&
                preg_match('/[0-9]/', $password);
     }
-
     /**
      * Generate random token untuk verifikasi
      *
@@ -64,7 +58,6 @@ class SecurityHelper
     {
         return bin2hex(random_bytes($length / 2));
     }
-
     /**
      * Generate random code untuk OTP
      *
@@ -75,7 +68,6 @@ class SecurityHelper
     {
         return str_pad((string)random_int(0, (10 ** $length) - 1), $length, '0', STR_PAD_LEFT);
     }
-
     /**
      * Sanitize string untuk prevent XSS
      *
@@ -86,7 +78,6 @@ class SecurityHelper
     {
         return htmlspecialchars($string, ENT_QUOTES, 'UTF-8');
     }
-
     /**
      * Encrypt data menggunakan Encryption service
      *
@@ -98,7 +89,6 @@ class SecurityHelper
         $encrypter = service('encrypter');
         return base64_encode($encrypter->encrypt($data));
     }
-
     /**
      * Decrypt data dari base64
      *
@@ -114,7 +104,6 @@ class SecurityHelper
             return false;
         }
     }
-
     /**
      * Generate signature untuk payment gateway (Midtrans example)
      *
@@ -133,7 +122,6 @@ class SecurityHelper
         $signatureString = $orderId . $statusCode . $grossAmount . $secret;
         return hash('sha512', $signatureString);
     }
-
     /**
      * Verify Midtrans signature
      *
@@ -154,7 +142,6 @@ class SecurityHelper
         $expectedSignature = self::generateMidtransSignature($orderId, $statusCode, $grossAmount, $secret);
         return hash_equals($expectedSignature, $signature);
     }
-
     /**
      * Generate signature untuk Xendit
      *
@@ -166,7 +153,6 @@ class SecurityHelper
     {
         return hash_hmac('sha256', $verificationToken, $secretKey);
     }
-
     /**
      * Verify Xendit signature
      *
@@ -180,7 +166,6 @@ class SecurityHelper
         $expectedSignature = self::generateXenditSignature($secretKey, $verificationToken);
         return hash_equals($expectedSignature, $signature);
     }
-
     /**
      * Generate HMAC signature general purpose
      *
@@ -196,7 +181,6 @@ class SecurityHelper
     ): string {
         return hash_hmac($algorithm, $data, $secret);
     }
-
     /**
      * Verify HMAC signature
      *
@@ -216,4 +200,3 @@ class SecurityHelper
         return hash_equals($expectedSignature, $signature);
     }
 }
-

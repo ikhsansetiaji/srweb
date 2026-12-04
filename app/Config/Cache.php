@@ -1,7 +1,5 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Cache\CacheInterface;
 use CodeIgniter\Cache\Handlers\ApcuHandler;
 use CodeIgniter\Cache\Handlers\DummyHandler;
@@ -11,7 +9,6 @@ use CodeIgniter\Cache\Handlers\PredisHandler;
 use CodeIgniter\Cache\Handlers\RedisHandler;
 use CodeIgniter\Cache\Handlers\WincacheHandler;
 use CodeIgniter\Config\BaseConfig;
-
 class Cache extends BaseConfig
 {
     /**
@@ -23,7 +20,6 @@ class Cache extends BaseConfig
      * it is not available, the $backupHandler will be used in its place.
      */
     public string $handler = 'file';
-
     /**
      * --------------------------------------------------------------------------
      * Backup Handler
@@ -34,7 +30,6 @@ class Cache extends BaseConfig
      * always available, though that's not always practical for the app.
      */
     public string $backupHandler = 'dummy';
-
     /**
      * --------------------------------------------------------------------------
      * Key Prefix
@@ -44,7 +39,6 @@ class Cache extends BaseConfig
      * if you run multiple applications with the same cache engine.
      */
     public string $prefix = '';
-
     /**
      * --------------------------------------------------------------------------
      * Default TTL
@@ -57,7 +51,6 @@ class Cache extends BaseConfig
      * the hard-coded value in a future release.
      */
     public int $ttl = 60;
-
     /**
      * --------------------------------------------------------------------------
      * Reserved Characters
@@ -70,7 +63,6 @@ class Cache extends BaseConfig
      * NOTE: The default set is required for PSR-6 compliance.
      */
     public string $reservedCharacters = '{}()/\@:';
-
     /**
      * --------------------------------------------------------------------------
      * File settings
@@ -85,7 +77,6 @@ class Cache extends BaseConfig
         'storePath' => WRITEPATH . 'cache/',
         'mode'      => 0640,
     ];
-
     /**
      * -------------------------------------------------------------------------
      * Memcached settings
@@ -104,7 +95,6 @@ class Cache extends BaseConfig
         'weight' => 1,
         'raw'    => false,
     ];
-
     /**
      * -------------------------------------------------------------------------
      * Redis settings
@@ -132,7 +122,6 @@ class Cache extends BaseConfig
         'persistent' => false,
         'database'   => 0,
     ];
-
     /**
      * --------------------------------------------------------------------------
      * Available Cache Handlers
@@ -152,7 +141,6 @@ class Cache extends BaseConfig
         'redis'     => RedisHandler::class,
         'wincache'  => WincacheHandler::class,
     ];
-
     /**
      * --------------------------------------------------------------------------
      * Web Page Caching: Cache Include Query String
@@ -171,7 +159,6 @@ class Cache extends BaseConfig
      * @var bool|list<string>
      */
     public $cacheQueryString = false;
-
     /**
      * --------------------------------------------------------------------------
      * Web Page Caching: Cache Status Codes

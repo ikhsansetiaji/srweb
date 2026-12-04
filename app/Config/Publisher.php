@@ -1,9 +1,6 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Config\Publisher as BasePublisher;
-
 /**
  * Publisher Configuration
  *

@@ -1,9 +1,6 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Database\Config;
-
 /**
  * Database Configuration
  */
@@ -13,12 +10,10 @@ class Database extends Config
      * The directory that holds the Migrations and Seeds directories.
      */
     public string $filesPath = APPPATH . 'Database' . DIRECTORY_SEPARATOR;
-
     /**
      * Lets you choose which connection group to use if no other is specified.
      */
     public string $defaultGroup = 'default';
-
     /**
      * The default database connection.
      *
@@ -50,7 +45,6 @@ class Database extends Config
             'time'     => 'H:i:s',
         ],
     ];
-
     //    /**
     //     * Sample database connection for SQLite3.
     //     *
@@ -72,7 +66,6 @@ class Database extends Config
     //            'time'     => 'H:i:s',
     //        ],
     //    ];
-
     //    /**
     //     * Sample database connection for Postgre.
     //     *
@@ -99,7 +92,6 @@ class Database extends Config
     //            'time'     => 'H:i:s',
     //        ],
     //    ];
-
     //    /**
     //     * Sample database connection for SQLSRV.
     //     *
@@ -127,7 +119,6 @@ class Database extends Config
     //            'time'     => 'H:i:s',
     //        ],
     //    ];
-
     //    /**
     //     * Sample database connection for OCI8.
     //     *
@@ -156,7 +147,6 @@ class Database extends Config
     //            'time'     => 'H:i:s',
     //        ],
     //    ];
-
     /**
      * This database connection is used when running PHPUnit database tests.
      *
@@ -187,11 +177,9 @@ class Database extends Config
             'time'     => 'H:i:s',
         ],
     ];
-
     public function __construct()
     {
         parent::__construct();
-
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
@@ -201,18 +189,14 @@ class Database extends Config
                     $this->tests[$property] = $this->default[$property];
                 }
             }
-
             if ($this->tests['port'] === 0) {
                 $this->tests['port'] = $this->default['port'];
             }
-
             $testDatabase = strtolower(trim((string) $this->tests['database']));
             $defaultDatabase = strtolower(trim((string) $this->default['database']));
-
             if ($this->tests['DSN'] !== '' || $testDatabase === '' || $testDatabase === $defaultDatabase) {
                 throw new \LogicException('Tests require a separate PostgreSQL database and must not use a custom DSN.');
             }
-
             $this->defaultGroup = 'tests';
         }
     }

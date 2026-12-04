@@ -1,14 +1,10 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/superadmin-dashboard.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
-
 <!-- Overlay backdrop for mobile sidebar -->
 <div class="sa-overlay" id="saSidebarOverlay" onclick="closeSidebar()"></div>
-
 <!-- Mobile Top Bar -->
 <div class="sa-mobile-topbar">
     <div class="brand"><i class="fas fa-crown"></i> Superadmin Panel</div>
@@ -16,23 +12,19 @@
         <i class="fas fa-bars"></i>
     </button>
 </div>
-
 <div class="sa-wrapper">
-
     <!-- Sidebar (Desktop sticky + Mobile drawer) -->
     <aside class="sa-sidebar" id="saSidebar">
         <!-- Close button (mobile only) -->
         <div class="sa-sidebar-close">
             <button onclick="closeSidebar()" aria-label="Tutup menu"><i class="fas fa-times"></i></button>
         </div>
-
         <div class="sa-sidebar-brand">
             <div class="brand-icon"><i class="fas fa-crown"></i></div>
             <div>
                 <span>Song Request<small>Superadmin Panel</small></span>
             </div>
         </div>
-
         <div class="sa-nav-section">Menu</div>
         <a href="#" class="sa-nav-item active" onclick="showSection('dashboard', this); closeSidebar(); return false;">
             <i class="fas fa-th-large"></i> Dashboard
@@ -51,21 +43,17 @@
         <a href="#" class="sa-nav-item" onclick="showSection('transactions', this); closeSidebar(); return false;">
             <i class="fas fa-receipt"></i> Transaksi
         </a>
-
         <div class="sa-nav-section">Keamanan</div>
         <a href="#" class="sa-nav-item" onclick="revokeDevices(); return false;" title="Keluar dari semua perangkat">
             <i class="fas fa-shield-alt"></i> Cabut Perangkat
         </a>
-
         <div class="sa-nav-section">Akun</div>
         <a href="/auth/logout" class="sa-nav-item">
             <i class="fas fa-sign-out-alt"></i> Logout
         </a>
     </aside>
-
     <!-- Main -->
     <main class="sa-main">
-
         <!-- ===== SECTION: DASHBOARD ===== -->
         <section id="section-dashboard">
             <div class="sa-page-header">
@@ -75,7 +63,6 @@
                 </div>
                 <span class="sa-badge-live"><span class="dot"></span> Data Real-time</span>
             </div>
-
             <!-- Stats -->
             <div class="row g-3 mb-4">
                 <div class="col-sm-6 col-xl-3">
@@ -119,7 +106,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- Quick Tables -->
             <div class="row g-3">
                 <!-- Pending Cafe Verification -->
@@ -137,7 +123,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Pending Withdrawals -->
                 <div class="col-lg-6">
                     <div class="sa-card">
@@ -170,7 +155,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ===== SECTION: PENDING ADMINS ===== -->
         <section id="section-pending-admins" style="display:none">
             <div class="sa-page-header">
@@ -197,7 +181,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ===== SECTION: CAFES ===== -->
         <section id="section-cafes" style="display:none">
             <div class="sa-page-header">
@@ -209,12 +192,10 @@
                     <i class="fas fa-plus-circle me-1"></i> Tambah Kafe Baru
                 </button>
             </div>
-
             <div class="sa-tabs">
                 <button class="sa-tab active" id="cafe-tab-pending" onclick="cafeSwitchTab('pending', this)">Pending <span id="tab-pending-count"></span></button>
                 <button class="sa-tab" id="cafe-tab-all" onclick="cafeSwitchTab('all', this)">Semua Cafe</button>
             </div>
-
             <!-- Pending cafes table -->
             <div id="cafe-pane-pending" class="tab-pane active">
                 <div class="sa-card">
@@ -236,7 +217,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- All cafes table -->
             <div id="cafe-pane-all" class="tab-pane">
                 <div class="sa-card">
@@ -261,7 +241,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ===== SECTION: WITHDRAWALS ===== -->
         <section id="section-withdrawals" style="display:none">
             <div class="sa-page-header">
@@ -270,7 +249,6 @@
                     <p>Kelola permintaan penarikan saldo dari cafe — alur: Pending → Approved → Processing → Completed</p>
                 </div>
             </div>
-
             <!-- Filter Status Bar -->
             <div class="wd-filter-bar" id="wd-filter-bar">
                 <button class="wd-filter-btn active" data-status="" onclick="setWdFilter('', this)">Semua</button>
@@ -281,7 +259,6 @@
                 <button class="wd-filter-btn" data-status="rejected" onclick="setWdFilter('rejected', this)">Rejected</button>
                 <button class="wd-filter-btn" data-status="failed" onclick="setWdFilter('failed', this)">Failed</button>
             </div>
-
             <div class="sa-card">
                 <div style="overflow-x:auto">
                     <table class="sa-table">
@@ -309,7 +286,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ===== SECTION: TRANSACTIONS ===== -->
         <section id="section-transactions" style="display:none">
             <div class="sa-page-header">
@@ -318,7 +294,6 @@
                     <p>Semua transaksi pembayaran di sistem</p>
                 </div>
             </div>
-
             <div class="sa-card">
                 <div style="overflow-x:auto">
                     <table class="sa-table">
@@ -342,10 +317,8 @@
                 </div>
             </div>
         </section>
-
     </main>
 </div>
-
 <!-- Reject Modal -->
 <div class="sa-modal-overlay" id="reject-modal">
     <div class="sa-modal">
@@ -358,7 +331,6 @@
         </div>
     </div>
 </div>
-
 <!-- Fail Withdrawal Modal -->
 <div class="sa-modal-overlay" id="fail-modal">
     <div class="sa-modal">
@@ -371,7 +343,6 @@
         </div>
     </div>
 </div>
-
 <!-- Complete Withdrawal Modal -->
 <div class="sa-modal-overlay" id="complete-modal">
     <div class="sa-modal" style="max-width:500px">
@@ -396,7 +367,6 @@
         </div>
     </div>
 </div>
-
 <!-- Withdrawal Detail Modal -->
 <div class="sa-modal-overlay" id="wd-detail-modal">
     <div class="sa-modal" style="max-width:600px;max-height:90vh;overflow-y:auto">
@@ -409,13 +379,11 @@
         </div>
     </div>
 </div>
-
 <!-- Create Cafe Modal -->
 <div class="sa-modal-overlay" id="create-cafe-modal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9000; display: none; align-items: center; justify-content: center; overflow-y: auto;">
     <div class="sa-modal" style="background: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
         <h5 class="fw-bold mb-1" style="color:#1a1a2e"><i class="fas fa-plus-circle text-danger me-2"></i>Tambah Kafe Baru</h5>
         <p class="text-muted small mb-4">Input data kafe partner baru dari pengajuan kemitraan email.</p>
-        
         <form id="createCafeForm">
             <div class="mb-3">
                 <label for="new_cafe_admin" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Pilih User Admin Kafe</label>
@@ -424,34 +392,28 @@
                 </select>
                 <div class="form-text text-muted small" style="font-size:0.75rem;margin-top:4px;">Hanya menampilkan akun Admin yang belum memiliki kafe.</div>
             </div>
-            
             <div class="mb-3">
                 <label for="new_cafe_name" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nama Kafe</label>
                 <input type="text" class="form-control form-control-sm" id="new_cafe_name" name="nama_kafe" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" placeholder="Contoh: Kopi Sederhana" required>
             </div>
-            
             <div class="mb-3">
                 <label for="new_cafe_address" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Alamat Kafe</label>
                 <textarea class="form-control form-control-sm" id="new_cafe_address" name="alamat" rows="2" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;resize:vertical;" placeholder="Alamat lengkap kafe..." required></textarea>
             </div>
-
             <div class="mb-3">
                 <label for="new_cafe_desc" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Deskripsi (Opsional)</label>
                 <textarea class="form-control form-control-sm" id="new_cafe_desc" name="deskripsi" rows="2" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;resize:vertical;" placeholder="Deskripsi singkat kafe..."></textarea>
             </div>
-
             <div class="mb-3">
                 <label for="new_cafe_logo" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Logo Kafe (Opsional)</label>
                 <input type="file" class="form-control form-control-sm" id="new_cafe_logo" name="logo" accept="image/jpeg,image/png,image/webp">
                 <div class="form-text text-muted small">JPG, PNG, atau WebP; maksimal 2 MB.</div>
                 <img id="new_cafe_logo_preview" alt="Pratinjau logo kafe" class="mt-2 rounded" style="display:none;width:76px;height:76px;object-fit:cover;">
             </div>
-            
             <div class="mb-3">
                 <label for="new_cafe_phone" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nomor Telepon / WA</label>
                 <input type="text" class="form-control form-control-sm" id="new_cafe_phone" name="phone_number" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" placeholder="Contoh: 08123456789">
             </div>
-
             <!-- Metode Pembayaran -->
             <div class="mb-3">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Metode Pembayaran</label>
@@ -462,14 +424,12 @@
                     <option value="e_wallet">E-Wallet</option>
                 </select>
             </div>
-
             <div class="mb-3">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nama Pemilik Rekening / Akun</label>
                 <input type="text" class="form-control form-control-sm" id="new_cafe_receiver" name="payment_receiver"
                        style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                        placeholder="Contoh: Ahmad Ikhsan" required>
             </div>
-
             <!-- Field Transfer Bank -->
             <div id="new_bank_group" style="display:none">
                 <div class="row g-2 mb-3">
@@ -487,7 +447,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- Field E-Wallet -->
             <div class="mb-3" id="new_ewallet_group" style="display:none">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nomor E-Wallet <span class="text-muted fw-normal">(GoPay / OVO / Dana)</span></label>
@@ -495,7 +454,6 @@
                        style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                        placeholder="Contoh: 0812xxxxxxxx">
             </div>
-
             <!-- Payment Gate Token (Midtrans dsb) -->
             <div class="mb-3">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">
@@ -508,14 +466,12 @@
                     Isi jika kafe ini menggunakan Midtrans sendiri. Kosongkan jika pakai gateway utama sistem.
                 </div>
             </div>
-
             <div style="margin-bottom: 24px; text-align: left; display: flex; align-items: center; gap: 8px;">
                 <input type="checkbox" id="new_cafe_active" name="is_active_now" style="width:18px;height:18px;" checked>
                 <label class="fw-bold text-success small" for="new_cafe_active" style="cursor:pointer;margin:0;">
                     <i class="fas fa-power-off me-1"></i> Aktifkan Kafe Sekarang (Langsung Aktif)
                 </label>
             </div>
-
             <div class="sa-modal-actions">
                 <button type="button" class="btn-sa-reject" onclick="closeCreateCafeModal()">Batal</button>
                 <button type="submit" class="btn-sa-approve" id="submitCreateCafeBtn">Simpan Kafe</button>
@@ -523,12 +479,9 @@
         </form>
     </div>
 </div>
-
 <!-- Toast Container -->
 <div class="sa-toast-wrap" id="toast-wrap"></div>
-
 <?= $this->endSection() ?>
-
 <?= $this->section('js') ?>
 <script>
 // ===== STATE =====
@@ -538,20 +491,17 @@ let trxPage = 1;
 let trxLoading = false;
 const csrfToken = '<?= csrf_hash() ?>';
 const csrfName  = '<?= csrf_token() ?>';
-
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
     loadDashboard();
     loadPendingCafes();
     loadPendingAdmins();
 });
-
 // ===== SECTION SWITCH =====
 function showSection(name, navEl, tab) {
     // hide all
     document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
     document.getElementById('section-' + name).style.display = 'block';
-
     // nav highlight
     if (navEl) {
         document.querySelectorAll('.sa-nav-item').forEach(i => i.classList.remove('active'));
@@ -565,7 +515,6 @@ function showSection(name, navEl, tab) {
             }
         });
     }
-
     // Lazy load per section
     if (name === 'pending-admins') loadPendingAdmins();
     if (name === 'cafes') {
@@ -577,7 +526,6 @@ function showSection(name, navEl, tab) {
     if (name === 'withdrawals') loadWithdrawals();
     if (name === 'transactions') { trxPage = 1; loadTransactions(true); }
 }
-
 // ===== DASHBOARD =====
 async function loadDashboard() {
     try {
@@ -588,7 +536,6 @@ async function loadDashboard() {
         const totalIncome = <?= $total_income ?? 0 ?>;
         const totalWithdrawn = <?= $total_withdrawn ?? 0 ?>;
         const pendingWd = <?= $pending_withdrawals ?? 0 ?>;
-
         document.getElementById('stat-total-cafe').textContent = totalCafe;
         document.getElementById('stat-total-cafe-sub').textContent = pendingCafe + ' menunggu verifikasi';
         document.getElementById('stat-active-cafe').textContent = activeCafe;
@@ -596,7 +543,6 @@ async function loadDashboard() {
         document.getElementById('stat-income').textContent = formatRp(totalIncome);
         document.getElementById('stat-income-sub').textContent = 'Ditarik: ' + formatRp(totalWithdrawn);
         document.getElementById('stat-wd-pending').textContent = pendingWd;
-
         if (pendingWd > 0) {
             const el = document.getElementById('sidebar-wd-count');
             el.textContent = pendingWd;
@@ -606,19 +552,16 @@ async function loadDashboard() {
         console.error(e);
     }
 }
-
 // ===== PENDING CAFES (Quick + Table) =====
 async function loadPendingCafes() {
     try {
         const res = await fetch(BASE + 'superadmin/cafes-pending');
         const json = await res.json();
         const cafes = json.data || [];
-
         // Update counts
         document.getElementById('pending-cafe-count').textContent = cafes.length;
         const tabCount = document.getElementById('tab-pending-count');
         if (tabCount) tabCount.textContent = cafes.length ? '(' + cafes.length + ')' : '';
-
         // Quick widget (dashboard)
         const quickEl = document.getElementById('quick-pending-cafes');
         if (cafes.length === 0) {
@@ -638,7 +581,6 @@ async function loadPendingCafes() {
                     </div>
                 </div>`).join('') + '</div>';
         }
-
         // Full table (cafes section)
         const tbody = document.getElementById('pending-cafe-tbody');
         if (cafes.length === 0) {
@@ -658,52 +600,41 @@ async function loadPendingCafes() {
                     </td>
                 </tr>`).join('');
         }
-
     } catch (e) {
         console.error('Load pending cafes error:', e);
         toast('Gagal memuat data cafe', true);
     }
 }
-
 async function loadAllCafes() {
     const tbody = document.getElementById('all-cafe-tbody');
-
     try {
         const res = await fetch(BASE + 'superadmin/cafes');
         const json = await res.json();
         const cafes = json.data || [];
-
         if (!cafes.length) {
             tbody.innerHTML =
                 '<tr><td colspan="7" style="text-align:center">Belum ada cafe</td></tr>';
             return;
         }
-
         tbody.innerHTML = cafes.map((c, i) => {
-
             const isActive = c.is_active === 't';
-
             return `
                 <tr>
                     <td>${i + 1}</td>
                     <td><strong>${esc(c.nama_kafe)}</strong></td>
                     <td>${esc(c.admin_name || '-')}</td>
-
                     <td>
                         <span class="s-badge ${c.status}">
                             ${c.status}
                         </span>
                     </td>
-
                     <td>
                         ${isActive
                             ? '<span class="s-badge active">Aktif</span>'
                             : '<span class="s-badge rejected">Tidak Aktif</span>'
                         }
                     </td>
-
                     <td>${esc(c.payment_method || '-')}</td>
-
                     <td>
                         <button
                             onclick="toggleCafeActive(${c.id}, ${isActive ? 1 : 0})"
@@ -716,29 +647,23 @@ async function loadAllCafes() {
                 </tr>
             `;
         }).join('');
-
     } catch (e) {
         console.error(e);
         tbody.innerHTML =
             '<tr><td colspan="7" style="text-align:center">Gagal memuat data</td></tr>';
     }
 }
-
 function cafeSwitchTab(tab, el) {
     document.querySelectorAll('.sa-tab').forEach(t => t.classList.remove('active'));
     if (el) el.classList.add('active');
-
     document.getElementById('cafe-pane-pending').classList.toggle('active', tab === 'pending');
     document.getElementById('cafe-pane-all').classList.toggle('active', tab === 'all');
-
     if (tab === 'all') loadAllCafes();
 }
-
 // ===== WITHDRAWALS =====
 let wdCurrentFilter = '';
 let wdPage = 1;
 let wdAllLoaded = false;
-
 function setWdFilter(status, btn) {
     wdCurrentFilter = status;
     wdPage = 1;
@@ -747,22 +672,18 @@ function setWdFilter(status, btn) {
     if (btn) btn.classList.add('active');
     loadWithdrawals(true);
 }
-
 async function loadWithdrawals(reset = false) {
     if (reset) { wdPage = 1; wdAllLoaded = false; }
     const tbody = document.getElementById('wd-tbody');
     const limitPerPage = 50;
-
     if (wdPage === 1) {
         tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:#9ca3af">Memuat...</td></tr>';
     }
-
     try {
         const url = BASE + 'superadmin/withdrawals?page=' + wdPage + (wdCurrentFilter ? '&status=' + wdCurrentFilter : '');
         const res = await fetch(url);
         const json = await res.json();
         const wds = json.data || [];
-
         // Update dashboard quick widget (hanya untuk pending)
         if (!wdCurrentFilter || wdCurrentFilter === 'pending') {
             const quickEl = document.getElementById('quick-pending-wds');
@@ -791,13 +712,11 @@ async function loadWithdrawals(reset = false) {
                 }
             });
         }
-
         if (wds.length === 0 && wdPage === 1) {
             tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:#9ca3af"><i class="fas fa-check-circle text-success me-2"></i>Tidak ada data withdrawal</td></tr>';
             document.getElementById('wd-pagination').style.display = 'none';
             return;
         }
-
         // Render rows
         const rows = wds.map((w, i) => {
             const actionBtns = buildWdActions(w);
@@ -819,10 +738,8 @@ async function loadWithdrawals(reset = false) {
                 </td>
             </tr>`;
         }).join('');
-
         if (wdPage === 1) tbody.innerHTML = rows;
         else tbody.insertAdjacentHTML('beforeend', rows);
-
         // Pagination
         const paginationEl = document.getElementById('wd-pagination');
         const loadMoreBtn = document.getElementById('wd-load-more');
@@ -836,17 +753,14 @@ async function loadWithdrawals(reset = false) {
             paginationEl.style.display = wdPage > 1 ? 'block' : 'none';
             if (loadMoreBtn) { loadMoreBtn.textContent = 'Semua data sudah dimuat'; loadMoreBtn.disabled = true; }
         }
-
     } catch (e) {
         console.error(e);
         if (wdPage === 1) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:#e53935">Gagal memuat data</td></tr>';
     }
 }
-
 function loadMoreWithdrawals() {
     if (!wdAllLoaded) loadWithdrawals();
 }
-
 function wdStatusLabel(status) {
     const labels = {
         pending: 'Pending', approved: 'Approved', processing: 'Processing',
@@ -855,7 +769,6 @@ function wdStatusLabel(status) {
     };
     return labels[status] || status;
 }
-
 function buildWdActions(w) {
     const id = w.id;
     const name = esc(w.nama_kafe || '');
@@ -873,28 +786,23 @@ function buildWdActions(w) {
     }
     return btns;
 }
-
 // ===== TRANSACTIONS =====
 async function loadTransactions(reset = false) {
     if (trxLoading) return;
     if (reset) { trxPage = 1; document.getElementById('trx-tbody').innerHTML = ''; }
     trxLoading = true;
     const tbody = document.getElementById('trx-tbody');
-
     if (trxPage === 1) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:#9ca3af">Memuat...</td></tr>';
     }
-
     try {
         const res = await fetch(BASE + 'superadmin/transactions?page=' + trxPage);
         const json = await res.json();
         const trxs = json.data || [];
-
         if (trxPage === 1 && trxs.length === 0) {
             tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:#9ca3af">Belum ada transaksi</td></tr>';
             return;
         }
-
         const rows = trxs.map((t, i) => `
             <tr>
                 <td>${((trxPage - 1) * 50) + i + 1}</td>
@@ -904,13 +812,10 @@ async function loadTransactions(reset = false) {
                 <td>${esc(t.payment_method || t.method || '-')}</td>
                 <td>${formatDate(t.created_at)}</td>
             </tr>`).join('');
-
         if (trxPage === 1) tbody.innerHTML = rows;
         else tbody.insertAdjacentHTML('beforeend', rows);
-
         const loadMoreBtn = document.getElementById('trx-load-more');
         const paginationEl = document.getElementById('trx-pagination');
-
         if (trxs.length === 50) {
             trxPage++;
             paginationEl.style.display = 'block';
@@ -927,21 +832,18 @@ async function loadTransactions(reset = false) {
         trxLoading = false;
     }
 }
-
 // ===== PENDING ADMINS =====
 async function loadPendingAdmins() {
     try {
         const res  = await fetch(BASE + 'superadmin/pending-admins');
         const json = await res.json();
         const admins = json.data || [];
-
         // Stat card & sidebar badge
         document.getElementById('stat-admin-pending').textContent = admins.length;
         const sideEl = document.getElementById('sidebar-admin-count');
         const quickCount = document.getElementById('quick-admin-pending-count');
         if (admins.length > 0) { sideEl.textContent = admins.length; sideEl.style.display = 'inline'; }
         if (quickCount) quickCount.textContent = admins.length;
-
         // Quick widget
         const quickEl = document.getElementById('quick-pending-admins');
         if (admins.length === 0) {
@@ -961,7 +863,6 @@ async function loadPendingAdmins() {
                     </div>
                 </div>`).join('') + '</div>';
         }
-
         // Full table
         const tbody = document.getElementById('pending-admins-tbody');
         if (!tbody) return;
@@ -983,7 +884,6 @@ async function loadPendingAdmins() {
             </tr>`).join('');
     } catch(e) { console.error(e); }
 }
-
 async function approveAdmin(id, name) {
     if (!confirm('Aktifkan akun admin "' + name + '"?')) return;
     try {
@@ -996,7 +896,6 @@ async function approveAdmin(id, name) {
         } else { toast(json.message || 'Gagal', true); }
     } catch(e) { toast('Error: ' + e.message, true); }
 }
-
 // ===== ACTIONS =====
 async function approveCafe(id, name) {
     if (!confirm('Approve cafe "' + name + '"?')) return;
@@ -1013,7 +912,6 @@ async function approveCafe(id, name) {
         }
     } catch (e) { toast('Error: ' + e.message, true); }
 }
-
 async function approveWithdrawal(id) {
     if (!confirm('Approve withdrawal #' + id + '?')) return;
     try {
@@ -1028,7 +926,6 @@ async function approveWithdrawal(id) {
         }
     } catch (e) { toast('Error: ' + e.message, true); }
 }
-
 // Mark processing
 async function markWdProcessing(id) {
     if (!confirm('Tandai withdrawal #' + id + ' sebagai SEDANG DIPROSES?\nSilakan lakukan transfer manual setelah ini.')) return;
@@ -1043,7 +940,6 @@ async function markWdProcessing(id) {
         }
     } catch (e) { toast('Error: ' + e.message, true); }
 }
-
 // Complete modal
 let completeTargetId = null;
 function openCompleteModal(id) {
@@ -1062,11 +958,9 @@ async function submitComplete() {
     if (!completeTargetId) return;
     const ref = document.getElementById('complete-ref').value.trim();
     if (!ref || ref.length < 3) { toast('Referensi transfer wajib diisi (minimal 3 karakter)', true); return; }
-
     const btn = document.getElementById('complete-submit-btn');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
-
     try {
         const formData = new FormData();
         formData.append('withdrawal_id', completeTargetId);
@@ -1075,7 +969,6 @@ async function submitComplete() {
         const proofFile = document.getElementById('complete-proof').files[0];
         if (proofFile) formData.append('transfer_proof', proofFile);
         formData.append(csrfName, csrfToken);
-
         const res = await fetch(BASE + 'superadmin/withdrawal-complete', {
             method: 'POST',
             body: formData,
@@ -1092,7 +985,6 @@ async function submitComplete() {
     } catch (e) { toast('Error: ' + e.message, true); }
     finally { btn.disabled = false; btn.textContent = 'Konfirmasi Selesai'; }
 }
-
 // Fail modal
 let failTargetId = null;
 function openFailModal(id) {
@@ -1119,7 +1011,6 @@ async function submitFail() {
         } else { toast(json.message || 'Gagal', true); }
     } catch (e) { toast('Error: ' + e.message, true); }
 }
-
 // Detail modal
 async function openWithdrawalDetail(id) {
     document.getElementById('wd-detail-modal').classList.add('show');
@@ -1189,7 +1080,6 @@ async function openWithdrawalDetail(id) {
 function closeDetailModal() {
     document.getElementById('wd-detail-modal').classList.remove('show');
 }
-
 // ===== REJECT MODAL =====
 function openRejectModal(type, id, name) {
     rejectTarget = { type, id, name };
@@ -1198,17 +1088,14 @@ function openRejectModal(type, id, name) {
     document.getElementById('reject-modal').classList.add('show');
     setTimeout(() => document.getElementById('reject-reason').focus(), 50);
 }
-
 function closeRejectModal() {
     document.getElementById('reject-modal').classList.remove('show');
     rejectTarget = null;
 }
-
 async function submitReject() {
     if (!rejectTarget) return;
     const reason = document.getElementById('reject-reason').value.trim();
     if (reason.length < 10) { toast('Alasan minimal 10 karakter', true); return; }
-
     let endpoint, payload;
     if (rejectTarget.type === 'cafe') {
         endpoint = 'superadmin/cafe-reject'; payload = { cafe_id: rejectTarget.id, reason };
@@ -1217,7 +1104,6 @@ async function submitReject() {
     } else {
         endpoint = 'superadmin/withdrawal-reject'; payload = { withdrawal_id: rejectTarget.id, reason };
     }
-
     try {
         const res = await postData(endpoint, payload);
         const json = await res.json();
@@ -1234,12 +1120,10 @@ async function submitReject() {
         }
     } catch (e) { toast('Error: ' + e.message, true); }
 }
-
 // Close modal on overlay click
 document.getElementById('reject-modal').addEventListener('click', function(e) {
     if (e.target === this) closeRejectModal();
 });
-
 // ===== HELPERS =====
 async function postData(endpoint, data) {
     const body = new URLSearchParams({ ...data, [csrfName]: csrfToken });
@@ -1249,35 +1133,29 @@ async function postData(endpoint, data) {
         body: body.toString()
     });
 }
-
 function refreshStats() {
     // Re-load from PHP by reloading the stats from CI data (already rendered server-side)
     // For live refresh without page reload, we'd need a stats API endpoint
     // For now, reload if needed
 }
-
 function removeRow(id) {
     const el = document.getElementById(id);
     if (el) { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }
 }
-
 function formatRp(n) {
     if (!n && n !== 0) return '-';
     return 'Rp ' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-
 function formatDate(d) {
     if (!d) return '-';
     const dt = new Date(d);
     if (isNaN(dt)) return d;
     return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
-
 function esc(s) {
     if (!s) return '';
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-
 function toast(msg, isError = false) {
     const wrap = document.getElementById('toast-wrap');
     const el = document.createElement('div');
@@ -1286,25 +1164,21 @@ function toast(msg, isError = false) {
     wrap.appendChild(el);
     setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, 3500);
 }
-
 // ===== CREATE CAFE MODAL =====
 function togglePaymentFields() {
     const method = document.getElementById('new_cafe_method').value;
     document.getElementById('new_bank_group').style.display   = method === 'bank_transfer' ? 'block' : 'none';
     document.getElementById('new_ewallet_group').style.display = method === 'e_wallet'     ? 'block' : 'none';
 }
-
 function openCreateCafeModal() {
     document.getElementById('createCafeForm').reset();
     togglePaymentFields();
     document.getElementById('create-cafe-modal').style.display = 'flex';
     loadAvailableAdmins();
 }
-
 function closeCreateCafeModal() {
     document.getElementById('create-cafe-modal').style.display = 'none';
 }
-
 async function loadAvailableAdmins() {
     const select = document.getElementById('new_cafe_admin');
     select.innerHTML = '<option value="">Memuat admin...</option>';
@@ -1322,21 +1196,16 @@ async function loadAvailableAdmins() {
         select.innerHTML = '<option value="">Gagal memuat admin</option>';
     }
 }
-
 async function toggleCafeActive(cafeId, currentActive) {
     const label = currentActive ? 'nonaktifkan' : 'aktifkan';
-
     if (!confirm(`Yakin ingin ${label} kafe ini?`)) {
         return;
     }
-
     try {
         const res = await postData('superadmin/cafe-toggle-active', {
             cafe_id: cafeId
         });
-
         const json = await res.json();
-
         if (json.success) {
             toast(json.message);
             loadAllCafes();
@@ -1348,20 +1217,17 @@ async function toggleCafeActive(cafeId, currentActive) {
         toast('Terjadi kesalahan', true);
     }
 }
-
 // Handle form submit
 document.getElementById('createCafeForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const btn = document.getElementById('submitCreateCafeBtn');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
-
     const formData = new FormData(this);
     formData.append(csrfName, csrfToken);
     if (!formData.get('is_active_now')) {
         formData.set('is_active_now', '0');
     }
-
     try {
         const res = await fetch(BASE + 'superadmin/cafe-create', {
             method: 'POST',
@@ -1384,7 +1250,6 @@ document.getElementById('createCafeForm').addEventListener('submit', async funct
         btn.textContent = 'Simpan Kafe';
     }
 });
-
 document.getElementById('new_cafe_logo').addEventListener('change', function() {
     const preview = document.getElementById('new_cafe_logo_preview');
     const file = this.files && this.files[0];
@@ -1396,25 +1261,21 @@ document.getElementById('new_cafe_logo').addEventListener('change', function() {
     preview.src = URL.createObjectURL(file);
     preview.style.display = 'block';
 });
-
 // Close modal on click overlay
 document.getElementById('create-cafe-modal').addEventListener('click', function(e) {
     if (e.target === this) closeCreateCafeModal();
 });
-
 // ===== MOBILE SIDEBAR DRAWER =====
 function openSidebar() {
     document.getElementById('saSidebar').classList.add('open');
     document.getElementById('saSidebarOverlay').classList.add('show');
     document.body.style.overflow = 'hidden';
 }
-
 function closeSidebar() {
     document.getElementById('saSidebar').classList.remove('open');
     document.getElementById('saSidebarOverlay').classList.remove('show');
     document.body.style.overflow = '';
 }
-
 // Swipe-to-close sidebar
 let _swipeStartX = 0;
 document.getElementById('saSidebar').addEventListener('touchstart', function(e) {
@@ -1423,7 +1284,6 @@ document.getElementById('saSidebar').addEventListener('touchstart', function(e) 
 document.getElementById('saSidebar').addEventListener('touchend', function(e) {
     if (_swipeStartX - e.changedTouches[0].screenX > 60) closeSidebar();
 }, { passive: true });
-
 // ===== REVOKE ALL DEVICES =====
 async function revokeDevices() {
     if (!confirm('Cabut semua perangkat terpercaya?\n\nAnda harus verifikasi OTP lagi di setiap perangkat untuk dapat masuk kembali.')) return;
@@ -1444,6 +1304,5 @@ async function revokeDevices() {
         toast('Error: ' + e.message, true);
     }
 }
-
 </script>
 <?= $this->endSection() ?>

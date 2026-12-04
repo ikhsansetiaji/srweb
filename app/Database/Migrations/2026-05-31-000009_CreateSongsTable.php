@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class CreateSongsTable extends Migration
 {
     public function up()
@@ -56,18 +53,14 @@ class CreateSongsTable extends Migration
                 'null' => false,
             ],
         ]);
-
         $this->forge->addKey('id', true);
         $this->forge->createTable('songs');
-
         // Add indexes for search
         $this->db->query('CREATE INDEX idx_songs_title ON songs(title)');
         $this->db->query('CREATE INDEX idx_songs_artist ON songs(artist)');
     }
-
     public function down()
     {
         $this->forge->dropTable('songs');
     }
 }
-

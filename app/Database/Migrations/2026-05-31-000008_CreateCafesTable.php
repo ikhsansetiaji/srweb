@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class CreateCafesTable extends Migration
 {
     public function up()
@@ -95,20 +92,16 @@ class CreateCafesTable extends Migration
                 'null' => true,
             ],
         ]);
-
         $this->forge->addKey('id', true);
         $this->forge->addForeignKey('admin_id', 'users', 'id', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('verified_by', 'users', 'id', 'SET NULL', 'CASCADE');
         $this->forge->createTable('cafes');
-
         // Add indexes
         $this->db->query('CREATE INDEX idx_cafes_admin ON cafes(admin_id)');
         $this->db->query('CREATE INDEX idx_cafes_status ON cafes(status)');
     }
-
     public function down()
     {
         $this->forge->dropTable('cafes');
     }
 }
-

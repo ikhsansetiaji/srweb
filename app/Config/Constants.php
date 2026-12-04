@@ -1,5 +1,4 @@
 <?php
-
 /*
  | --------------------------------------------------------------------
  | App Namespace
@@ -14,7 +13,6 @@
  | existing namespaces of App\* namespaced-classes.
  */
 defined('APP_NAMESPACE') || define('APP_NAMESPACE', 'App');
-
 /*
  | --------------------------------------------------------------------------
  | Composer Path
@@ -24,7 +22,6 @@ defined('APP_NAMESPACE') || define('APP_NAMESPACE', 'App');
  | the vendor folder is in the Root directory, but you can customize that here.
  */
 defined('COMPOSER_PATH') || define('COMPOSER_PATH', ROOTPATH . 'vendor/autoload.php');
-
 /*
  |--------------------------------------------------------------------------
  | Timing Constants
@@ -41,7 +38,6 @@ defined('WEEK')   || define('WEEK', 604800);
 defined('MONTH')  || define('MONTH', 2_592_000);
 defined('YEAR')   || define('YEAR', 31_536_000);
 defined('DECADE') || define('DECADE', 315_360_000);
-
 /*
  | --------------------------------------------------------------------------
  | Exit Status Codes

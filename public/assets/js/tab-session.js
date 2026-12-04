@@ -6,12 +6,10 @@
  */
 (function () {
     'use strict';
-
     try {
         if (sessionStorage.getItem('tabToken')) {
             sessionStorage.removeItem('tabToken');
         }
-
         if (window.location.search && window.location.search.indexOf('_tab_token=') !== -1) {
             var url = new URL(window.location.href);
             url.searchParams.delete('_tab_token');

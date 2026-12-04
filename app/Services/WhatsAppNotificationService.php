@@ -1,14 +1,11 @@
 <?php
-
 namespace App\Services;
-
 use App\Models\NotificationLogModel;
 use App\Models\SongRequestModel;
 use App\Models\PaymentModel;
 use App\Models\UserModel;
 use App\Models\CafeModel;
 use App\Models\SongModel;
-
 /**
  * WhatsAppNotificationService
  *
@@ -38,7 +35,6 @@ class WhatsAppNotificationService
     protected SongModel          $songModel;
     protected int                $maxRetries;
     protected int                $retryDelay;
-
     public function __construct()
     {
         $this->fonnte       = new FonnteService();
@@ -51,11 +47,9 @@ class WhatsAppNotificationService
         $this->maxRetries   = (int) env('FONNTE_MAX_RETRIES', 3);
         $this->retryDelay   = (int) env('FONNTE_RETRY_DELAY', 60);
     }
-
     // =========================================================================
     // PUBLIC API — Event triggers
     // =========================================================================
-
     /**
      * [A] Pembayaran berhasil.
      * Dipanggil setelah PaymentService::handlePaymentWebhook berhasil dengan status 'success'.
@@ -66,41 +60,33 @@ class WhatsAppNotificationService
     {
         $this->safeDispatch(function () use ($paymentId) {
             $key = "payment_success:{$paymentId}";
-
             $payment = $this->paymentModel->getPaymentWithDetails($paymentId);
             if (!$payment) {
                 log_message('warning', "WA onPaymentSuccess: payment #{$paymentId} tidak ditemukan");
                 return;
             }
-
             // Ambil nomor WA dari song_request
             $request = $this->requestModel->find((int)$payment['request_id']);
             if (!$request) {
                 return;
             }
-
             $phone   = $this->getVisitorPhone($request);
             $consent = $this->getVisitorConsent($request);
-
             if (!$phone || !$consent) {
                 $this->logSkipped($key, 'payment_success', 'visitor', 'payment', $paymentId, 'Tidak ada nomor WA atau consent');
                 return;
             }
-
             $name   = $request['guest_name'] ?: 'Pelanggan';
             $title  = $payment['title']  ?? ($request['title']  ?? '-');
             $artist = $payment['artist'] ?? ($request['artist'] ?? '-');
             $amount = number_format((int)$payment['amount'], 0, ',', '.');
-
             $message = "Halo {$name}! Pembayaran request lagu kamu berhasil 🎉\n"
                 . "Lagu: {$title} — {$artist}\n"
                 . "Nominal: Rp{$amount}\n"
                 . "Request kamu sedang diproses oleh sistem antrean Song Request Kafe Small Space. Terima kasih!";
-
             $this->dispatchNotification($key, 'payment_success', 'visitor', $phone, $message, 'payment', $paymentId);
         }, 'onPaymentSuccess', $paymentId);
     }
-
     /**
      * [B] Pembayaran gagal / kedaluwarsa / dibatalkan.
      * Hanya dipanggil untuk status yang benar-benar final (failed/expired/cancelled).
@@ -115,39 +101,30 @@ class WhatsAppNotificationService
         if (in_array($midtransStatus, ['pending', 'authorize'], true)) {
             return;
         }
-
         $this->safeDispatch(function () use ($paymentId, $midtransStatus) {
             $key = "payment_failed:{$paymentId}:{$midtransStatus}";
-
             $payment = $this->paymentModel->getPaymentWithDetails($paymentId);
             if (!$payment) {
                 return;
             }
-
             $request = $this->requestModel->find((int)$payment['request_id']);
             if (!$request) {
                 return;
             }
-
             $phone   = $this->getVisitorPhone($request);
             $consent = $this->getVisitorConsent($request);
-
             if (!$phone || !$consent) {
                 $this->logSkipped($key, 'payment_failed', 'visitor', 'payment', $paymentId, 'Tidak ada nomor WA atau consent');
                 return;
             }
-
             $name  = $request['guest_name'] ?: 'Pelanggan';
             $title = $payment['title'] ?? ($request['title'] ?? '-');
-
             $message = "Halo {$name}, pembayaran untuk request lagu {$title} belum berhasil atau sudah kedaluwarsa.\n"
                 . "Silakan periksa status transaksi di aplikasi sebelum mencoba kembali.\n"
                 . "Jika pembayaran sudah terpotong, hubungi admin kafe untuk pengecekan.";
-
             $this->dispatchNotification($key, 'payment_failed', 'visitor', $phone, $message, 'payment', $paymentId);
         }, 'onPaymentFailed', $paymentId);
     }
-
     /**
      * [C] Request masuk antrean (FIFO yang langsung waiting, atau priority setelah payment success).
      * Dipanggil setelah song_request.status berubah menjadi 'waiting' secara valid.
@@ -158,49 +135,39 @@ class WhatsAppNotificationService
     {
         $this->safeDispatch(function () use ($requestId) {
             $key = "request_queued:{$requestId}";
-
             $request = $this->requestModel
                 ->select('song_requests.*, songs.title, songs.artist, cafes.nama_kafe')
                 ->join('songs', 'song_requests.song_id = songs.id', 'left')
                 ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
                 ->find($requestId);
-
             if (!$request) {
                 return;
             }
-
             // Pastikan status memang waiting sebelum mengirim notifikasi antrean
             if ($request['status'] !== 'waiting') {
                 log_message('info', "WA onRequestQueued: request #{$requestId} status={$request['status']}, skip");
                 return;
             }
-
             $phone   = $this->getVisitorPhone($request);
             $consent = $this->getVisitorConsent($request);
-
             if (!$phone || !$consent) {
                 $this->logSkipped($key, 'request_queued', 'visitor', 'request', $requestId, 'Tidak ada nomor WA atau consent');
                 return;
             }
-
             $name     = $request['guest_name'] ?: 'Pelanggan';
             $title    = $request['title']  ?? '-';
             $artist   = $request['artist'] ?? '-';
             $kafeName = $request['nama_kafe'] ?? 'Kafe Small Space';
-
             // Hitung posisi antrean (perkiraan — bisa berubah sebelum pesan terkirim)
             $position = $this->getQueuePosition($requestId, (int)$request['cafe_id']);
             $positionText = $position > 0 ? "Posisi antrean saat ini: {$position}." : '';
-
             $message = "Request lagu kamu berhasil masuk antrean 🎵\n"
                 . "Judul: {$title} — {$artist}\n"
                 . ($positionText ? $positionText . "\n" : '')
                 . "Terima kasih sudah request di {$kafeName}!";
-
             $this->dispatchNotification($key, 'request_queued', 'visitor', $phone, $message, 'request', $requestId);
         }, 'onRequestQueued', $requestId);
     }
-
     /**
      * [D] Lagu mulai diputar.
      * Dipanggil setelah song_request.status berubah menjadi 'playing'.
@@ -212,35 +179,27 @@ class WhatsAppNotificationService
     {
         $this->safeDispatch(function () use ($requestId) {
             $key = "song_started:{$requestId}";
-
             $request = $this->requestModel
                 ->select('song_requests.*, songs.title, songs.artist, cafes.nama_kafe')
                 ->join('songs', 'song_requests.song_id = songs.id', 'left')
                 ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
                 ->find($requestId);
-
             if (!$request) {
                 return;
             }
-
             $phone   = $this->getVisitorPhone($request);
             $consent = $this->getVisitorConsent($request);
-
             if (!$phone || !$consent) {
                 $this->logSkipped($key, 'song_started', 'visitor', 'request', $requestId, 'Tidak ada nomor WA atau consent');
                 return;
             }
-
             $title    = $request['title']  ?? '-';
             $artist   = $request['artist'] ?? '-';
             $kafeName = $request['nama_kafe'] ?? 'Kafe Small Space';
-
             $message = "Yeay! 🎶 Lagu {$title} — {$artist} dari request kamu sekarang mulai diputar di {$kafeName}. Selamat menikmati!";
-
             $this->dispatchNotification($key, 'song_started', 'visitor', $phone, $message, 'request', $requestId);
         }, 'onSongStarted', $requestId);
     }
-
     /**
      * [E] Lagu selesai diputar.
      * Dipanggil setelah song_request.status berubah menjadi 'done'.
@@ -252,36 +211,28 @@ class WhatsAppNotificationService
     {
         $this->safeDispatch(function () use ($requestId) {
             $key = "song_finished:{$requestId}";
-
             $request = $this->requestModel
                 ->select('song_requests.*, songs.title, songs.artist, cafes.nama_kafe')
                 ->join('songs', 'song_requests.song_id = songs.id', 'left')
                 ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
                 ->find($requestId);
-
             if (!$request) {
                 return;
             }
-
             $phone   = $this->getVisitorPhone($request);
             $consent = $this->getVisitorConsent($request);
-
             if (!$phone || !$consent) {
                 $this->logSkipped($key, 'song_finished', 'visitor', 'request', $requestId, 'Tidak ada nomor WA atau consent');
                 return;
             }
-
             $title    = $request['title']  ?? '-';
             $artist   = $request['artist'] ?? '-';
             $kafeName = $request['nama_kafe'] ?? 'Kafe Small Space';
-
             $message = "Lagu request kamu, {$title} — {$artist}, sudah selesai diputar 🎵\n"
                 . "Terima kasih sudah meramaikan {$kafeName}. Request lagu lagi, yuk!";
-
             $this->dispatchNotification($key, 'song_finished', 'visitor', $phone, $message, 'request', $requestId);
         }, 'onSongFinished', $requestId);
     }
-
     /**
      * [F] Status withdrawal berubah.
      * Dipanggil setelah perubahan status withdrawal berhasil disimpan ke DB.
@@ -298,10 +249,8 @@ class WhatsAppNotificationService
         if (!in_array($newStatus, $notifiableStatuses, true)) {
             return;
         }
-
         $this->safeDispatch(function () use ($withdrawalId, $newStatus, $reason) {
             $key = "withdrawal_status:{$withdrawalId}:{$newStatus}";
-
             // Ambil withdrawal dengan info cafe dan admin
             $db = \Config\Database::connect();
             $withdrawal = $db->query(
@@ -313,36 +262,28 @@ class WhatsAppNotificationService
                  WHERE w.id = ?',
                 [$withdrawalId]
             )->getRowArray();
-
             if (!$withdrawal) {
                 log_message('warning', "WA onWithdrawalStatusChanged: withdrawal #{$withdrawalId} tidak ditemukan");
                 return;
             }
-
             $phone = $this->getAdminPhone($withdrawal);
             if (!$phone) {
                 $this->logSkipped($key, 'withdrawal_status', 'admin', 'withdrawal', $withdrawalId, 'Admin tidak punya nomor WA atau notifikasi dinonaktifkan');
                 return;
             }
-
             $adminName = $withdrawal['admin_name'] ?? 'Admin';
             $kafeName  = $withdrawal['nama_kafe']  ?? 'Kafe Small Space';
             $amount    = number_format((int)$withdrawal['amount'], 0, ',', '.');
-
             $message = $this->buildWithdrawalMessage($adminName, $kafeName, $amount, $newStatus, $reason);
-
             if ($message === null) {
                 return; // Status tidak memerlukan pesan
             }
-
             $this->dispatchNotification($key, 'withdrawal_status', 'admin', $phone, $message, 'withdrawal', $withdrawalId);
         }, 'onWithdrawalStatusChanged', $withdrawalId);
     }
-
     // =========================================================================
     // RETRY WORKER — Dijalankan oleh cron/CLI command
     // =========================================================================
-
     /**
      * Proses notifikasi yang belum terkirim (retry worker).
      * Dipanggil dari CLI command atau cron job.
@@ -356,24 +297,18 @@ class WhatsAppNotificationService
     public function processRetryQueue(int $limit = 20): array
     {
         $pending = $this->logModel->getPendingForRetry($this->maxRetries, $this->retryDelay, $limit);
-
         $stats = ['processed' => 0, 'sent' => 0, 'failed' => 0];
-
         foreach ($pending as $notification) {
             $stats['processed']++;
-
             $id    = (int)$notification['id'];
             $phone = $notification['_phone'] ?? null; // Nomor sudah tersimpan terpisah (TIDAK di log)
-
             // Karena nomor dimasking di log, retry harus mengambil nomor dari entitas asli
             $phone = $this->resolvePhoneForRetry($notification);
-
             if (!$phone) {
                 $this->logModel->markAsFailed($id, 'Tidak dapat menemukan nomor penerima untuk retry');
                 $stats['failed']++;
                 continue;
             }
-
             // Rebuild pesan dari entitas asli (bisa saja berbeda jika data berubah, tapi idempotency key sama)
             $message = $this->rebuildMessageForRetry($notification);
             if (!$message) {
@@ -381,12 +316,9 @@ class WhatsAppNotificationService
                 $stats['failed']++;
                 continue;
             }
-
             // Increment attempt sebelum mengirim
             $this->logModel->incrementAttemptCount($id);
-
             $result = $this->fonnte->sendMessage($phone, $message);
-
             if ($result['success']) {
                 $this->logModel->updateAfterAttempt($id, NotificationLogModel::STATUS_SENT, [
                     'provider_message_id' => $result['provider_id'],
@@ -395,7 +327,6 @@ class WhatsAppNotificationService
                 $stats['sent']++;
             } else {
                 $currentAttempt = (int)$notification['attempt_count'] + 1;
-
                 if ($currentAttempt >= $this->maxRetries) {
                     $this->logModel->markAsFailed($id, 'Batas retry tercapai: ' . ($result['error'] ?? 'unknown'));
                     $stats['failed']++;
@@ -408,14 +339,11 @@ class WhatsAppNotificationService
                 }
             }
         }
-
         return $stats;
     }
-
     // =========================================================================
     // PRIVATE HELPERS
     // =========================================================================
-
     /**
      * Core dispatcher: catat ke log, kirim ke Fonnte.
      * Semua error ditangkap — TIDAK boleh melempar exception ke caller.
@@ -444,9 +372,7 @@ class WhatsAppNotificationService
             $this->logSkipped($idempotencyKey, $eventType, $recipientType, $entityType, $entityId, 'Nomor tidak valid');
             return;
         }
-
         $masked = NotificationLogModel::maskPhone($normalizedPhone);
-
         // Cek idempotensi sebelum insert
         $existing = $this->logModel->findByIdempotencyKey($idempotencyKey);
         if ($existing !== null && $existing['status'] !== NotificationLogModel::STATUS_SKIPPED) {
@@ -454,7 +380,6 @@ class WhatsAppNotificationService
             log_message('info', "WA idempotensi skip: {$idempotencyKey} (status={$existing['status']})");
             return;
         }
-
         if ($existing !== null && $existing['status'] === NotificationLogModel::STATUS_SKIPPED) {
             $notifId = (int) $existing['id'];
             $this->logModel->update($notifId, [
@@ -476,19 +401,15 @@ class WhatsAppNotificationService
                 'attempt_count'   => 0,
             ]);
         }
-
         if ($notifId === null) {
             // Bisa jadi race condition — idempotency_key sudah ada (concurrent request)
             log_message('info', "WA createNotification returned null (kemungkinan race condition idempotensi): {$idempotencyKey}");
             return;
         }
-
         // Increment attempt sebelum kirim
         $this->logModel->incrementAttemptCount($notifId);
-
         // Kirim ke Fonnte — jangan di dalam transaksi DB utama
         $result = $this->fonnte->sendMessage($normalizedPhone, $message);
-
         if ($result['success']) {
             $this->logModel->updateAfterAttempt($notifId, NotificationLogModel::STATUS_SENT, [
                 'provider_message_id' => $result['provider_id'],
@@ -504,7 +425,6 @@ class WhatsAppNotificationService
             log_message('warning', "WA notifikasi gagal (akan di-retry): {$idempotencyKey} — {$errorSummary}");
         }
     }
-
     /**
      * Log notifikasi yang di-skip (tidak memenuhi syarat).
      * Tidak mengirim pesan apapun.
@@ -521,7 +441,6 @@ class WhatsAppNotificationService
         if ($this->logModel->findByIdempotencyKey($idempotencyKey) !== null) {
             return;
         }
-
         $this->logModel->createNotification([
             'idempotency_key' => $idempotencyKey,
             'event_type'      => $eventType,
@@ -534,7 +453,6 @@ class WhatsAppNotificationService
             'attempt_count'   => 0,
         ]);
     }
-
     /**
      * Wrapper aman untuk semua dispatch.
      * Memastikan exception apapun dari notifikasi tidak naik ke caller.
@@ -552,7 +470,6 @@ class WhatsAppNotificationService
             // TIDAK melempar ulang — transaksi utama harus tetap berjalan
         }
     }
-
     /**
      * Ambil nomor WA dari data song_request.
      * Mengembalikan null jika tidak ada nomor.
@@ -580,7 +497,6 @@ class WhatsAppNotificationService
         }
         return false;
     }
-
     /**
      * Ambil nomor WA dari data song_request.
      * Mengembalikan null jika tidak ada nomor.
@@ -594,7 +510,6 @@ class WhatsAppNotificationService
         if ($phone !== '') {
             return $phone;
         }
-
         // Fallback otomatis ke profil akun pengguna login jika ada user_id
         if (!empty($request['user_id'])) {
             $user = $this->userModel->find((int)$request['user_id']);
@@ -609,10 +524,8 @@ class WhatsAppNotificationService
                 }
             }
         }
-
         return null;
     }
-
     /**
      * Cek consent pengunjung.
      *
@@ -624,7 +537,6 @@ class WhatsAppNotificationService
         if (isset($request['wa_consent']) && $request['wa_consent'] !== null && $request['wa_consent'] !== '') {
             return self::parseBoolean($request['wa_consent']);
         }
-
         // Fallback otomatis ke preferensi notifikasi akun pengguna login
         if (!empty($request['user_id'])) {
             $user = $this->userModel->find((int)$request['user_id']);
@@ -632,10 +544,8 @@ class WhatsAppNotificationService
                 return self::parseBoolean($user['wa_notif_enabled']);
             }
         }
-
         return false;
     }
-
     /**
      * Ambil nomor WA admin dari data withdrawal.
      * Mengembalikan null jika tidak ada nomor atau notifikasi dinonaktifkan.
@@ -649,11 +559,9 @@ class WhatsAppNotificationService
         if (!$enabled) {
             return null;
         }
-
         $phone = trim((string)($withdrawal['admin_phone_wa'] ?? ($withdrawal['admin_phone'] ?? '')));
         return $phone !== '' ? $phone : null;
     }
-
     /**
      * Hitung estimasi posisi antrean request tertentu.
      * Posisi adalah hitungan request dengan status 'waiting' yang masuk
@@ -670,9 +578,7 @@ class WhatsAppNotificationService
             if (!$request) {
                 return 0;
             }
-
             $db = \Config\Database::connect();
-
             if ($request['queue_type'] === 'priority') {
                 // Posisi di priority queue: berapa banyak yang nominal-nya lebih besar,
                 // atau nominal sama tapi requested_at lebih awal
@@ -682,10 +588,8 @@ class WhatsAppNotificationService
                      AND (nominal > ? OR (nominal = ? AND requested_at < ?))",
                     [$cafeId, $request['nominal'], $request['nominal'], $request['requested_at']]
                 )->getRowArray();
-
                 return ((int)($result['pos'] ?? 0)) + 1;
             }
-
             // FIFO: posisi berdasarkan waktu request
             $result = $db->query(
                 "SELECT COUNT(*) as pos FROM song_requests
@@ -693,21 +597,18 @@ class WhatsAppNotificationService
                  AND requested_at < ?",
                 [$cafeId, $request['requested_at']]
             )->getRowArray();
-
             // FIFO menyusul priority — hitung juga priority yang masih waiting
             $priorityCount = (int)($db->query(
                 "SELECT COUNT(*) as cnt FROM song_requests
                  WHERE cafe_id = ? AND queue_type = 'priority' AND status = 'waiting'",
                 [$cafeId]
             )->getRowArray()['cnt'] ?? 0);
-
             return $priorityCount + ((int)($result['pos'] ?? 0)) + 1;
         } catch (\Throwable $e) {
             log_message('warning', 'WA getQueuePosition error: ' . $e->getMessage());
             return 0;
         }
     }
-
     /**
      * Build pesan notifikasi withdrawal berdasarkan status.
      *
@@ -728,32 +629,25 @@ class WhatsAppNotificationService
         switch ($status) {
             case 'pending':
                 return "Halo {$adminName}, pengajuan withdrawal sebesar Rp{$amount} untuk {$kafeName} telah diterima dan sedang menunggu persetujuan superadmin.";
-
             case 'approved':
                 return "Halo {$adminName}, pengajuan withdrawal sebesar Rp{$amount} untuk {$kafeName} telah disetujui dan sedang diproses.\n"
                     . "Status: Disetujui. Persetujuan ini belum berarti dana sudah diterima.";
-
             case 'processing':
                 return "Halo {$adminName}, withdrawal sebesar Rp{$amount} untuk {$kafeName} sedang dalam proses transfer. Mohon menunggu konfirmasi selanjutnya.";
-
             case 'completed':
                 return "Halo {$adminName}, withdrawal sebesar Rp{$amount} telah selesai diproses. Silakan periksa riwayat keuangan di dashboard {$kafeName}.";
-
             case 'rejected':
                 $reasonText = $reason ? "\nAlasan: {$reason}" : '';
                 return "Halo {$adminName}, pengajuan withdrawal sebesar Rp{$amount} ditolak.{$reasonText}\n"
                     . "Saldo telah dikembalikan. Silakan buka dashboard untuk melihat detailnya.";
-
             case 'failed':
                 $reasonText = $reason ? "\nAlasan: {$reason}" : '';
                 return "Halo {$adminName}, proses transfer withdrawal sebesar Rp{$amount} untuk {$kafeName} mengalami kegagalan.{$reasonText}\n"
                     . "Saldo telah dikembalikan ke akun. Silakan hubungi superadmin jika ada pertanyaan.";
-
             default:
                 return null;
         }
     }
-
     /**
      * Ambil nomor telepon dari entitas asli untuk proses retry.
      * Karena nomor dimasking di log, kita perlu mengambilnya kembali dari DB.
@@ -767,7 +661,6 @@ class WhatsAppNotificationService
             $entityType = $notification['entity_type'] ?? '';
             $entityId   = (int)($notification['entity_id'] ?? 0);
             $recipientType = $notification['recipient_type'] ?? 'visitor';
-
             if ($recipientType === 'admin' && $entityType === 'withdrawal') {
                 $db = \Config\Database::connect();
                 $row = $db->query(
@@ -777,14 +670,11 @@ class WhatsAppNotificationService
                      WHERE w.id = ?',
                     [$entityId]
                 )->getRowArray();
-
                 if (!$row) {
                     return null;
                 }
-
                 return $this->getAdminPhone($row);
             }
-
             // visitor — ambil dari song_request atau payment
             if ($entityType === 'payment') {
                 $payment = $this->paymentModel->find($entityId);
@@ -797,18 +687,15 @@ class WhatsAppNotificationService
             } else {
                 return null;
             }
-
             if (!$request) {
                 return null;
             }
-
             return $this->getVisitorConsent($request) ? $this->getVisitorPhone($request) : null;
         } catch (\Throwable $e) {
             log_message('warning', 'WA resolvePhoneForRetry error: ' . $e->getMessage());
             return null;
         }
     }
-
     /**
      * Rebuild pesan untuk retry berdasarkan event_type dan entity yang tersimpan di log.
      *
@@ -820,7 +707,6 @@ class WhatsAppNotificationService
         try {
             $eventType = $notification['event_type'] ?? '';
             $entityId  = (int)($notification['entity_id'] ?? 0);
-
             switch ($eventType) {
                 case 'payment_success':
                     return $this->buildPaymentSuccessMessage($entityId);
@@ -845,7 +731,6 @@ class WhatsAppNotificationService
             return null;
         }
     }
-
     protected function buildPaymentSuccessMessage(int $paymentId): ?string
     {
         $payment = $this->paymentModel->getPaymentWithDetails($paymentId);
@@ -857,13 +742,11 @@ class WhatsAppNotificationService
         $title  = $payment['title']  ?? '-';
         $artist = $payment['artist'] ?? '-';
         $amount = number_format((int)$payment['amount'], 0, ',', '.');
-
         return "Halo {$name}! Pembayaran request lagu kamu berhasil 🎉\n"
             . "Lagu: {$title} — {$artist}\n"
             . "Nominal: Rp{$amount}\n"
             . "Request kamu sedang diproses oleh sistem antrean Song Request Kafe Small Space. Terima kasih!";
     }
-
     protected function buildPaymentFailedMessage(int $paymentId): ?string
     {
         $payment = $this->paymentModel->getPaymentWithDetails($paymentId);
@@ -873,11 +756,9 @@ class WhatsAppNotificationService
         $request = $this->requestModel->find((int)$payment['request_id']);
         $name  = $request['guest_name'] ?? 'Pelanggan';
         $title = $payment['title'] ?? '-';
-
         return "Halo {$name}, pembayaran untuk request lagu {$title} belum berhasil atau sudah kedaluwarsa.\n"
             . "Silakan periksa status transaksi di aplikasi sebelum mencoba kembali.";
     }
-
     protected function buildRequestQueuedMessage(int $requestId): ?string
     {
         $request = $this->requestModel
@@ -892,12 +773,10 @@ class WhatsAppNotificationService
         $title    = $request['title']  ?? '-';
         $artist   = $request['artist'] ?? '-';
         $kafeName = $request['nama_kafe'] ?? 'Kafe Small Space';
-
         return "Request lagu kamu berhasil masuk antrean 🎵\n"
             . "Judul: {$title} — {$artist}\n"
             . "Terima kasih sudah request di {$kafeName}!";
     }
-
     protected function buildSongStartedMessage(int $requestId): ?string
     {
         $request = $this->requestModel
@@ -911,10 +790,8 @@ class WhatsAppNotificationService
         $title    = $request['title']  ?? '-';
         $artist   = $request['artist'] ?? '-';
         $kafeName = $request['nama_kafe'] ?? 'Kafe Small Space';
-
         return "Yeay! 🎶 Lagu {$title} — {$artist} dari request kamu sekarang mulai diputar di {$kafeName}. Selamat menikmati!";
     }
-
     protected function buildSongFinishedMessage(int $requestId): ?string
     {
         $request = $this->requestModel
@@ -928,11 +805,9 @@ class WhatsAppNotificationService
         $title    = $request['title']  ?? '-';
         $artist   = $request['artist'] ?? '-';
         $kafeName = $request['nama_kafe'] ?? 'Kafe Small Space';
-
         return "Lagu request kamu, {$title} — {$artist}, sudah selesai diputar 🎵\n"
             . "Terima kasih sudah meramaikan {$kafeName}. Request lagu lagi, yuk!";
     }
-
     protected function buildWithdrawalMessageFromId(int $withdrawalId, string $status): ?string
     {
         $db = \Config\Database::connect();
@@ -944,14 +819,11 @@ class WhatsAppNotificationService
              WHERE w.id = ?',
             [$withdrawalId]
         )->getRowArray();
-
         if (!$row) {
             return null;
         }
-
         $reason = $row['rejection_reason'] ?? $row['failure_reason'] ?? '';
         $amount = number_format((int)$row['amount'], 0, ',', '.');
-
         return $this->buildWithdrawalMessage(
             $row['admin_name'] ?? 'Admin',
             $row['nama_kafe']  ?? 'Kafe',

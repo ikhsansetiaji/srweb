@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class AddWithdrawalStatusValues extends Migration
 {
     public function up()
@@ -16,7 +13,6 @@ class AddWithdrawalStatusValues extends Migration
         $this->db->query("ALTER TYPE withdrawal_status ADD VALUE IF NOT EXISTS 'failed'");
         $this->db->query("ALTER TYPE withdrawal_status ADD VALUE IF NOT EXISTS 'cancelled'");
     }
-
     public function down()
     {
         // PostgreSQL tidak mendukung DROP VALUE dari enum secara langsung.

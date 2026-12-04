@@ -1,7 +1,5 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -16,7 +14,6 @@ use App\Filters\AuthFilter;
 use App\Filters\AdminFilter;
 use App\Filters\SuperadminFilter;
 use App\Filters\TabSessionFilter;
-
 class Filters extends BaseFilters
 {
     public array $aliases = [
@@ -34,7 +31,6 @@ class Filters extends BaseFilters
         'superadmin'    => SuperadminFilter::class,
         'tabsession'    => TabSessionFilter::class,
     ];
-
     public array $required = [
         'before' => [
             'forcehttps', // Force Global Secure Requests
@@ -46,7 +42,6 @@ class Filters extends BaseFilters
             'toolbar',     // Debug Toolbar
         ],
     ];
-
     public array $globals = [
         'before' => [
             // 'honeypot',
@@ -58,18 +53,14 @@ class Filters extends BaseFilters
             // 'secureheaders',
         ],
     ];
-
     public array $methods = [];
-
     public array $filters = [
         // Admin cafe routes - require auth + admin role
         'admin/*' => [
             'before' => ['auth', 'admin'],
         ],
-
         // Superadmin routes - filter sekarang diaplikasikan via route group di Routes.php
         // SuperadminFilter cek: login + role superadmin + device trust
-
         // Cafe management routes - require auth
         'cafe/register' => [
             'before' => ['auth'],
@@ -77,7 +68,6 @@ class Filters extends BaseFilters
         'cafe/update/*' => [
             'before' => ['auth'],
         ],
-
         // Song request - require auth for history
         'song-request/history' => [
             'before' => ['auth'],
@@ -85,7 +75,6 @@ class Filters extends BaseFilters
         'song-request/cancel/*' => [
             'before' => ['auth'],
         ],
-
         // Payment routes
         'payment/history/*' => [
             'before' => ['auth'],

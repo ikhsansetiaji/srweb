@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class AddDestinationTypeToWithdrawals extends Migration
 {
     public function up()
@@ -17,10 +14,8 @@ class AddDestinationTypeToWithdrawals extends Migration
                 'after' => 'cafe_id',
             ],
         ];
-
         $this->forge->addColumn('withdrawals', $fields);
     }
-
     public function down()
     {
         $this->forge->dropColumn('withdrawals', 'destination_type');

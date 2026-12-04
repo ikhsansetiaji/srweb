@@ -4,7 +4,6 @@
         min-height: calc(100vh - 56px);
         background: #EFE4D2;
     }
-
     /* Sidebar */
     .sa-sidebar {
         width: 240px;
@@ -51,14 +50,12 @@
         font-size: 0.65rem; font-weight: 700; letter-spacing: 1.2px;
         color: rgba(255,255,255,0.25); text-transform: uppercase;
     }
-
     /* Main Content */
     .sa-main {
         flex: 1;
         padding: 28px 32px;
         overflow-y: auto;
     }
-
     /* Header Bar */
     .sa-page-header {
         display: flex; align-items: flex-start; justify-content: space-between;
@@ -81,7 +78,6 @@
     @keyframes pulse {
         0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
     }
-
     /* Stat Cards */
     .sa-stat-card {
         background: #fff;
@@ -101,7 +97,6 @@
     .sa-stat-value { font-size: 1.65rem; font-weight: 800; color: #2B1B13; margin: 0 0 2px; }
     .sa-stat-label { font-size: 0.78rem; color: #6b7280; margin: 0; }
     .sa-stat-sub { font-size: 0.72rem; color: #9ca3af; margin-top: 4px; }
-
     /* Section Cards */
     .sa-card {
         background: #fff;
@@ -124,7 +119,6 @@
         font-size: 0.7rem; font-weight: 700;
         padding: 2px 7px; border-radius: 10px;
     }
-
     /* Table */
     .sa-table { width: 100%; border-collapse: collapse; }
     .sa-table th {
@@ -136,7 +130,6 @@
     .sa-table td { padding: 12px 16px; font-size: 0.83rem; color: #374151; border-bottom: 1px solid #f9fafb; vertical-align: middle; }
     .sa-table tr:last-child td { border-bottom: none; }
     .sa-table tr:hover td { background: #fafbff; }
-
     /* Status badges */
     .s-badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
     .s-badge.pending    { background: #fff7ed; color: #d97706; }
@@ -148,7 +141,6 @@
     .s-badge.completed  { background: #f0fdf4; color: #15803d; }
     .s-badge.failed     { background: #fef2f2; color: #dc2626; }
     .s-badge.cancelled  { background: #f3f4f6; color: #6b7280; }
-
     /* Action buttons */
     .btn-sa-approve  { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
     .btn-sa-approve:hover  { background: #059669; color: #fff; }
@@ -169,7 +161,6 @@
     .wd-filter-btn { padding: 5px 14px; border-radius: 20px; font-size: 0.76rem; font-weight: 600; border: 1px solid #e5e7eb; background: #f9fafb; color: #6b7280; cursor: pointer; transition: all 0.15s; }
     .wd-filter-btn:hover { border-color: #2B1B13; color: #2B1B13; }
     .wd-filter-btn.active { background: #2B1B13; color: #fff; border-color: #2B1B13; }
-
     /* Tabs */
     .sa-tabs { display: flex; gap: 4px; margin-bottom: 20px; }
     .sa-tab {
@@ -177,11 +168,9 @@
         cursor: pointer; border: none; background: #f3f4f6; color: #6b7280; transition: all 0.15s;
     }
     .sa-tab.active { background: #2B1B13; color: #fff; }
-
     /* Tab panes */
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-
     /* Toast */
     .sa-toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
     .sa-toast {
@@ -195,11 +184,9 @@
     }
     .sa-toast.error { border-left-color: #dc2626; }
     @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
     /* Loading skeleton */
     .sk { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 6px; }
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
     /* Reject modal */
     .sa-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9000; display: none; align-items: center; justify-content: center; }
     .sa-modal-overlay.show { display: flex; }
@@ -212,7 +199,6 @@
     .sa-modal textarea { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; font-size: 0.83rem; resize: vertical; min-height: 90px; }
     .sa-modal textarea:focus { outline: none; border-color: #2F9B45; box-shadow: 0 0 0 3px rgba(47,155,69,0.1); }
     .sa-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
-
     /* ===== RESPONSIVE MOBILE ===== */
     @media (max-width: 991px) {
         /* Sidebar jadi drawer, tersembunyi by default */

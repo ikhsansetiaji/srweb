@@ -1,7 +1,6 @@
 <?php
 use CodeIgniter\HTTP\Header;
 use CodeIgniter\CodeIgniter;
-
 $errorId = uniqid('error', true);
 ?>
 <!doctype html>
@@ -9,18 +8,15 @@ $errorId = uniqid('error', true);
 <head>
     <meta charset="UTF-8">
     <meta name="robots" content="noindex">
-
     <title><?= esc($title) ?></title>
     <style>
         <?= preg_replace('#[\r\n\t ]+#', ' ', file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . 'debug.css')) ?>
     </style>
-
     <script>
         <?= file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . 'debug.js') ?>
     </script>
 </head>
 <body onload="init()">
-
     <!-- Header -->
     <div class="header">
         <div class="environment">
@@ -38,44 +34,35 @@ $errorId = uniqid('error', true);
             </p>
         </div>
     </div>
-
     <!-- Source -->
     <div class="container">
         <p><b><?= esc(clean_path($file)) ?></b> at line <b><?= esc($line) ?></b></p>
-
         <?php if (is_file($file)) : ?>
             <div class="source">
                 <?= static::highlightFile($file, $line, 15); ?>
             </div>
         <?php endif; ?>
     </div>
-
     <div class="container">
         <?php
         $last = $exception;
-
         while ($prevException = $last->getPrevious()) {
             $last = $prevException;
             ?>
-
     <pre>
     Caused by:
     <?= esc($prevException::class), esc($prevException->getCode() ? ' #' . $prevException->getCode() : '') ?>
-
     <?= nl2br(esc($prevException->getMessage())) ?>
     <a href="https://www.duckduckgo.com/?q=<?= urlencode($prevException::class . ' ' . preg_replace('#\'.*\'|".*"#Us', '', $prevException->getMessage())) ?>"
        rel="noreferrer" target="_blank">search &rarr;</a>
     <?= esc(clean_path($prevException->getFile()) . ':' . $prevException->getLine()) ?>
     </pre>
-
         <?php
         }
         ?>
     </div>
-
     <?php if (defined('SHOW_DEBUG_BACKTRACE') && SHOW_DEBUG_BACKTRACE) : ?>
     <div class="container">
-
         <ul class="tabs" id="tabs">
             <li><a href="#backtrace">Backtrace</a></li>
             <li><a href="#server">Server</a></li>
@@ -84,15 +71,11 @@ $errorId = uniqid('error', true);
             <li><a href="#files">Files</a></li>
             <li><a href="#memory">Memory</a></li>
         </ul>
-
         <div class="tab-content">
-
             <!-- Backtrace -->
             <div class="content" id="backtrace">
-
                 <ol class="trace">
                 <?php foreach ($trace as $index => $row) : ?>
-
                     <li>
                         <p>
                             <!-- Trace info -->
@@ -107,7 +90,6 @@ $errorId = uniqid('error', true);
                             <?php else: ?>
                                 {PHP internal code}
                             <?php endif; ?>
-
                             <!-- Class/Method -->
                             <?php if (isset($row['class'])) : ?>
                                 &nbsp;&nbsp;&mdash;&nbsp;&nbsp;<?= esc($row['class'] . $row['type'] . $row['function']) ?>
@@ -116,7 +98,6 @@ $errorId = uniqid('error', true);
                                     ( <a href="#" onclick="return toggle('<?= esc($argsId, 'attr') ?>');">arguments</a> )
                                     <div class="args" id="<?= esc($argsId, 'attr') ?>">
                                         <table cellspacing="0">
-
                                         <?php
                                         $params = null;
                                         // Reflection by name is not available for closure function
@@ -124,26 +105,22 @@ $errorId = uniqid('error', true);
                                             $mirror = isset($row['class']) ? new ReflectionMethod($row['class'], $row['function']) : new ReflectionFunction($row['function']);
                                             $params = $mirror->getParameters();
                                         }
-
                                         foreach ($row['args'] as $key => $value) : ?>
                                             <tr>
                                                 <td><code><?= esc(isset($params[$key]) ? '$' . $params[$key]->name : "#{$key}") ?></code></td>
                                                 <td><pre><?= esc(print_r($value, true)) ?></pre></td>
                                             </tr>
                                         <?php endforeach ?>
-
                                         </table>
                                     </div>
                                 <?php else : ?>
                                     ()
                                 <?php endif; ?>
                             <?php endif; ?>
-
                             <?php if (! isset($row['class']) && isset($row['function'])) : ?>
                                 &nbsp;&nbsp;&mdash;&nbsp;&nbsp;    <?= esc($row['function']) ?>()
                             <?php endif; ?>
                         </p>
-
                         <!-- Source? -->
                         <?php if (isset($row['file']) && is_file($row['file']) && isset($row['class'])) : ?>
                             <div class="source">
@@ -151,12 +128,9 @@ $errorId = uniqid('error', true);
                             </div>
                         <?php endif; ?>
                     </li>
-
                 <?php endforeach; ?>
                 </ol>
-
             </div>
-
             <!-- Server -->
             <div class="content" id="server">
                 <?php foreach (['_SERVER', '_SESSION'] as $var) : ?>
@@ -164,9 +138,7 @@ $errorId = uniqid('error', true);
                     if (empty($GLOBALS[$var]) || ! is_array($GLOBALS[$var])) {
                         continue;
                     } ?>
-
                     <h3>$<?= esc($var) ?></h3>
-
                     <table>
                         <thead>
                             <tr>
@@ -189,14 +161,11 @@ $errorId = uniqid('error', true);
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-
                 <?php endforeach ?>
-
                 <!-- Constants -->
                 <?php $constants = get_defined_constants(true); ?>
                 <?php if (! empty($constants['user'])) : ?>
                     <h3>Constants</h3>
-
                     <table>
                         <thead>
                             <tr>
@@ -221,11 +190,9 @@ $errorId = uniqid('error', true);
                     </table>
                 <?php endif; ?>
             </div>
-
             <!-- Request -->
             <div class="content" id="request">
                 <?php $request = service('request'); ?>
-
                 <table>
                     <tbody>
                         <tr>
@@ -256,22 +223,16 @@ $errorId = uniqid('error', true);
                             <td>User Agent</td>
                             <td><?= esc($request->getUserAgent()->getAgentString()) ?></td>
                         </tr>
-
                     </tbody>
                 </table>
-
-
                 <?php $empty = true; ?>
                 <?php foreach (['_GET', '_POST', '_COOKIE'] as $var) : ?>
                     <?php
                     if (empty($GLOBALS[$var]) || ! is_array($GLOBALS[$var])) {
                         continue;
                     } ?>
-
                     <?php $empty = false; ?>
-
                     <h3>$<?= esc($var) ?></h3>
-
                     <table style="width: 100%">
                         <thead>
                             <tr>
@@ -294,22 +255,15 @@ $errorId = uniqid('error', true);
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-
                 <?php endforeach ?>
-
                 <?php if ($empty) : ?>
-
                     <div class="alert">
                         No $_GET, $_POST, or $_COOKIE Information to show.
                     </div>
-
                 <?php endif; ?>
-
                 <?php $headers = $request->headers(); ?>
                 <?php if (! empty($headers)) : ?>
-
                     <h3>Headers</h3>
-
                     <table>
                         <thead>
                             <tr>
@@ -336,10 +290,8 @@ $errorId = uniqid('error', true);
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-
                 <?php endif; ?>
             </div>
-
             <!-- Response -->
             <?php
                 $response = service('response');
@@ -352,11 +304,9 @@ $errorId = uniqid('error', true);
                         <td><?= esc($response->getStatusCode() . ' - ' . $response->getReasonPhrase()) ?></td>
                     </tr>
                 </table>
-
                 <?php $headers = $response->headers(); ?>
                 <?php if (! empty($headers)) : ?>
                     <h3>Headers</h3>
-
                     <table>
                         <thead>
                             <tr>
@@ -383,24 +333,19 @@ $errorId = uniqid('error', true);
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-
                 <?php endif; ?>
             </div>
-
             <!-- Files -->
             <div class="content" id="files">
                 <?php $files = get_included_files(); ?>
-
                 <ol>
                 <?php foreach ($files as $file) :?>
                     <li><?= esc(clean_path($file)) ?></li>
                 <?php endforeach ?>
                 </ol>
             </div>
-
             <!-- Memory -->
             <div class="content" id="memory">
-
                 <table>
                     <tbody>
                         <tr>
@@ -417,13 +362,9 @@ $errorId = uniqid('error', true);
                         </tr>
                     </tbody>
                 </table>
-
             </div>
-
         </div>  <!-- /tab-content -->
-
     </div> <!-- /container -->
     <?php endif; ?>
-
 </body>
 </html>

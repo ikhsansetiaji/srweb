@@ -1,10 +1,7 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
 use App\Helpers\SecurityHelper;
-
 class UserModel extends Model
 {
     protected $table = 'users';
@@ -28,7 +25,6 @@ class UserModel extends Model
         'updated_at'
     ];
     protected $useTimestamps = false;
-
     protected $validationRules = [
         'name'             => 'required|string|max_length[100]',
         'email'            => 'required|valid_email|is_unique[users.email,id,{id}]',
@@ -39,11 +35,9 @@ class UserModel extends Model
         'phone_wa'         => 'permit_empty|string|max_length[20]',
         'wa_notif_enabled' => 'permit_empty',
     ];
-
     protected $validationMessages = [];
     protected $skipValidation = false;
     protected $cleanValidationRules = true;
-
     /**
      * Register new user dengan security
      *
@@ -54,7 +48,6 @@ class UserModel extends Model
     {
         $data['password'] = SecurityHelper::hashPassword($data['password']);
         $data['role'] = $data['role'] ?? 'user';
-
         // Admin kafe: pending verifikasi superadmin. User biasa: langsung aktif.
         if ($data['role'] === 'admin') {
             $data['is_active']   = false;  // override default DB
@@ -63,16 +56,12 @@ class UserModel extends Model
             $data['is_active']   = true;
             $data['is_verified'] = true;   // override default DB
         }
-
         $data['created_at'] = date('Y-m-d H:i:s');
-
         if ($this->insert($data)) {
             return ['success' => true, 'id' => $this->insertID];
         }
-
         return false;
     }
-
     /**
      * Verify password dengan security
      *
@@ -83,18 +72,14 @@ class UserModel extends Model
     public function verifyPassword(string $email, string $password): ?array
     {
         $user = $this->where('email', $email)->first();
-
         if (!$user) {
             return null;
         }
-
         if (!SecurityHelper::verifyPassword($password, $user['password'])) {
             return null;
         }
-
         return $user;
     }
-
     /**
      * Get user by email safely
      *
@@ -105,7 +90,6 @@ class UserModel extends Model
     {
         return $this->where('email', $email)->first();
     }
-
     /**
      * Update last login timestamp
      *
@@ -119,7 +103,6 @@ class UserModel extends Model
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
     }
-
     /**
      * Check if user has specific role
      *
@@ -132,7 +115,6 @@ class UserModel extends Model
         $user = $this->find($userId);
         return $user && $user['role'] === $role;
     }
-
     /**
      * Deactivate user (soft delete alternative)
      *

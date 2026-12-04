@@ -1,10 +1,7 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\RawSql;
-
 /**
  * Tabel notifikasi Email.
  *
@@ -109,18 +106,14 @@ class CreateEmailNotificationsTable extends Migration
                 'null' => true,
             ],
         ]);
-
         $this->forge->addKey('id', true);
         $this->forge->createTable('email_notifications', true);
-
         // Unique constraint untuk idempotensi
         $this->db->query('CREATE UNIQUE INDEX IF NOT EXISTS uq_email_idempotency ON email_notifications(idempotency_key)');
-
         // Index untuk status dan query reporting
         $this->db->query('CREATE INDEX IF NOT EXISTS idx_email_notif_status ON email_notifications(status, attempt_count)');
         $this->db->query('CREATE INDEX IF NOT EXISTS idx_email_notif_event ON email_notifications(event_type, entity_id)');
     }
-
     public function down()
     {
         $this->forge->dropTable('email_notifications', true);

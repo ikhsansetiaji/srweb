@@ -1,14 +1,10 @@
 <?php
-
 use CodeIgniter\Router\RouteCollection;
-
 /** @var RouteCollection $routes */
-
 // ==========================================
 // Landing Page
 // ==========================================
 $routes->get('/', 'Pages\LandingPageController::index');
-
 // ==========================================
 // Authentication Routes
 // ==========================================
@@ -19,7 +15,6 @@ $routes->group('auth', static function ($routes) {
     $routes->post('register', 'AuthController::register');
     $routes->get('logout', 'AuthController::logout');
 });
-
 // ==========================================
 // User Routes (Logged-in user)
 // ==========================================
@@ -30,7 +25,6 @@ $routes->group('user', ['filter' => 'auth'], static function ($routes) {
     $routes->put('profile', 'UserController::updateProfile');
     $routes->post('email-test', 'UserController::sendTestEmail');
 });
-
 // ==========================================
 // Cafe Routes
 // ==========================================
@@ -41,7 +35,6 @@ $routes->group('cafe', static function ($routes) {
     $routes->get('detail/(:num)', 'CafeController::getCafeDetail/$1');
     $routes->put('update/(:num)', 'CafeController::updateCafe/$1');
 });
-
 // ==========================================
 // Song Request Routes
 // ==========================================
@@ -54,18 +47,12 @@ $routes->group('song-request', static function ($routes) {
     $routes->get('detail/(:num)', 'SongRequestController::getRequestDetails/$1');
     $routes->delete('cancel/(:num)', 'SongRequestController::cancelRequest/$1');
     $routes->get('api/v1/spotify/search', '\App\Controllers\API\SongController::searchSpotify');
-
-
-
-
-
     // Queue Webhooks (Real-time)
     $routes->get('webhook/queue/(:num)', 'SongRequestController::queueWebhook/$1');
     $routes->get('webhook/next-to-play/(:num)', 'SongRequestController::getNextToPlay/$1');
     $routes->post('webhook/mark-playing/(:num)', 'SongRequestController::markAsPlaying/$1');
     $routes->post('webhook/mark-done/(:num)', 'SongRequestController::markAsDone/$1');
 });
-
 // ==========================================
 // Payment Routes
 // ==========================================
@@ -81,7 +68,6 @@ $routes->group('payment', static function ($routes) {
     $routes->get('history/cafe/(:num)', 'PaymentController::getCafePaymentHistory/$1');
     $routes->get('daily-income/(:num)', 'PaymentController::getDailyIncome/$1');
 });
-
 // ==========================================
 // Spotify OAuth Routes (Web Playback SDK)
 // ==========================================
@@ -89,7 +75,6 @@ $routes->get('spotify/connect', 'SpotifyAuthController::connect');
 $routes->get('spotify/callback', 'SpotifyAuthController::callback');
 $routes->get('spotify/token', 'SpotifyAuthController::getToken');
 $routes->get('spotify/disconnect', 'SpotifyAuthController::disconnect');
-
 // ==========================================
 // Admin Routes (Admin Cafe)
 // ==========================================
@@ -105,7 +90,6 @@ $routes->group('admin', static function ($routes) {
     $routes->get('dashboard-stats', 'AdminController::getDashboardStats');
     $routes->get('finance/summary', 'AdminController::getFinanceSummary');
 });
-
 // ==========================================
 // Superadmin Device Verification (no device-trust filter needed)
 // Hanya butuh session login superadmin, bukan device trust
@@ -114,7 +98,6 @@ $routes->get('superadmin/verify-device', 'SuperadminDeviceController::verifyDevi
 $routes->post('superadmin/send-otp',      'SuperadminDeviceController::sendOtp',         ['filter' => 'auth']);
 $routes->post('superadmin/verify-otp',    'SuperadminDeviceController::verifyOtp',       ['filter' => 'auth']);
 $routes->post('superadmin/revoke-devices','SuperadminDeviceController::revokeAllDevices',['filter' => 'superadmin']);
-
 // ==========================================
 // Superadmin Routes (dilindungi SuperadminFilter: cek login + role + device trust)
 // ==========================================
@@ -141,7 +124,6 @@ $routes->group('superadmin', ['filter' => 'superadmin'], static function ($route
     $routes->post('admin-reject', 'SuperadminController::rejectAdmin');
     $routes->post('cafe-toggle-active', 'SuperadminController::toggleCafeActive');
 });
-
 // ==========================================
 // API Routes (untuk mobile app, future)
 // ==========================================
@@ -150,22 +132,18 @@ $routes->group('api', static function ($routes) {
         // Auth endpoints
         $routes->post('auth/register', 'API\AuthController::register');
         $routes->post('auth/login', 'API\AuthController::login');
-        
         // Public endpoints - Spotify
         $routes->get('songs/search', 'API\SongController::search');
         $routes->get('songs/popular', 'API\SongController::popular');
         $routes->get('songs/(:num)', 'API\SongController::show/$1');
         $routes->get('spotify/track/(:segment)', 'API\SongController::getTrackDetail/$1');
-
         // Public endpoints - Cafes
         $routes->get('cafes', 'API\CafeController::index');
         $routes->post('cafes/(:num)/aggregate', 'API\CafeController::toggleAggregate/$1');
         $routes->put('cafes/(:num)/aggregate', 'API\CafeController::toggleAggregate/$1');
-        
         // Protected endpoints (require auth token)
         $routes->post('song-request/create', 'API\SongRequestController::create');
         $routes->get('user/requests', 'API\SongRequestController::getUserRequests');
-
         // Superadmin endpoints (require auth token)
         $routes->get('superadmin/cafes/pending', 'API\CafeController::getPendingCafes');
         $routes->post('superadmin/cafes/approve', 'API\CafeController::approveCafe');
@@ -174,8 +152,6 @@ $routes->group('api', static function ($routes) {
         $routes->get('superadmin/admins/pending', 'API\SuperadminController::getPendingAdmins');
         $routes->post('superadmin/admins/approve', 'API\SuperadminController::approveAdmin');
         $routes->post('superadmin/admins/reject', 'API\SuperadminController::rejectAdmin');
-
-
         $routes->get('cafes', 'API\CafeController::listCafes');
     });
 });

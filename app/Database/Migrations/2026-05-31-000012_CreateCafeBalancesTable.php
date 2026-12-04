@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class CreateCafeBalancesTable extends Migration
 {
     public function up()
@@ -35,16 +32,12 @@ class CreateCafeBalancesTable extends Migration
                 'null' => false,
             ],
         ]);
-
         $this->forge->createTable('cafe_balances');
-
         // Add foreign key
         $this->db->query('ALTER TABLE cafe_balances ADD CONSTRAINT fk_balance_cafe FOREIGN KEY (cafe_id) REFERENCES cafes(id) ON DELETE CASCADE');
     }
-
     public function down()
     {
         $this->forge->dropTable('cafe_balances');
     }
 }
-

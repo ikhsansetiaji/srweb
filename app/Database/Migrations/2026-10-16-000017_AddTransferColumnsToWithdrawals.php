@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class AddTransferColumnsToWithdrawals extends Migration
 {
     public function up()
@@ -46,21 +43,16 @@ class AddTransferColumnsToWithdrawals extends Migration
                 'after' => 'completed_at',
             ],
         ];
-
         $this->forge->addColumn('withdrawals', $fields);
-
         // Add FK for processed_by
         $this->db->query('ALTER TABLE withdrawals ADD CONSTRAINT fk_wd_processed_by FOREIGN KEY (processed_by) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE');
-
         // Add index on processed_by
         $this->db->query('CREATE INDEX idx_withdrawals_processed_by ON withdrawals(processed_by)');
     }
-
     public function down()
     {
         $this->db->query('ALTER TABLE withdrawals DROP CONSTRAINT IF EXISTS fk_wd_processed_by');
         $this->db->query('DROP INDEX IF EXISTS idx_withdrawals_processed_by');
-
         $cols = ['notes', 'transfer_reference', 'transfer_proof', 'processed_by', 'processed_at', 'completed_at', 'failure_reason'];
         foreach ($cols as $col) {
             $this->forge->dropColumn('withdrawals', $col);

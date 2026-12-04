@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 /**
  * Tambah kolom phone (nomor HP umum) ke tabel users:
  * - phone: nomor handphone umum pengguna (VARCHAR 20, null)
@@ -27,7 +24,6 @@ class AddPhoneToUsers extends Migration
             ]);
         }
     }
-
     public function down()
     {
         if ($this->db->fieldExists('phone', 'users')) {

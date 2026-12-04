@@ -1,6 +1,5 @@
 var tabLinks    = new Array();
 var contentDivs = new Array();
-
 function init()
 {
     // Grab the tab links and content divs from the page
@@ -16,11 +15,9 @@ function init()
             contentDivs[id] = document.getElementById(id);
         }
     }
-
     // Assign onclick events to the tab links, and
     // highlight the first tab
     var i = 0;
-
     for (var id in tabLinks)
     {
         tabLinks[id].onclick = showTab;
@@ -33,10 +30,8 @@ function init()
         }
         i ++;
     }
-
     // Hide all content divs except the first
     var i = 0;
-
     for (var id in contentDivs)
     {
         if (i != 0)
@@ -47,11 +42,9 @@ function init()
         i ++;
     }
 }
-
 function showTab()
 {
     var selectedId = getHash(this.getAttribute('href'));
-
     // Highlight the selected tab, and dim all others.
     // Also show the selected content div, and hide all others.
     for (var id in contentDivs)
@@ -67,11 +60,9 @@ function showTab()
             contentDivs[id].className = 'content hide';
         }
     }
-
     // Stop the browser following the link
     return false;
 }
-
 function getFirstChildWithTagName(element, tagName)
 {
     for (var i = 0; i < element.childNodes.length; i ++)
@@ -82,17 +73,14 @@ function getFirstChildWithTagName(element, tagName)
         }
     }
 }
-
 function getHash(url)
 {
     var hashPos = url.lastIndexOf('#');
     return url.substring(hashPos + 1);
 }
-
 function toggle(elem)
 {
     elem = document.getElementById(elem);
-
     if (elem.style && elem.style['display'])
     {
         // Only works with the "style" attr
@@ -108,9 +96,7 @@ function toggle(elem)
         // For most other browsers
         var disp = document.defaultView.getComputedStyle(elem, null).getPropertyValue('display');
     }
-
     // Toggle the state of the "display" style
     elem.style.display = disp == 'block' ? 'none' : 'block';
-
     return false;
 }

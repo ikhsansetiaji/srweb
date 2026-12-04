@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 class DeviceTokenModel extends Model
 {
     protected $table      = 'superadmin_device_tokens';
@@ -22,7 +19,6 @@ class DeviceTokenModel extends Model
         'is_active',
     ];
     protected $useTimestamps = false;
-
     /**
      * Buat device token baru dan simpan ke DB.
      * Return raw token (untuk disimpan di cookie).
@@ -32,7 +28,6 @@ class DeviceTokenModel extends Model
         // Generate 64-byte random token
         $rawToken  = bin2hex(random_bytes(64));
         $tokenHash = hash('sha256', $rawToken);
-
         $this->insert([
             'user_id'      => $userId,
             'device_token' => substr($rawToken, 0, 128),
@@ -45,10 +40,8 @@ class DeviceTokenModel extends Model
             'expires_at'   => date('Y-m-d H:i:s', strtotime('+30 days')),
             'is_active'    => 1,
         ]);
-
         return $rawToken;
     }
-
     /**
      * Validasi raw token dari cookie.
      * Return user_id jika valid, null jika tidak.
@@ -62,17 +55,13 @@ class DeviceTokenModel extends Model
             ->where('is_active', 1)
             ->where('expires_at >', date('Y-m-d H:i:s'))
             ->first();
-
         if (!$record) {
             return null;
         }
-
         // Update last_used_at
         $this->update($record['id'], ['last_used_at' => date('Y-m-d H:i:s')]);
-
         return $record;
     }
-
     /**
      * Hapus semua token yang sudah expired
      */
@@ -80,7 +69,6 @@ class DeviceTokenModel extends Model
     {
         return $this->where('expires_at <', date('Y-m-d H:i:s'))->delete();
     }
-
     /**
      * Revoke semua device token milik user
      */
@@ -88,7 +76,6 @@ class DeviceTokenModel extends Model
     {
         return $this->where('user_id', $userId)->set(['is_active' => 0])->update();
     }
-
     /**
      * Coba tebak nama device dari User-Agent
      */

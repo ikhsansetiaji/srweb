@@ -1,14 +1,11 @@
 <?php
-
 use App\Services\PaymentService;
 use CodeIgniter\Test\CIUnitTestCase;
-
 final class PaymentServiceTest extends CIUnitTestCase
 {
     public function testRetryIsAllowedForUnpaidPriorityRequests(): void
     {
         $request = ['queue_type' => 'priority', 'status' => 'pending_payment'];
-
         $this->assertTrue(PaymentService::canRetryPayment($request, null));
         $this->assertTrue(PaymentService::canRetryPayment(
             ['queue_type' => 'priority', 'status' => 'cancelled'],
@@ -19,7 +16,6 @@ final class PaymentServiceTest extends CIUnitTestCase
             ['payment_status' => 'expired']
         ));
     }
-
     public function testRetryIsRejectedForPaidOrNonPriorityRequests(): void
     {
         $this->assertFalse(PaymentService::canRetryPayment(

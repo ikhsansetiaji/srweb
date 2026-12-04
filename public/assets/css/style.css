@@ -2,7 +2,6 @@
    SONG REQUEST KAFE SMALL SPACE — DESIGN SYSTEM
    Theme: Warm Sand (#EFE4D2), Espresso (#2B1B13) & Leaf Green (#2F9B45)
    ============================================ */
-
 :root {
     --bs-primary: #2F9B45;
     --bs-primary-rgb: 47, 155, 69;
@@ -12,19 +11,16 @@
     --bs-body-bg: #EFE4D2;
     --bs-link-color: #247B37;
     --bs-link-hover-color: #1D642D;
-
     /* Primary Color Tokens */
     --bg-cream: #EFE4D2;
     --bg-cream-light: #F8F3EA;
     --bg-cream-dark: #E3D6C3;
-    
     --accent-green: #2F9B45;
     --accent-green-hover: #247B37;
     --accent-green-active: #1D642D;
     --accent-green-light: rgba(47, 155, 69, 0.08);
     --accent-green-border: rgba(47, 155, 69, 0.16);
     --accent-green-shadow: rgba(47, 155, 69, 0.18);
-
     /* Text & Neutral Tokens */
     --text-dark: #2B1B13;
     --text-secondary: #5D5148;
@@ -32,7 +28,6 @@
     --card-bg: #FFFDFA;
     --border-color: rgba(43, 27, 19, 0.12);
     --border-subtle: #E8DECF;
-
     /* Semantic Status Tokens */
     --status-success: #2F9B45;
     --status-success-bg: #EAF5EB;
@@ -42,7 +37,6 @@
     --status-danger-bg: #FEF2F2;
     --status-info: #3B82F6;
     --status-info-bg: #EFF6FF;
-
     /* Elevation & Radii */
     --radius-sm: 8px;
     --radius-md: 12px;
@@ -53,11 +47,9 @@
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.06);
     --shadow-green: 0 8px 24px var(--accent-green-shadow);
 }
-
 /* ============================================
    Global Reset & Base
    ============================================ */
-
 @font-face {
     font-family: 'Inter';
     src: url('../fonts/inter-400.woff2') format('woff2');
@@ -65,7 +57,6 @@
     font-weight: 400;
     font-display: swap;
 }
-
 @font-face {
     font-family: 'Inter';
     src: url('../fonts/inter-500.woff2') format('woff2');
@@ -73,7 +64,6 @@
     font-weight: 500;
     font-display: swap;
 }
-
 @font-face {
     font-family: 'Inter';
     src: url('../fonts/inter-600.woff2') format('woff2');
@@ -81,7 +71,6 @@
     font-weight: 600;
     font-display: swap;
 }
-
 @font-face {
     font-family: 'Inter';
     src: url('../fonts/inter-700.woff2') format('woff2');
@@ -89,7 +78,6 @@
     font-weight: 700;
     font-display: swap;
 }
-
 @font-face {
     font-family: 'Poppins';
     src: url('../fonts/poppins-500.woff2') format('woff2');
@@ -97,7 +85,6 @@
     font-weight: 500;
     font-display: swap;
 }
-
 @font-face {
     font-family: 'Poppins';
     src: url('../fonts/poppins-600.woff2') format('woff2');
@@ -105,7 +92,6 @@
     font-weight: 600;
     font-display: swap;
 }
-
 @font-face {
     font-family: 'Poppins';
     src: url('../fonts/poppins-700.woff2') format('woff2');
@@ -113,19 +99,16 @@
     font-weight: 700;
     font-display: swap;
 }
-
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
-
 html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
-
 body {
     background-color: var(--bg-cream);
     color: var(--text-dark);
@@ -134,41 +117,33 @@ body {
     overflow-x: hidden;
     min-height: 100vh;
 }
-
 /* ============================================
    Typography
    ============================================ */
-
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Poppins', sans-serif;
     font-weight: 700;
     color: var(--text-dark);
     letter-spacing: -0.02em;
 }
-
 button, input, select, textarea {
     font: inherit;
 }
-
 p {
     line-height: 1.65;
     color: var(--text-secondary);
 }
-
 a {
     color: var(--accent-green);
     text-decoration: none;
     transition: all 0.25s ease;
 }
-
 a:hover {
     color: var(--accent-green-hover);
 }
-
 /* ============================================
    Navbar Styling
    ============================================ */
-
 .navbar-sr {
     background: #FFFFFF !important;
     border-bottom: 1px solid var(--border-color);
@@ -176,7 +151,6 @@ a:hover {
     padding: 14px 0;
     transition: all 0.3s ease;
 }
-
 .navbar-sr .navbar-brand {
     font-weight: 700;
     font-size: 1.25rem;
@@ -186,23 +160,19 @@ a:hover {
     gap: 8px;
     letter-spacing: -0.02em;
 }
-
 .navbar-sr .brand-mark {
     width: 30px;
     height: 30px;
     flex: 0 0 30px;
 }
-
 .footer-brand .brand-mark {
     width: 28px;
     height: 28px;
     vertical-align: -5px;
 }
-
 .navbar-sr .navbar-brand i {
     color: var(--accent-green);
 }
-
 .navbar-sr .nav-link {
     color: var(--text-secondary) !important;
     font-weight: 500;
@@ -211,17 +181,14 @@ a:hover {
     border-radius: var(--radius-sm);
     transition: all 0.2s ease;
 }
-
 .navbar-sr .nav-link:hover {
     color: var(--accent-green) !important;
     background: var(--accent-green-light);
 }
-
 .navbar-sr .nav-link.active {
     color: var(--accent-green) !important;
     font-weight: 600;
 }
-
 .navbar-sr .dropdown-menu {
     border-radius: var(--radius-md);
     border: 1px solid var(--border-color);
@@ -229,7 +196,6 @@ a:hover {
     padding: 8px;
     margin-top: 8px;
 }
-
 .navbar-sr .dropdown-item {
     font-size: 0.88rem;
     font-weight: 500;
@@ -238,12 +204,10 @@ a:hover {
     border-radius: 6px;
     transition: all 0.2s;
 }
-
 .navbar-sr .dropdown-item:hover {
     background: var(--accent-green-light);
     color: var(--accent-green);
 }
-
 .navbar-sr .navbar-toggler {
     border: 1px solid var(--border-color);
     padding: 6px 10px;
@@ -251,7 +215,6 @@ a:hover {
     outline: none !important;
     box-shadow: none !important;
 }
-
 /* Mobile Navbar & Profile Dropdown */
 @media (max-width: 991.98px) {
     .navbar-sr .navbar-collapse {
@@ -292,11 +255,9 @@ a:hover {
         animation: fadeIn 0.2s ease-in-out;
     }
 }
-
 /* ============================================
    Buttons
    ============================================ */
-
 .btn {
     border-radius: var(--radius-pill);
     font-weight: 600;
@@ -309,12 +270,10 @@ a:hover {
     justify-content: center;
     gap: 6px;
 }
-
 .btn:focus, .btn:active:focus {
     outline: none !important;
     box-shadow: none !important;
 }
-
 /* Coral primary button (replaces old generic red/orange) */
 .btn-danger, .btn-coral {
     background: var(--accent-green) !important;
@@ -322,33 +281,27 @@ a:hover {
     border: 1px solid var(--accent-green) !important;
     box-shadow: 0 4px 14px var(--accent-green-shadow);
 }
-
 .btn-primary {
     background: var(--accent-green) !important;
     border-color: var(--accent-green) !important;
     color: #FFFFFF !important;
 }
-
 .btn-primary:hover, .btn-primary:focus {
     background: var(--accent-green-hover) !important;
     border-color: var(--accent-green-hover) !important;
 }
-
 .btn-outline-primary {
     color: var(--accent-green) !important;
     border-color: var(--accent-green) !important;
 }
-
 .btn-outline-primary:hover {
     background: var(--accent-green) !important;
     color: #FFFFFF !important;
 }
-
 .form-check-input:checked {
     background-color: var(--accent-green);
     border-color: var(--accent-green);
 }
-
 .btn-danger:hover, .btn-coral:hover {
     background: var(--accent-green-hover) !important;
     border-color: var(--accent-green-hover) !important;
@@ -356,43 +309,36 @@ a:hover {
     box-shadow: 0 8px 20px var(--accent-green-shadow);
     color: #FFFFFF !important;
 }
-
 .btn-danger:active, .btn-coral:active {
     background: var(--accent-green-active) !important;
     transform: translateY(0);
 }
-
 .btn-outline-danger, .btn-coral-outline {
     background: transparent !important;
     color: var(--accent-green) !important;
     border: 1.5px solid var(--accent-green) !important;
 }
-
 .btn-outline-danger:hover, .btn-coral-outline:hover {
     background: var(--accent-green) !important;
     color: #FFFFFF !important;
     transform: translateY(-2px);
     box-shadow: 0 6px 18px var(--accent-green-shadow);
 }
-
 .btn-secondary-custom {
     background: #FFFFFF;
     color: var(--text-dark);
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-sm);
 }
-
 .btn-secondary-custom:hover {
     background: var(--bg-cream-light);
     color: var(--accent-green);
     border-color: var(--accent-green);
     transform: translateY(-2px);
 }
-
 /* ============================================
    Cards
    ============================================ */
-
 .card {
     background: var(--card-bg);
     border: 1px solid var(--border-color);
@@ -401,21 +347,17 @@ a:hover {
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     overflow: hidden;
 }
-
 .card:hover {
     box-shadow: var(--shadow-lg);
 }
-
 .card-header {
     background: #FFFFFF;
     border-bottom: 1px solid var(--border-color);
     padding: 18px 24px;
 }
-
 /* ============================================
    Forms & Inputs
    ============================================ */
-
 .form-control, .form-select {
     background-color: #FFFFFF;
     border: 1.5px solid rgba(43, 27, 19, 0.16);
@@ -425,7 +367,6 @@ a:hover {
     color: var(--text-dark);
     transition: all 0.2s ease;
 }
-
 .form-control:focus, .form-select:focus {
     background-color: #FFFFFF;
     border-color: var(--accent-green);
@@ -433,128 +374,103 @@ a:hover {
     outline: none;
     color: var(--text-dark);
 }
-
 .form-control::placeholder {
     color: var(--text-muted);
     font-size: 0.9rem;
 }
-
 .form-label {
     font-weight: 600;
     font-size: 0.88rem;
     color: var(--text-dark);
     margin-bottom: 6px;
 }
-
 .input-group-text {
     background-color: var(--bg-cream-light);
     border: 1.5px solid rgba(43, 27, 19, 0.16);
     color: var(--text-secondary);
     border-radius: 10px;
 }
-
 /* ============================================
    Badges & Pills
    ============================================ */
-
 .badge {
     font-weight: 600;
     padding: 5px 10px;
     border-radius: var(--radius-pill);
     font-size: 0.75rem;
 }
-
 .badge-coral {
     background: var(--accent-green-light);
     color: var(--accent-green);
     border: 1px solid var(--accent-green-border);
 }
-
 .badge-success-subtle {
     background: var(--status-success-bg);
     color: var(--status-success);
 }
-
 .badge-warning-subtle {
     background: var(--status-warning-bg);
     color: #B45309;
 }
-
 .badge-danger-subtle {
     background: var(--status-danger-bg);
     color: var(--status-danger);
 }
-
 /* ============================================
    Custom Scrollbar
    ============================================ */
-
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
-
 ::-webkit-scrollbar-track {
     background: var(--bg-cream);
 }
-
 ::-webkit-scrollbar-thumb {
     background: #D9CFC7;
     border-radius: 10px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
     background: var(--accent-green);
 }
-
 /* ============================================
    Utility Styles
    ============================================ */
-
 .text-danger, .text-coral {
     color: var(--accent-green) !important;
 }
-
 .bg-danger, .bg-coral {
     background-color: var(--accent-green) !important;
 }
-
 .bg-cream {
     background-color: var(--bg-cream) !important;
 }
-
 .text-dark-sr {
     color: var(--text-dark) !important;
 }
-
 .border-sr {
     border-color: var(--border-color) !important;
 }
-
 /* ============================================
    Footer
    ============================================ */
-
 .footer-sr {
     background: #FFFFFF;
     border-top: 1px solid var(--border-color);
     padding: 50px 0 24px;
     margin-top: 60px;
 }
-
 .footer-sr .footer-brand h4 {
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--text-dark);
     margin-bottom: 12px;
 }
-
 .footer-sr .footer-brand p {
     font-size: 0.88rem;
     color: var(--text-secondary);
     max-width: 380px;
 }
-
 .footer-sr h6 {
     font-size: 0.95rem;
     font-weight: 700;
@@ -563,29 +479,24 @@ a:hover {
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
-
 .footer-sr .footer-links {
     list-style: none;
     padding: 0;
     margin: 0;
 }
-
 .footer-sr .footer-links li {
     margin-bottom: 10px;
     font-size: 0.88rem;
     color: var(--text-secondary);
 }
-
 .footer-sr .footer-links a {
     color: var(--text-secondary);
     transition: color 0.2s;
 }
-
 .footer-sr .footer-links a:hover {
     color: var(--accent-green);
     padding-left: 4px;
 }
-
 .footer-sr .footer-bottom {
     border-top: 1px solid var(--border-subtle);
     margin-top: 40px;
@@ -594,66 +505,52 @@ a:hover {
     font-size: 0.82rem;
     color: var(--text-muted);
 }
-
 /* ============================================
    Responsive Adjustments
    ============================================ */
-
 @media (max-width: 768px) {
     body {
         font-size: 14px;
     }
-
     .container-lg {
         padding: 0 16px;
     }
-
     .card {
         border-radius: var(--radius-md);
     }
-
     .footer-sr {
         padding: 36px 0 20px;
         margin-top: 40px;
     }
-
     .footer-sr .footer-bottom {
         margin-top: 28px;
     }
-
     .modal-dialog {
         margin: 12px;
     }
 }
-
 @media (max-width: 575.98px) {
     body {
         font-size: 14px;
     }
-
     .container,
     .container-fluid,
     .container-lg {
         --bs-gutter-x: 1.25rem;
     }
-
     .btn:not(.btn-sm):not(.btn-lg) {
         min-height: 42px;
     }
-
     .modal-dialog {
         margin: 8px;
     }
-
     .modal-content {
         border-radius: var(--radius-md) !important;
     }
-
     .footer-sr .footer-brand p {
         max-width: none;
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

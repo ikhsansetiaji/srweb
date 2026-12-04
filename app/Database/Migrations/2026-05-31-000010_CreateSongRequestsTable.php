@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class CreateSongRequestsTable extends Migration
 {
     public function up()
@@ -54,22 +51,18 @@ class CreateSongRequestsTable extends Migration
                 'null' => true,
             ],
         ]);
-
         $this->forge->addKey('id', true);
         $this->forge->addForeignKey('user_id', 'users', 'id', 'SET NULL', 'CASCADE');
         $this->forge->addForeignKey('cafe_id', 'cafes', 'id', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('song_id', 'songs', 'id', 'RESTRICT', 'CASCADE');
         $this->forge->createTable('song_requests');
-
         // Critical index for queue algorithm: priority DESC, then requested_at ASC
         $this->db->query('CREATE INDEX idx_song_requests_queue ON song_requests(queue_type, nominal DESC, requested_at)');
         $this->db->query('CREATE INDEX idx_song_requests_status ON song_requests(status)');
         $this->db->query('CREATE INDEX idx_song_requests_cafe ON song_requests(cafe_id)');
     }
-
     public function down()
     {
         $this->forge->dropTable('song_requests');
     }
 }
-

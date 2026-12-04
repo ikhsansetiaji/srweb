@@ -1,13 +1,8 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/admin-dashboard.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
-
-
-
 <div class="container-lg py-4 admin-dashboard">
     <!-- Compact Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 dashboard-header">
@@ -21,7 +16,6 @@
             <span class="badge bg-light text-dark border px-3 py-2">
                 <i class="fas fa-hourglass-half text-warning me-1"></i> Antrian: <strong id="statTotalWaiting"><?= esc($queue_stats['waiting_requests'] ?? 0) ?></strong>
             </span>
-
             <!-- Aggregate toggle -->
             <div class="form-check form-switch mb-0 aggregate-settings">
                 <input class="form-check-input" type="checkbox" role="switch" id="aggregateSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? 'checked' : '') ?> onclick="toggleAggregate(event)">
@@ -31,7 +25,6 @@
             </div>
         </div>
     </div>
-
     <!-- ==================== -->
     <!-- MAIN PLAYER SECTION  -->
     <!-- ==================== -->
@@ -70,7 +63,6 @@
                 </div>
             </div>
         </div>
-
         <!-- Spotify Embed -->
         <div id="spotifyEmbedWrapper">
             <div id="spotifyPlaceholder" class="empty-player">
@@ -84,7 +76,6 @@
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy" style="display:none;"></iframe>
         </div>
-
         <!-- Track Detail (inside player section) -->
         <div id="trackDetailSection" style="display:none;">
             <div class="track-detail-card" id="trackDetailCard">
@@ -92,7 +83,6 @@
             </div>
         </div>
     </div>
-
     <!-- ==================== -->
     <!-- QUEUE LISTS          -->
     <!-- ==================== -->
@@ -122,7 +112,6 @@
             </div>
         </div>
     </div>
-
     <div class="row g-4 mb-4" id="aggregateQueueSection" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? '' : 'hidden') ?>>
         <div class="col-12">
             <div class="card queue-card">
@@ -136,7 +125,6 @@
             </div>
         </div>
     </div>
-
     <!-- Pending Payments (separate section) -->
     <div class="row g-4 mb-4">
         <div class="col-12">
@@ -152,7 +140,6 @@
         </div>
     </div>
     </div>
-
     <!-- ==================== -->
     <!-- STATS (secondary)    -->
     <!-- ==================== -->
@@ -185,7 +172,6 @@
             </div>
         </div>
     </div>
-
     <!-- ==================== -->
     <!-- FINANCE CENTER       -->
     <!-- ==================== -->
@@ -200,7 +186,6 @@
                 <i class="fas fa-shield-alt text-success me-1"></i> Transaksi terproteksi
             </span>
         </div>
-
         <div class="row g-3 mb-4">
             <div class="col-md-4 col-lg-2-4">
                 <div class="finance-mini h-100">
@@ -236,7 +221,6 @@
                 </div>
             </div>
         </div>
-
         <div class="row g-3">
             <div class="col-lg-4">
                 <div class="finance-card h-100 p-3">
@@ -280,7 +264,6 @@
                     </form>
                 </div>
             </div>
-
             <div class="col-lg-8">
                 <!-- Finance Tabs Navigation -->
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -308,7 +291,6 @@
                         <i class="fas fa-sync-alt me-1"></i> Refresh
                     </button>
                 </div>
-
                 <div class="tab-content" id="financeTabsContent">
                     <!-- Tab 1: History Pendapatan -->
                     <div class="tab-pane fade show active" id="pills-payments" role="tabpanel" aria-labelledby="pills-payments-tab">
@@ -340,7 +322,6 @@
                             <div id="payments-pagination"></div>
                         </div>
                     </div>
-
                     <!-- Tab 2: History Lagu / Request -->
                     <div class="tab-pane fade" id="pills-requests" role="tabpanel" aria-labelledby="pills-requests-tab">
                         <div class="finance-card p-3">
@@ -371,7 +352,6 @@
                             <div id="requests-pagination"></div>
                         </div>
                     </div>
-
                     <!-- Tab 3: History Withdrawal -->
                     <div class="tab-pane fade" id="pills-withdrawals" role="tabpanel" aria-labelledby="pills-withdrawals-tab">
                         <div class="finance-card p-3">
@@ -406,7 +386,6 @@
         </div>
     </div>
 </div>
-
 <script>
 const defaultAlbumImage = <?= json_encode(base_url('assets/images/default-album.svg'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 const cafeId = <?= esc($cafe['id']) ?>;
@@ -424,7 +403,6 @@ let autoPlayEnabled = true;
 let pollingInterval = null;
 let hasPlayedOnce = false;
 let isPlayingNext = false;
-
 document.addEventListener('DOMContentLoaded', () => {
     loadFinanceData();
     const form = document.getElementById('withdrawalRequestForm');
@@ -433,7 +411,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     toggleWithdrawalDestination();
 });
-
 // Aggregate toggle handler (admin can enable/disable per-cafe)
 async function toggleAggregateSwitch(checked) {
     const cb = document.getElementById('aggregateSwitch');
@@ -444,7 +421,6 @@ async function toggleAggregateSwitch(checked) {
         const form = new FormData();
         form.append('aggregate_enabled', enabled);
         form.append('_method', 'PUT');
-
         const res = await fetch(`/cafe/update/${cafeId}`, {
             method: 'POST',
             body: form,
@@ -474,17 +450,14 @@ async function toggleAggregateSwitch(checked) {
         cb.disabled = false;
     }
 }
-
 function toggleAggregate(event) {
     event.preventDefault();
     toggleAggregateSwitch(event.target.checked);
 }
-
 // Autoplay duration timer
 let durationTimer = null;
 let durationStartTime = null;
 let durationTotal = 0;
-
 function resetDurationTimer(event) {
     if (event) event.stopPropagation();
     if (currentTrack && currentTrack.duration) {
@@ -492,7 +465,6 @@ function resetDurationTimer(event) {
         showAlert('Timer direset ke durasi penuh lagu', 'success');
     }
 }
-
 document.getElementById('autoPlaySwitch').addEventListener('change', function() {
     autoPlayEnabled = this.checked;
     if (!autoPlayEnabled) {
@@ -504,7 +476,6 @@ document.getElementById('autoPlaySwitch').addEventListener('change', function() 
         }
     }
 });
-
 // =====================
 // Spotify Embed
 // =====================
@@ -515,7 +486,6 @@ function showSpotifyEmbed(trackId) {
     iframe.style.display = 'block';
     placeholder.style.display = 'none';
 }
-
 function hideSpotifyEmbed() {
     const iframe = document.getElementById('spotifyEmbed');
     const placeholder = document.getElementById('spotifyPlaceholder');
@@ -523,7 +493,6 @@ function hideSpotifyEmbed() {
     iframe.style.display = 'none';
     placeholder.style.display = 'flex';
 }
-
 // =====================
 // Duration Timer (auto-play trigger)
 // =====================
@@ -531,23 +500,18 @@ function startDurationTimer(remainingSeconds, totalDuration) {
     stopDurationTimer();
     durationTotal = totalDuration;
     durationStartTime = Date.now() - (totalDuration - remainingSeconds) * 1000;
-
     const timerDisplay = document.getElementById('autoplayTimerDisplay');
     const timeLeftEl = document.getElementById('autoplayTimeLeft');
     const timerBar = document.getElementById('autoplayTimerBar');
-
     if (autoPlayEnabled) {
         timerDisplay.style.display = 'flex';
     }
-
     durationTimer = setInterval(() => {
         const elapsed = Math.floor((Date.now() - durationStartTime) / 1000);
         const remaining = Math.max(0, durationTotal - elapsed);
         const pct = Math.max(0, (remaining / durationTotal) * 100);
-
         timeLeftEl.textContent = formatDuration(remaining);
         timerBar.style.width = pct + '%';
-
         if (remaining <= 0) {
             stopDurationTimer();
             hasPlayedOnce = true;
@@ -565,13 +529,11 @@ function startDurationTimer(remainingSeconds, totalDuration) {
         }
     }, 1000);
 }
-
 function stopDurationTimer() {
     clearInterval(durationTimer);
     durationTimer = null;
     document.getElementById('autoplayTimerDisplay').style.display = 'none';
 }
-
 // =====================
 // Helpers
 // =====================
@@ -583,7 +545,6 @@ function formatCurrency(a) {
     const num = Number(a) || 0;
     return 'Rp ' + num.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-
 function escapeHtml(value) {
     if (value === null || typeof value === 'undefined') return '';
     return String(value)
@@ -593,7 +554,6 @@ function escapeHtml(value) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
-
 function formatDateTime(value) {
     if (!value) return '-';
     const date = new Date(String(value).replace(' ', 'T'));
@@ -606,7 +566,6 @@ function formatDateTime(value) {
         minute: '2-digit',
     });
 }
-
 function financeStatusClass(status) {
     const s = String(status || '').toLowerCase();
     switch (s) {
@@ -626,7 +585,6 @@ function financeStatusClass(status) {
             return 'pending';
     }
 }
-
 function wdStatusLabel(status) {
     const labels = {
         pending: 'Pending',
@@ -640,14 +598,12 @@ function wdStatusLabel(status) {
     };
     return labels[String(status || '').toLowerCase()] || (status ? String(status).toUpperCase() : '-');
 }
-
 function toggleWithdrawalDestination() {
     const type = document.getElementById('withdrawalDestinationType');
     const providerLabel = document.getElementById('withdrawalProviderLabel');
     const providerInput = document.getElementById('withdrawalProviderInput');
     const accountLabel = document.getElementById('withdrawalAccountLabel');
     if (!type || !providerLabel || !providerInput || !accountLabel) return;
-
     if (type.value === 'e_wallet') {
         providerLabel.textContent = 'Nama Provider E-Wallet';
         providerInput.placeholder = 'DANA / OVO / GoPay';
@@ -658,12 +614,10 @@ function toggleWithdrawalDestination() {
         accountLabel.textContent = 'Nomor Rekening';
     }
 }
-
 // Pagination State
 let currentPaymentsPage = 1;
 let currentRequestsPage = 1;
 let currentWithdrawalsPage = 1;
-
 async function loadFinanceSummary() {
     try {
         const res = await fetch('/admin/finance/summary', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
@@ -681,83 +635,69 @@ async function loadFinanceSummary() {
         console.error('Failed to load finance summary:', e);
     }
 }
-
 async function loadPayments(page = 1) {
     currentPaymentsPage = page;
     const tbody = document.getElementById('payments-tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2 text-danger"></i>Memuat halaman ' + page + '...</td></tr>';
-
     try {
         const res = await fetch(`/admin/payments?page=${page}&limit=10`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
         const json = await res.json().catch(() => ({ data: [], total: 0, total_pages: 1 }));
         const rows = json.data || [];
         renderPaymentHistory(rows);
-
         const total = json.total || rows.length;
         const totalPages = json.total_pages || Math.ceil(total / 10) || 1;
         const badge = document.getElementById('badgePaymentsCount');
         if (badge) badge.textContent = total;
-
         renderPaginationControls('payments-pagination', page, totalPages, total, 'loadPayments');
     } catch(e) {
         console.error(e);
         if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">Gagal memuat data pendapatan</td></tr>';
     }
 }
-
 async function loadRequests(page = 1) {
     currentRequestsPage = page;
     const tbody = document.getElementById('requests-tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2 text-danger"></i>Memuat halaman ' + page + '...</td></tr>';
-
     try {
         const res = await fetch(`/admin/requests?page=${page}&limit=10`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
         const json = await res.json().catch(() => ({ data: [], total: 0, total_pages: 1 }));
         const rows = json.data || [];
         renderRequestHistory(rows);
-
         const total = json.total || rows.length;
         const totalPages = json.total_pages || Math.ceil(total / 10) || 1;
         const badge = document.getElementById('badgeRequestsCount');
         if (badge) badge.textContent = total;
-
         renderPaginationControls('requests-pagination', page, totalPages, total, 'loadRequests');
     } catch(e) {
         console.error(e);
         if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">Gagal memuat data request lagu</td></tr>';
     }
 }
-
 async function loadWithdrawals(page = 1) {
     currentWithdrawalsPage = page;
     const tbody = document.getElementById('withdrawals-tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2 text-danger"></i>Memuat halaman ' + page + '...</td></tr>';
-
     try {
         const res = await fetch(`/admin/withdrawals?page=${page}&limit=10`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
         const json = await res.json().catch(() => ({ data: [], total: 0, total_pages: 1 }));
         const rows = json.data || [];
         renderWithdrawalHistory(rows);
-
         const total = json.total || rows.length;
         const totalPages = json.total_pages || Math.ceil(total / 10) || 1;
         const badge = document.getElementById('badgeWithdrawalsCount');
         if (badge) badge.textContent = total;
-
         renderPaginationControls('withdrawals-pagination', page, totalPages, total, 'loadWithdrawals');
     } catch(e) {
         console.error(e);
         if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">Gagal memuat riwayat withdrawal</td></tr>';
     }
 }
-
 function loadFinanceData() {
     loadFinanceSummary();
     loadPayments(1);
     loadRequests(1);
     loadWithdrawals(1);
 }
-
 function refreshCurrentTab() {
     const activeTab = document.querySelector('#financeTabs .nav-link.active');
     if (!activeTab) {
@@ -775,19 +715,15 @@ function refreshCurrentTab() {
     loadFinanceSummary();
     showAlert('Data berhasil dimuat ulang', 'info');
 }
-
 function renderPaginationControls(containerId, currentPage, totalPages, totalItems, onPageClickFnName) {
     const container = document.getElementById(containerId);
     if (!container) return;
-
     if (totalItems <= 0) {
         container.innerHTML = '';
         return;
     }
-
     const startItem = (currentPage - 1) * 10 + 1;
     const endItem   = Math.min(currentPage * 10, totalItems);
-
     let html = `
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
         <div class="text-muted small">
@@ -796,25 +732,21 @@ function renderPaginationControls(containerId, currentPage, totalPages, totalIte
         <nav aria-label="Pagination">
             <ul class="pagination pagination-sm mb-0 gap-1 flex-wrap justify-content-center">
     `;
-
     // Prev button
     if (currentPage > 1) {
         html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${currentPage - 1})"><i class="fas fa-chevron-left me-1"></i>Prev</button></li>`;
     } else {
         html += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left me-1"></i>Prev</span></li>`;
     }
-
     // Numbered pages
     let startPage = Math.max(1, currentPage - 2);
     let endPage   = Math.min(totalPages, currentPage + 2);
-
     if (startPage > 1) {
         html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(1)">1</button></li>`;
         if (startPage > 2) {
             html += `<li class="page-item disabled"><span class="page-link border-0">...</span></li>`;
         }
     }
-
     for (let p = startPage; p <= endPage; p++) {
         if (p === currentPage) {
             html += `<li class="page-item active"><span class="page-link">${p}</span></li>`;
@@ -822,29 +754,24 @@ function renderPaginationControls(containerId, currentPage, totalPages, totalIte
             html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${p})">${p}</button></li>`;
         }
     }
-
     if (endPage < totalPages) {
         if (endPage < totalPages - 1) {
             html += `<li class="page-item disabled"><span class="page-link border-0">...</span></li>`;
         }
         html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${totalPages})">${totalPages}</button></li>`;
     }
-
     // Next button
     if (currentPage < totalPages) {
         html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${currentPage + 1})">Next<i class="fas fa-chevron-right ms-1"></i></button></li>`;
     } else {
         html += `<li class="page-item disabled"><span class="page-link">Next<i class="fas fa-chevron-right ms-1"></i></span></li>`;
     }
-
     html += `
             </ul>
         </nav>
     </div>`;
-
     container.innerHTML = html;
 }
-
 function renderPaymentHistory(rows) {
     const tbody = document.getElementById('payments-tbody');
     if (!tbody) return;
@@ -852,7 +779,6 @@ function renderPaymentHistory(rows) {
         tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pendapatan</td></tr>';
         return;
     }
-
     tbody.innerHTML = rows.map((row) => `
         <tr>
             <td>${formatDateTime(row.created_at)}</td>
@@ -864,7 +790,6 @@ function renderPaymentHistory(rows) {
         </tr>
     `).join('');
 }
-
 function renderRequestHistory(rows) {
     const tbody = document.getElementById('requests-tbody');
     if (!tbody) return;
@@ -872,7 +797,6 @@ function renderRequestHistory(rows) {
         tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada request</td></tr>';
         return;
     }
-
     tbody.innerHTML = rows.map((row) => `
         <tr>
             <td>${formatDateTime(row.requested_at)}</td>
@@ -884,7 +808,6 @@ function renderRequestHistory(rows) {
         </tr>
     `).join('');
 }
-
 function renderWithdrawalHistory(rows) {
     const tbody = document.getElementById('withdrawals-tbody');
     if (!tbody) return;
@@ -892,12 +815,10 @@ function renderWithdrawalHistory(rows) {
         tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Belum ada withdrawal</td></tr>';
         return;
     }
-
     tbody.innerHTML = rows.map((row) => {
         const destType = row.destination_type === 'e_wallet' ? 'E-Wallet' : 'Transfer Bank';
         const accountNum = row.account_number_masked || row.account_number || '';
         const accInfo = accountNum ? `<br><small class="text-muted">${escapeHtml(accountNum)}${row.account_holder ? ' (' + escapeHtml(row.account_holder) + ')' : ''}</small>` : '';
-
         let extraMeta = '';
         if (row.status === 'completed' && row.transfer_reference) {
             extraMeta = `<div class="text-muted mt-1" style="font-size:0.72rem"><i class="fas fa-check-circle text-success me-1"></i>Ref: ${escapeHtml(row.transfer_reference)}</div>`;
@@ -906,7 +827,6 @@ function renderWithdrawalHistory(rows) {
         } else if ((row.status === 'failed' || row.status === 'rejected') && (row.failure_reason || row.notes)) {
             extraMeta = `<div class="text-danger mt-1" style="font-size:0.72rem"><i class="fas fa-exclamation-circle me-1"></i>${escapeHtml(row.failure_reason || row.notes)}</div>`;
         }
-
         return `
         <tr>
             <td>${formatDateTime(row.created_at)}</td>
@@ -920,17 +840,14 @@ function renderWithdrawalHistory(rows) {
         </tr>`;
     }).join('');
 }
-
 async function submitWithdrawalRequest(event) {
     event.preventDefault();
     const form = event.target;
     const btn = document.getElementById('withdrawalSubmitBtn');
     const formData = new FormData(form);
     formData.append(csrfName, csrfToken);
-
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Mengajukan...';
-
     try {
         const res = await fetch('/admin/withdrawals/request', {
             method: 'POST',
@@ -954,7 +871,6 @@ async function submitWithdrawalRequest(event) {
         btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Ajukan';
     }
 }
-
 // =====================
 // Dashboard Fetch
 // =====================
@@ -963,30 +879,24 @@ async function fetchDashboardUpdates() {
         const response = await fetch(`/song-request/webhook/queue/${cafeId}`, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         });
-
         if (response.status === 401) {
             clearInterval(pollingInterval);
             showAlert('Sesi Anda telah berakhir. Silakan login kembali.', 'warning');
             setTimeout(() => window.location.href = '/auth/login', 2000);
             return;
         }
-
         const contentType = response.headers.get("content-type");
         if (!response.ok || !contentType || contentType.indexOf("application/json") === -1) {
             return;
         }
-
         const result = await response.json();
         if (!result.success) return;
-
         // Stats
         document.getElementById('statTodayRequests').textContent = result.stats.today_requests;
         document.getElementById('statDailyIncome').textContent = formatCurrency(result.stats.daily_income);
         document.getElementById('statBalance').textContent = formatCurrency(result.stats.available_balance);
         document.getElementById('statTotalWaiting').textContent = result.stats.total_waiting;
-
         renderQueueLists(result.queue);
-
         // Now Playing
         const newTrack = result.currently_playing;
         if (newTrack) {
@@ -996,7 +906,6 @@ async function fetchDashboardUpdates() {
                 hasPlayedOnce = true;
                 if (newTrack.api_song_id) showSpotifyEmbed(newTrack.api_song_id);
             }
-
             // Start or maintain duration timer for auto-play
             if (autoPlayEnabled && newTrack.duration) {
                 if (trackChanged || !durationTimer) {
@@ -1027,26 +936,22 @@ async function fetchDashboardUpdates() {
         console.error("Dashboard update failed:", e);
     }
 }
-
 // =====================
 // Track Detail UI
 // =====================
 function updateTrackDetail() {
     const section = document.getElementById('trackDetailSection');
     const card = document.getElementById('trackDetailCard');
-
     if (!currentTrack) {
         section.style.display = 'none';
         // Show placeholder play button
         document.getElementById('spotifyPlaceholder').querySelector('.btn-play-first')?.removeAttribute('disabled');
         return;
     }
-
     section.style.display = 'block';
     const qBadge = currentTrack.queue_type === 'priority'
         ? '<span class="badge badge-priority px-3 py-2 me-2"><i class="fas fa-star me-1"></i>PRIORITAS</span>'
         : '<span class="badge badge-fifo px-3 py-2 me-2"><i class="fas fa-list-ol me-1"></i>FIFO</span>';
-
     card.innerHTML = `
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <img src="${currentTrack.thumbnail || defaultAlbumImage}" alt="" width="64" height="64" style="object-fit:cover;" onerror="this.onerror=null;this.src='<?= esc(base_url('assets/images/default-album.svg'), 'attr') ?>'">
@@ -1077,7 +982,6 @@ function updateTrackDetail() {
         </div>
     `;
 }
-
 // =====================
 // Queue Lists
 // =====================
@@ -1085,40 +989,33 @@ function renderQueueLists(queue) {
     const pList = document.getElementById('priorityQueueList');
     const fList = document.getElementById('fifoQueueList');
     const pendingList = document.getElementById('pendingPaymentList');
-
     const pItems = queue.priority || [];
     document.getElementById('priorityQueueBadge').textContent = pItems.length;
     pList.innerHTML = pItems.length === 0
         ? '<div class="text-center py-4 text-muted small">Antrean kosong</div>'
         : pItems.map((item, i) => queueItemHTML(item, i, 'priority')).join('');
-
     const fItems = queue.fifo || [];
     document.getElementById('fifoQueueBadge').textContent = fItems.length;
     fList.innerHTML = fItems.length === 0
         ? '<div class="text-center py-4 text-muted small">Antrean kosong</div>'
         : fItems.map((item, i) => queueItemHTML(item, i, 'fifo')).join('');
-
     const pendingItems = queue.pending_payments || [];
     document.getElementById('pendingPaymentBadge').textContent = pendingItems.length;
     pendingList.innerHTML = pendingItems.length === 0
         ? '<div class="text-center py-3 text-muted small">Tidak ada request yang menunggu pembayaran</div>'
         : pendingItems.map((item, i) => queueItemHTML(item, i, 'pending')).join('');
-
     const aggregateSection = document.getElementById('aggregateQueueSection');
     const aggregateEnabled = queue.aggregate_enabled === true || queue.aggregate_enabled === 1 || queue.aggregate_enabled === '1';
     if (aggregateSection) aggregateSection.hidden = !aggregateEnabled;
     if (aggregateEnabled) renderAggregateQueue(queue.aggregates || []);
 }
-
 function renderAggregateQueue(aggregates) {
     const list = document.getElementById('aggregateQueueList');
     if (!list) return;
-
     if (!aggregates.length) {
         list.innerHTML = '<div class="text-center py-4 text-muted small"><i class="fas fa-music d-block mb-2"></i>Belum ada lagu yang sedang menunggu.</div>';
         return;
     }
-
     list.innerHTML = aggregates.map((item, index) => `
         <div class="aggregate-item d-flex align-items-center gap-3 p-3 mb-2">
             <span class="aggregate-rank badge ${index === 0 ? 'bg-success' : 'bg-light text-dark'} rounded-circle d-flex align-items-center justify-content-center">${index + 1}</span>
@@ -1132,12 +1029,10 @@ function renderAggregateQueue(aggregates) {
         </div>
     `).join('');
 }
-
 function queueItemHTML(item, idx, type) {
     const badgeClass = type === 'priority' ? 'bg-danger' : (type === 'fifo' ? 'bg-warning text-dark' : 'bg-secondary text-dark');
     const nominalBadge = (item.nominal && item.nominal > 0) ? `<span class="badge bg-success bg-opacity-10 text-success border-0" style="font-size:0.7rem;">${formatCurrency(item.nominal)}</span>` : '';
     const pendingLabel = (type === 'pending') ? `<div class="small text-muted">Menunggu pembayaran</div>` : '';
-
     return `
         <div class="queue-item list-group-item border-0 px-3 py-3">
             <div class="d-flex align-items-center gap-3">
@@ -1156,7 +1051,6 @@ function queueItemHTML(item, idx, type) {
         </div>
     `;
 }
-
 // =====================
 // API Calls
 // =====================
@@ -1169,13 +1063,11 @@ async function playNext() {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
             body: `cafe_id=${cafeId}`
         });
-
         if (res.status === 401) {
             showAlert('Sesi Anda telah berakhir. Silakan login kembali.', 'warning');
             setTimeout(() => window.location.href = '/auth/login', 2000);
             return;
         }
-
         const contentType = res.headers.get("content-type");
         if (!res.ok || !contentType || contentType.indexOf("application/json") === -1) {
             const text = await res.text();
@@ -1183,7 +1075,6 @@ async function playNext() {
             showAlert('Gagal memutar lagu: Terjadi kesalahan server', 'danger');
             return;
         }
-
         const result = await res.json();
         if (result.success) {
             if (result.spotify_playback && result.spotify_playback.status) {
@@ -1206,7 +1097,6 @@ async function playNext() {
         isPlayingNext = false;
     }
 }
-
 async function markDone(requestId) {
     stopDurationTimer();
     try {
@@ -1215,13 +1105,11 @@ async function markDone(requestId) {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
             body: `cafe_id=${cafeId}&request_id=${requestId}`
         });
-
         if (res.status === 401) {
             showAlert('Sesi Anda telah berakhir. Silakan login kembali.', 'warning');
             setTimeout(() => window.location.href = '/auth/login', 2000);
             return;
         }
-
         const contentType = res.headers.get("content-type");
         if (!res.ok || !contentType || contentType.indexOf("application/json") === -1) {
             const text = await res.text();
@@ -1229,7 +1117,6 @@ async function markDone(requestId) {
             showAlert('Gagal menandai selesai: Terjadi kesalahan server', 'danger');
             return;
         }
-
         const result = await res.json();
         if (result.success) {
             showAlert('Lagu ditandai selesai', 'success');
@@ -1250,7 +1137,6 @@ async function markDone(requestId) {
         showAlert('Error: ' + e.message, 'danger');
     }
 }
-
 // =====================
 // Init
 // =====================
@@ -1260,5 +1146,4 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 window.onbeforeunload = () => { clearInterval(pollingInterval); stopDurationTimer(); };
 </script>
-
 <?= $this->endSection() ?>

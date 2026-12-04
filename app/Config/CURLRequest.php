@@ -1,9 +1,6 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Config\BaseConfig;
-
 class CURLRequest extends BaseConfig
 {
     /**
@@ -21,7 +18,6 @@ class CURLRequest extends BaseConfig
         CURL_LOCK_DATA_CONNECT,
         CURL_LOCK_DATA_DNS,
     ];
-
     /**
      * --------------------------------------------------------------------------
      * CURLRequest Share Options

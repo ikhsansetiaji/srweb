@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 class FinancialLedgerModel extends Model
 {
     protected $table      = 'financial_ledger';
@@ -17,7 +14,6 @@ class FinancialLedgerModel extends Model
         'correction_of', 'created_at',
     ];
     protected $useTimestamps = false;
-
     // Valid entry types
     const TYPE_PAYMENT_INCOME      = 'payment_income';
     const TYPE_WITHDRAWAL_HOLD     = 'withdrawal_hold';
@@ -25,7 +21,6 @@ class FinancialLedgerModel extends Model
     const TYPE_WITHDRAWAL_COMPLETE = 'withdrawal_complete';
     const TYPE_CORRECTION_CREDIT   = 'correction_credit';
     const TYPE_CORRECTION_DEBIT    = 'correction_debit';
-
     /**
      * Catat kredit (uang masuk) ke saldo kafe.
      * WAJIB dipanggil di dalam database transaction yang sudah aktif.
@@ -54,7 +49,6 @@ class FinancialLedgerModel extends Model
             log_message('error', "FinancialLedgerModel::recordCredit — amount harus > 0, got {$amount}");
             return false;
         }
-
         $data = [
             'cafe_id'        => $cafeId,
             'entry_type'     => $entryType,
@@ -67,15 +61,12 @@ class FinancialLedgerModel extends Model
             'notes'          => $notes,
             'created_at'     => date('Y-m-d H:i:s'),
         ];
-
         if ($this->insert($data)) {
             return $this->insertID;
         }
-
         log_message('error', 'FinancialLedgerModel::recordCredit failed: ' . json_encode($this->errors()));
         return false;
     }
-
     /**
      * Catat debit (uang keluar / hold) dari saldo kafe.
      * WAJIB dipanggil di dalam database transaction yang sudah aktif.
@@ -106,7 +97,6 @@ class FinancialLedgerModel extends Model
             log_message('error', "FinancialLedgerModel::recordDebit — amount harus > 0, got {$amount}");
             return false;
         }
-
         $data = [
             'cafe_id'        => $cafeId,
             'entry_type'     => $entryType,
@@ -120,15 +110,12 @@ class FinancialLedgerModel extends Model
             'correction_of'  => $correctionOf,
             'created_at'     => date('Y-m-d H:i:s'),
         ];
-
         if ($this->insert($data)) {
             return $this->insertID;
         }
-
         log_message('error', 'FinancialLedgerModel::recordDebit failed: ' . json_encode($this->errors()));
         return false;
     }
-
     /**
      * Get ledger entries untuk satu cafe dengan pagination.
      *
@@ -148,7 +135,6 @@ class FinancialLedgerModel extends Model
                  ->limit($limit, $offset)
                  ->findAll();
     }
-
     /**
      * Hitung total kredit (pendapatan) untuk cafe berdasarkan tipe entri.
      *
@@ -164,7 +150,6 @@ class FinancialLedgerModel extends Model
                        ->first();
         return (int) ($result['credit'] ?? 0);
     }
-
     /**
      * Hitung total debit untuk cafe berdasarkan tipe entri.
      *
@@ -180,7 +165,6 @@ class FinancialLedgerModel extends Model
                        ->first();
         return (int) ($result['debit'] ?? 0);
     }
-
     /**
      * Rekonsiliasi: bandingkan total ledger vs cafe_balances.
      * Berguna untuk debugging dan audit.
@@ -194,13 +178,10 @@ class FinancialLedgerModel extends Model
         $totalHeld      = $this->sumDebit($cafeId, self::TYPE_WITHDRAWAL_HOLD);
         $totalReleased  = $this->sumCredit($cafeId, self::TYPE_WITHDRAWAL_RELEASE);
         $totalCompleted = $this->sumDebit($cafeId, self::TYPE_WITHDRAWAL_COMPLETE);
-
         $ledgerAvailable = $totalIncome - $totalHeld + $totalReleased;
         $ledgerWithdrawn = $totalCompleted;
-
         $balanceModel   = new CafeBalanceModel();
         $balance        = $balanceModel->find($cafeId);
-
         return [
             'ledger_income'        => $totalIncome,
             'ledger_held'          => $totalHeld,

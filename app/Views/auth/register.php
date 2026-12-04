@@ -1,27 +1,22 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('content') ?>
-
 <div class="container-lg py-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
             <div class="card shadow-sm border-0">
                 <div class="card-body p-5">
                     <h2 class="fw-bold mb-4 text-center">Daftar Akun</h2>
-
                     <form id="registerForm" method="POST" action="/auth/register">
                         <div class="mb-3">
                             <label for="name" class="form-label fw-600">Nama Lengkap</label>
                             <input type="text" class="form-control form-control-lg" id="name" name="name" required>
                             <div class="invalid-feedback"></div>
                         </div>
-
                         <div class="mb-3">
                             <label for="email" class="form-label fw-600">Email</label>
                             <input type="email" class="form-control form-control-lg" id="email" name="email" required>
                             <div class="invalid-feedback"></div>
                         </div>
-
                         <div class="mb-3">
                             <label for="phone" class="form-label fw-600">Nomor Handphone (HP)</label>
                             <div class="input-group">
@@ -31,7 +26,6 @@
                             <small class="text-muted d-block mt-1">Nomor ini digunakan untuk kontak dan notifikasi akun Anda.</small>
                             <div class="invalid-feedback"></div>
                         </div>
-
                         <!-- WhatsApp Confirmation & Number -->
                         <div class="p-3 mb-3 rounded-3 border bg-light">
                             <div class="form-check form-switch mb-2">
@@ -40,7 +34,6 @@
                                     <i class="fab fa-whatsapp text-success me-1"></i> Nomor WhatsApp sama dengan Nomor HP
                                 </label>
                             </div>
-
                             <!-- Input Nomor WA Khusus jika berbeda -->
                             <div id="waSeparateSection" style="display: none;" class="mt-2 pt-2 border-top">
                                 <label for="phone_wa" class="form-label small fw-bold text-dark">Nomor WhatsApp Khusus</label>
@@ -50,7 +43,6 @@
                                 </div>
                                 <small class="text-muted d-block mt-1">Isi jika nomor WhatsApp Anda berbeda dengan nomor HP di atas.</small>
                             </div>
-
                             <div class="form-check mt-2 pt-1">
                                 <input class="form-check-input" type="checkbox" id="wa_notif_enabled" name="wa_notif_enabled" value="1" checked>
                                 <label class="form-check-label small text-muted" for="wa_notif_enabled">
@@ -58,7 +50,6 @@
                                 </label>
                             </div>
                         </div>
-
                         <div class="mb-3">
                             <label for="password" class="form-label fw-600">Password</label>
                             <div class="input-group">
@@ -70,7 +61,6 @@
                             <small class="text-muted d-block mt-1">Minimal 8 karakter, harus ada huruf besar, huruf kecil, dan angka</small>
                             <div class="invalid-feedback"></div>
                         </div>
-
                         <div class="mb-3">
                             <label for="password_confirm" class="form-label fw-600">Konfirmasi Password</label>
                             <div class="input-group">
@@ -81,7 +71,6 @@
                             </div>
                             <div class="invalid-feedback"></div>
                         </div>
-
                         <div class="mb-4">
                             <label for="role" class="form-label fw-600">Tipe Akun</label>
                             <select class="form-select form-select-lg" id="role" name="role" required>
@@ -91,11 +80,9 @@
                             </select>
                             <div class="invalid-feedback"></div>
                         </div>
-
                         <button type="submit" class="btn btn-danger btn-lg w-100 mb-3">
                             <i class="fas fa-user-plus"></i> Daftar
                         </button>
-
                         <p class="text-center text-muted">
                             Sudah punya akun? <a href="/auth/login" class="text-danger fw-bold">Login sekarang</a>
                         </p>
@@ -105,14 +92,12 @@
         </div>
     </div>
 </div>
-
 <script>
 // Toggle WhatsApp number section
 const isWaSameCheckbox = document.getElementById('is_wa_same');
 const waSeparateSection = document.getElementById('waSeparateSection');
 const phoneWaInput = document.getElementById('phone_wa');
 const phoneInput = document.getElementById('phone');
-
 if (isWaSameCheckbox && waSeparateSection) {
     isWaSameCheckbox.addEventListener('change', function() {
         if (this.checked) {
@@ -124,14 +109,11 @@ if (isWaSameCheckbox && waSeparateSection) {
         }
     });
 }
-
 document.getElementById('registerForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-
     const isSame = isWaSameCheckbox ? isWaSameCheckbox.checked : true;
     const phoneVal = phoneInput.value.trim();
     const phoneWaVal = phoneWaInput ? phoneWaInput.value.trim() : '';
-
     const formData = {
         name: document.getElementById('name').value.trim(),
         email: document.getElementById('email').value.trim(),
@@ -143,7 +125,6 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         password_confirm: document.getElementById('password_confirm').value,
         role: document.getElementById('role').value
     };
-
     try {
         const response = await fetch('/auth/register', {
             method: 'POST',
@@ -153,9 +134,7 @@ document.getElementById('registerForm').addEventListener('submit', async functio
             },
             body: JSON.stringify(formData)
         });
-
         const data = await response.json();
-
         if (data.success) {
             showAlert(data.message, 'success');
             setTimeout(() => {
@@ -174,7 +153,6 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         showAlert('Registration failed: ' + error.message, 'danger');
     }
 });
-
 function togglePassword(id, btn) {
     var inp = document.getElementById(id);
     var icon = btn.querySelector('i');
@@ -186,7 +164,6 @@ function togglePassword(id, btn) {
         icon.className = 'fas fa-eye';
     }
 }
-
 // Auto-select role based on URL parameter
 window.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -199,5 +176,4 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
-
 <?= $this->endSection() ?>

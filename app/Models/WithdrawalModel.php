@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 /**
  * WithdrawalModel
  *
@@ -35,14 +32,12 @@ class WithdrawalModel extends Model
         'created_at', 'updated_at',
     ];
     protected $useTimestamps = false;
-
     // Status yang dianggap "sedang berlangsung" (saldo masih di-hold)
     const ACTIVE_STATUSES = ['pending', 'approved', 'processing'];
     // Status yang dianggap "selesai" (saldo sudah dikurangi dari held)
     const COMPLETED_STATUSES = ['completed', 'paid'];
     // Status yang dianggap "dibatalkan" (saldo dikembalikan ke available)
     const CANCELLED_STATUSES = ['rejected', 'failed', 'cancelled'];
-
     protected $validationRules = [
         'cafe_id'          => 'required|integer',
         'amount'           => 'required|integer|greater_than[0]',
@@ -51,7 +46,6 @@ class WithdrawalModel extends Model
         'account_number'   => 'required|string|max_length[50]',
         'account_holder'   => 'required|string|max_length[100]',
     ];
-
     /**
      * Get withdrawal dengan info cafe dan admin.
      *
@@ -73,7 +67,6 @@ class WithdrawalModel extends Model
             ->where('withdrawals.id', $withdrawalId)
             ->first();
     }
-
     /**
      * Get pending withdrawals untuk superadmin (semua status).
      *
@@ -92,16 +85,13 @@ class WithdrawalModel extends Model
             ->join('cafes', 'withdrawals.cafe_id = cafes.id', 'left')
             ->join('users u_admin', 'cafes.admin_id = u_admin.id', 'left')
             ->join('users u_approved', 'withdrawals.approved_by = u_approved.id', 'left');
-
         if ($status) {
             $q = $q->where('withdrawals.status', $status);
         }
-
         return $q->orderBy('withdrawals.created_at', 'DESC')
                  ->limit($limit, $offset)
                  ->findAll();
     }
-
     /**
      * Get pending withdrawals (status = pending saja).
      *
@@ -111,7 +101,6 @@ class WithdrawalModel extends Model
     {
         return $this->getAllWithdrawals('pending');
     }
-
     /**
      * Get withdrawal history untuk cafe dengan pagination.
      *
@@ -132,7 +121,6 @@ class WithdrawalModel extends Model
             ->limit($limit, $offset)
             ->findAll();
     }
-
     /**
      * Count pending withdrawals untuk notifikasi dashboard.
      *
@@ -142,7 +130,6 @@ class WithdrawalModel extends Model
     {
         return $this->where('status', 'pending')->countAllResults();
     }
-
     /**
      * Count withdrawals berdasarkan status untuk satu cafe.
      *
@@ -154,7 +141,6 @@ class WithdrawalModel extends Model
     {
         return $this->where('cafe_id', $cafeId)->where('status', $status)->countAllResults();
     }
-
     /**
      * Hitung total withdrawal aktif (pending/approved/processing) untuk cafe.
      * Berguna untuk verifikasi bahwa held_balance cukup.
@@ -170,7 +156,6 @@ class WithdrawalModel extends Model
                        ->first();
         return (int) ($result['amount'] ?? 0);
     }
-
     /**
      * Hitung total withdrawal selesai untuk cafe.
      *
@@ -185,7 +170,6 @@ class WithdrawalModel extends Model
                        ->first();
         return (int) ($result['amount'] ?? 0);
     }
-
     /**
      * Cek apakah ada withdrawal aktif lain untuk cafe yang sama yang belum selesai.
      * Digunakan untuk informasi UI (bukan sebagai pembatas — pembatas adalah saldo).

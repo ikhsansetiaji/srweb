@@ -1,12 +1,9 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
 <link href="<?= base_url('assets/css/pages/user-dashboard.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
-
 <div class="container-lg py-4">
     <!-- Hero -->
     <div class="user-hero">
@@ -22,7 +19,6 @@
             </div>
         </div>
     </div>
-
     <!-- Stats -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg">
@@ -63,7 +59,6 @@
             </a>
         </div>
     </div>
-
     <div class="row g-4">
         <!-- Cafe List -->
         <div class="col-lg-7">
@@ -100,14 +95,12 @@
                                         <i class="fas fa-play-circle me-1"></i>Request Lagu
                                     </span>
                                 </div>
-
                             </a>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
         </div>
-
         <!-- Recent History -->
         <div class="col-lg-5">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -116,7 +109,6 @@
                     <a href="/user/history" class="text-danger small">Lihat Semua →</a>
                 <?php endif; ?>
             </div>
-
             <?php if (empty($recentRequests)): ?>
                 <div class="history-item justify-content-center py-4">
                     <div class="text-center" style="opacity:0.4">
@@ -164,7 +156,6 @@
             <?php endif; ?>
         </div>
     </div>
-
     <!-- Mobile CTA -->
     <div class="d-md-none mt-4">
         <a href="/song-request/request" class="btn btn-danger btn-lg w-100">
@@ -172,5 +163,4 @@
         </a>
     </div>
 </div>
-
 <?= $this->endSection() ?>

@@ -1,18 +1,13 @@
 <?php
-
 namespace App\Services;
-
 use App\Models\SongRequestModel;
-
 class QueueService
 {
     protected $requestModel;
-
     public function __construct()
     {
         $this->requestModel = new SongRequestModel();
     }
-
     /**
      * Get next song untuk diputar menggunakan algorithm:
      * 1. Priority queue dengan nominal terbesar dulu
@@ -26,7 +21,6 @@ class QueueService
     {
         return $this->requestModel->getNextSongToPlay($cafeId);
     }
-
     /**
      * Start playing song
      *
@@ -37,7 +31,6 @@ class QueueService
     {
         return $this->requestModel->startPlaying($requestId);
     }
-
     /**
      * Mark song as done dan return next song
      *
@@ -49,11 +42,9 @@ class QueueService
     {
         // Mark current as done
         $this->requestModel->markAsDone($currentRequestId);
-
         // Return next song
         return $this->getNextSong($cafeId);
     }
-
     /**
      * Get queue info untuk cafe
      *
@@ -64,13 +55,11 @@ class QueueService
     {
         $currentlyPlaying = $this->requestModel->getCurrentlyPlaying($cafeId);
         $waitingCount = $this->requestModel->countWaitingRequests($cafeId);
-
         return [
             'current' => $currentlyPlaying,
             'waiting_count' => $waitingCount,
         ];
     }
-
     /**
      * Get full queue untuk admin cafe
      *
@@ -80,7 +69,6 @@ class QueueService
     public function getFullQueue(int $cafeId): array
     {
         $db = \Config\Database::connect();
-
         // Priority queue
         $priorityQueue = $db->table('song_requests')
             ->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail')
@@ -92,7 +80,6 @@ class QueueService
             ->orderBy('song_requests.requested_at', 'ASC')
             ->get()
             ->getResultArray();
-
         // FIFO queue
         $fifoQueue = $db->table('song_requests')
             ->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail')
@@ -103,7 +90,6 @@ class QueueService
             ->orderBy('song_requests.requested_at', 'ASC')
             ->get()
             ->getResultArray();
-
         // Pending payments (priority requests waiting for payment)
         $pendingPayments = $db->table('song_requests')
             ->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail')
@@ -114,7 +100,6 @@ class QueueService
             ->orderBy('song_requests.requested_at', 'ASC')
             ->get()
             ->getResultArray();
-
         return [
             'priority' => $priorityQueue,
             'fifo' => $fifoQueue,
@@ -122,7 +107,6 @@ class QueueService
             'total' => count($priorityQueue) + count($fifoQueue) + count($pendingPayments),
         ];
     }
-
     /**
      * Get total request untuk cafe today
      *
@@ -133,15 +117,12 @@ class QueueService
     {
         $db = \Config\Database::connect();
         $today = date('Y-m-d');
-
         $result = $db->table('song_requests')
             ->where('cafe_id', $cafeId)
             ->where("DATE(requested_at) = '$today'")
             ->countAllResults();
-
         return $result;
     }
-
     /**
      * Get queue statistics
      *
@@ -151,7 +132,6 @@ class QueueService
     public function getQueueStats(int $cafeId): array
     {
         $db = \Config\Database::connect();
-
         $stats = $db->table('song_requests')
             ->selectCount('id', 'total_requests')
             ->selectCount('id', 'priority_count', false)
@@ -160,16 +140,13 @@ class QueueService
             ->groupBy('queue_type')
             ->get()
             ->getResultArray();
-
         $waiting = $this->requestModel->countWaitingRequests($cafeId);
-
         return [
             'total_requests' => array_sum(array_column($stats, 'total_requests')),
             'waiting_requests' => $waiting,
             'by_type' => $stats,
         ];
     }
-
     /**
      * Get next song yang harus diputar (alias untuk getNextSong)
      *

@@ -1,16 +1,13 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/coffee-actions.css') ?>" rel="stylesheet">
 <link href="<?= base_url('assets/css/pages/admin-no-cafe.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
 <div class="container-lg status-container my-5">
     <?php
     $statusType = $status ?? 'no_registered';
     ?>
-
     <?php if ($statusType === 'pending'): ?>
         <!-- PENDING SCREEN -->
         <div class="status-card">
@@ -30,7 +27,6 @@
                 </a>
             </div>
         </div>
-
     <?php elseif ($statusType === 'rejected'): ?>
         <!-- REJECTED SCREEN -->
         <div class="status-card">
@@ -44,12 +40,10 @@
             <p class="status-lead">
                 Mohon maaf, pendaftaran kafe <strong><?= esc($cafe['nama_kafe']) ?></strong> belum disetujui oleh Superadmin karena alasan berikut:
             </p>
-            
             <div class="rejection-box">
                 <div class="rejection-label"><i class="fas fa-info-circle me-1"></i> Alasan Penolakan:</div>
                 <div class="rejection-text"><?= esc($cafe['rejection_reason'] ?: 'Data tidak valid atau kurang lengkap.') ?></div>
             </div>
-
             <div class="d-flex justify-content-center gap-3 flex-wrap">
                 <a href="mailto:ahmadikhsansetiaji@gmail.com?subject=Tanya%20Status%20Penolakan%20Kafe&body=Halo%20Superadmin,%0d%0a%0d%0aAkun%20saya%20terkait%20kafe%20<?= esc($cafe['nama_kafe']) ?>%20ditolak.%20Mohon%20bantuan%20detailnya.%20Terima%20kasih!" class="btn btn-coffee-primary">
                     <i class="fas fa-envelope me-2"></i> Hubungi Superadmin
@@ -59,7 +53,6 @@
                 </a>
             </div>
         </div>
-
     <?php else: ?>
         <!-- NO REGISTERED SCREEN -->
         <div class="status-card">

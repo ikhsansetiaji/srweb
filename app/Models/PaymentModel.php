@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 class PaymentModel extends Model
 {
     protected $table = 'payments';
@@ -16,14 +13,12 @@ class PaymentModel extends Model
         'external_reference', 'snap_token', 'amount', 'payment_status', 'paid_at', 'updated_at'
     ];
     protected $useTimestamps = false;
-
     protected $validationRules = [
         'request_id' => 'required|integer',
         'cafe_id' => 'required|integer',
         'payment_method' => 'required|string|max_length[50]',
         'amount' => 'required|integer|greater_than[0]',
     ];
-
     /**
      * Create payment record dengan uniqueness check
      *
@@ -34,17 +29,14 @@ class PaymentModel extends Model
     {
         $data['payment_status'] = 'pending';
         $data['created_at'] = date('Y-m-d H:i:s');
-
         $existing = $this->where('request_id', $data['request_id'])->first();
         if ($existing) {
             if ($existing['payment_status'] === 'success') {
                 return false;
             }
-
             if ($existing['payment_status'] === 'pending') {
                 return (int) $existing['id'];
             }
-
             $updated = $this->update($existing['id'], [
                 'payment_method' => $data['payment_method'],
                 'amount' => $data['amount'],
@@ -55,18 +47,14 @@ class PaymentModel extends Model
                 'paid_at' => null,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
-
             return $updated ? (int) $existing['id'] : false;
         }
-
         if ($this->insert($data)) {
             return $this->insertID;
         }
-
         log_message('error', 'PaymentModel::createPayment failed: ' . json_encode($this->errors()));
         return false;
     }
-
     /**
      * Verify payment dari webhook dengan idempotency
      * PENTING: Cek apakah sudah success untuk prevent duplicate balance update
@@ -78,16 +66,13 @@ class PaymentModel extends Model
     public function getPaymentByReference(string $transactionId = null, string $externalReference = null): ?array
     {
         $query = $this->where('payment_status !=', 'pending');
-
         if ($transactionId) {
             $query->where('transaction_id', $transactionId);
         } elseif ($externalReference) {
             $query->where('external_reference', $externalReference);
         }
-
         return $query->first();
     }
-
     /**
      * Update payment status dari gateway webhook DENGAN TRANSACTION
      * CRITICAL: Prevent duplicate processing dengan check existing success status
@@ -100,38 +85,31 @@ class PaymentModel extends Model
     public function updatePaymentStatus(int $paymentId, string $status, ?string $transactionId = null): bool
     {
         $db = \Config\Database::connect();
-
         try {
             $payment = $this->find($paymentId);
             if (!$payment) {
                 return false;
             }
-
             // Prevent idempotency issue - if already success, return false
             if ($payment['payment_status'] === 'success' && $status === 'success') {
                 return false;
             }
-
             $updateData = [
                 'payment_status' => $status,
                 'updated_at' => date('Y-m-d H:i:s'),
             ];
-
             if ($status === 'success' && !$payment['paid_at']) {
                 $updateData['paid_at'] = date('Y-m-d H:i:s');
             }
-
             if ($transactionId) {
                 $updateData['transaction_id'] = $transactionId;
             }
-
             return $this->update($paymentId, $updateData);
         } catch (\Exception $e) {
             log_message('error', 'Payment status update error: ' . $e->getMessage());
             return false;
         }
     }
-
     /**
      * Get payment dengan request dan cafe info
      *
@@ -147,7 +125,6 @@ class PaymentModel extends Model
             ->join('users', 'song_requests.user_id = users.id', 'left')
             ->find($paymentId);
     }
-
     /**
      * Get cafe payments dengan pagination dan filter opsional.
      *
@@ -165,7 +142,6 @@ class PaymentModel extends Model
             ->join('song_requests', 'payments.request_id = song_requests.id', 'left')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
             ->where('payments.cafe_id', $cafeId);
-
         if ($status) {
             $q = $q->where('payments.payment_status', $status);
         }
@@ -175,12 +151,10 @@ class PaymentModel extends Model
         if ($dateTo) {
             $q = $q->where("DATE(payments.created_at) <=", $dateTo);
         }
-
         return $q->orderBy('payments.created_at', 'DESC')
                  ->limit($limit, $offset)
                  ->findAll();
     }
-
     /**
      * Count cafe payments dengan filter opsional (untuk pagination).
      */
@@ -192,7 +166,6 @@ class PaymentModel extends Model
         if ($dateTo)   $q = $q->where("DATE(created_at) <=", $dateTo);
         return $q->countAllResults();
     }
-
     /**
      * Get payments untuk hari ini di cafe
      *
@@ -202,13 +175,11 @@ class PaymentModel extends Model
     public function getTodayPayments(int $cafeId): array
     {
         $today = date('Y-m-d');
-
         return $this->where('cafe_id', $cafeId)
             ->where('payment_status', 'success')
             ->where("DATE(paid_at) = '$today'")
             ->findAll();
     }
-
     /**
      * Calculate total income untuk cafe
      *
@@ -221,10 +192,8 @@ class PaymentModel extends Model
             ->where('cafe_id', $cafeId)
             ->where('payment_status', 'success')
             ->first();
-
         return $result['amount'] ?? 0;
     }
-
     /**
      * Count successful payments
      *

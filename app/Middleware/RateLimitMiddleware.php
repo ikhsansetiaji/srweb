@@ -1,10 +1,7 @@
 <?php
-
 namespace App\Middleware;
-
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
-
 /**
  * Rate Limiting Middleware
  * Prevent brute force attacks
@@ -13,15 +10,12 @@ class RateLimitMiddleware
 {
     protected $allowedRequests = 100;
     protected $timeWindow = 60; // seconds
-
     public function before(RequestInterface $request, $arguments = null)
     {
         $clientIp = $this->getClientIp($request);
         $key = "rate_limit_{$clientIp}";
         $cache = cache();
-
         $count = $cache->get($key) ?? 0;
-
         if ($count >= $this->allowedRequests) {
             return response()
                 ->setStatusCode(429)
@@ -30,16 +24,12 @@ class RateLimitMiddleware
                     'message' => 'Too many requests. Please try again later.'
                 ]);
         }
-
         $cache->save($key, $count + 1, $this->timeWindow);
-
         return null;
     }
-
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
     }
-
     /**
      * Get client IP address safely
      */
@@ -60,4 +50,3 @@ class RateLimitMiddleware
         }
     }
 }
-

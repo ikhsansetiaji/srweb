@@ -20,7 +20,6 @@
     }
     .user-hero h2 { font-family: 'Poppins', sans-serif; font-weight: 700; }
     .user-hero .lead { opacity: 0.9; font-size: 1rem; }
-
     .stat-card {
         background: #ffffff;
         border: 1px solid rgba(47, 155, 69, 0.12);
@@ -35,7 +34,6 @@
     .stat-card .stat-icon { font-size: 1.6rem; margin-bottom: 8px; color: #2F9B45; }
     .stat-card .stat-value { font-size: 1.5rem; font-weight: 700; color: #2F9B45; }
     .stat-card .stat-label { font-size: 0.8rem; color: #666; }
-
     .cafe-card-sr {
         background: #ffffff;
         border: 1px solid rgba(47, 155, 69, 0.12);
@@ -53,7 +51,6 @@
     }
     .cafe-card-sr h6 { font-weight: 700; margin-bottom: 6px; color: #34373C; }
     .cafe-card-sr .meta { font-size: 0.85rem; color: #666; }
-
     .history-item {
         background: #ffffff;
         border: 1px solid rgba(47, 155, 69, 0.1);
@@ -75,7 +72,6 @@
         padding: 4px 10px;
         border-radius: 50px;
     }
-
     .section-title {
         font-family: 'Poppins', sans-serif;
         font-weight: 700;
@@ -83,7 +79,6 @@
         margin-bottom: 20px;
     }
     .section-title i { color: #2F9B45; }
-
     @media (max-width: 767.98px) {
         .user-hero {
             padding: 28px 24px;
@@ -108,7 +103,6 @@
             overflow-wrap: anywhere;
         }
     }
-
     @media (max-width: 575.98px) {
         .user-hero {
             padding: 22px 18px;

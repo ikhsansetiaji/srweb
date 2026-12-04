@@ -1,12 +1,9 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
 <link href="<?= base_url('assets/css/pages/user-profile.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
-
 <div class="container-lg py-5">
     <div class="profile-container">
         <div class="profile-card shadow">
@@ -16,7 +13,6 @@
                     <i class="fas fa-arrow-left me-2"></i>Kembali
                 </a>
             </div>
-
             <!-- Profile Header -->
             <div class="profile-header">
                 <?php 
@@ -38,7 +34,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- Stats -->
             <div class="stats-row">
                 <div class="stat-box">
@@ -54,28 +49,23 @@
                     <div class="label">Perlu Pembayaran</div>
                 </a>
             </div>
-
             <!-- Form Edit -->
             <form id="profileForm">
                 <?= csrf_field() ?>
                 <input type="hidden" name="_method" value="PUT">
-
                 <div class="form-group-sr">
                     <label for="name">Nama Lengkap</label>
                     <input type="text" id="name" name="name" class="form-control-sr" value="<?= esc($user['name'] ?? '') ?>" required>
                 </div>
-
                 <div class="form-group-sr">
                     <label for="username">Username</label>
                     <input type="text" id="username" class="form-control-sr" value="<?= esc($user['username'] ?? '-') ?>" disabled>
                 </div>
-
                 <div class="form-group-sr">
                     <label for="email">Alamat Email</label>
                     <input type="email" id="email" class="form-control-sr" value="<?= esc($user['email'] ?? '') ?>" disabled>
                     <small class="text-muted mt-1 d-block"><i class="fas fa-info-circle me-1"></i>Email dan Username tidak dapat diubah.</small>
                 </div>
-
                 <!-- Nomor HP & WhatsApp -->
                 <div class="form-group-sr">
                     <label for="phone">Nomor Handphone (HP)</label>
@@ -85,14 +75,12 @@
                     </div>
                     <small class="text-muted mt-1 d-block">Nomor kontak utama akun Anda.</small>
                 </div>
-
                 <?php 
                     $userPhone = trim((string)($user['phone'] ?? ''));
                     $userWa = trim((string)($user['phone_wa'] ?? ''));
                     $isSameWa = empty($userWa) || ($userPhone !== '' && ($userPhone === $userWa || '62'.ltrim($userPhone, '0') === $userWa));
                     $waEnabled = \App\Services\WhatsAppNotificationService::parseBoolean($user['wa_notif_enabled'] ?? true);
                 ?>
-
                 <div class="p-3 mb-4 rounded-3 border bg-light">
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <div class="fw-bold text-dark">
@@ -104,14 +92,12 @@
                             </span>
                         <?php endif; ?>
                     </div>
-
                     <div class="form-check form-switch mb-2">
                         <input class="form-check-input" type="checkbox" id="is_wa_same" name="is_wa_same" value="1" <?= $isSameWa ? 'checked' : '' ?>>
                         <label class="form-check-label small fw-semibold" for="is_wa_same">
                             Nomor WhatsApp sama dengan Nomor HP di atas
                         </label>
                     </div>
-
                     <div id="profileWaSeparate" style="<?= $isSameWa ? 'display: none;' : '' ?>" class="mt-2 pt-2 border-top">
                         <label for="phone_wa" class="form-label small fw-bold text-dark">Nomor WhatsApp Khusus</label>
                         <div class="input-group input-group-sm">
@@ -120,7 +106,6 @@
                         </div>
                         <small class="text-muted d-block mt-1">Gunakan nomor ini khusus untuk pengiriman pesan WhatsApp.</small>
                     </div>
-
                     <div class="form-check form-switch mt-3 pt-2 border-top">
                         <input class="form-check-input" type="checkbox" id="wa_notif_enabled" name="wa_notif_enabled" value="1" <?= $waEnabled ? 'checked' : '' ?>>
                         <label class="form-check-label small text-dark fw-semibold" for="wa_notif_enabled">
@@ -129,7 +114,6 @@
                         <div class="text-muted small">Menerima update saat pembayaran berhasil/gagal, lagu masuk antrean, mulai diputar, dan selesai diputar.</div>
                     </div>
                 </div>
-
                 <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap profile-actions">
                     <button type="button" class="btn btn-outline-danger rounded-pill px-4" id="testEmailBtn">
                         <i class="fas fa-paper-plane me-2"></i>Kirim Email Percobaan
@@ -142,16 +126,13 @@
         </div>
     </div>
 </div>
-
 <?= $this->endSection() ?>
-
 <?= $this->section('js') ?>
 <script>
 // Toggle separate WA input in profile
 const isWaSameProfile = document.getElementById('is_wa_same');
 const profileWaSeparate = document.getElementById('profileWaSeparate');
 const phoneWaProfile = document.getElementById('phone_wa');
-
 if (isWaSameProfile && profileWaSeparate) {
     isWaSameProfile.addEventListener('change', function() {
         if (this.checked) {
@@ -162,19 +143,14 @@ if (isWaSameProfile && profileWaSeparate) {
         }
     });
 }
-
 document.getElementById('profileForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
     const submitBtn = document.getElementById('submitBtn');
     const nameInput = document.getElementById('name').value;
-    
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-    
     try {
         const formData = new FormData(this);
-        
         const response = await fetch('/user/profile', {
             method: 'POST', // standard POST to support FormData + spoofed PUT
             body: formData,
@@ -182,19 +158,15 @@ document.getElementById('profileForm').addEventListener('submit', async function
                 'X-Requested-With': 'XMLHttpRequest'
             }
         });
-        
         const data = await response.json();
-        
         if (response.ok && data.success) {
             showAlert(data.message || 'Profil berhasil disimpan!', 'success');
             // Update the display name in the page header
             document.querySelector('.profile-info h3').textContent = nameInput;
-            
             // Generate new avatar initials
             const parts = nameInput.trim().split(' ');
             const initials = (parts[0].charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '')).toUpperCase();
             document.querySelector('.profile-avatar').textContent = initials;
-            
             // Also update navbar if present
             const navUser = document.querySelector('.dropdown-toggle');
             if (navUser) {
@@ -214,20 +186,16 @@ document.getElementById('profileForm').addEventListener('submit', async function
         submitBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Perubahan';
     }
 });
-
 document.getElementById('testEmailBtn').addEventListener('click', async function() {
     const button = this;
     const csrfTokenName = '<?= csrf_token() ?>';
     const csrfTokenInput = document.querySelector(`input[name="${csrfTokenName}"]`);
     const formData = new FormData();
-
     if (csrfTokenInput) {
         formData.append(csrfTokenName, csrfTokenInput.value);
     }
-
     button.disabled = true;
     button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mengirim...';
-
     try {
         const response = await fetch('/user/email-test', {
             method: 'POST',
@@ -236,9 +204,7 @@ document.getElementById('testEmailBtn').addEventListener('click', async function
                 'X-Requested-With': 'XMLHttpRequest'
             }
         });
-
         const data = await response.json();
-
         if (response.ok && data.success) {
             showAlert(data.message || 'Email percobaan berhasil dikirim', 'success');
         } else {

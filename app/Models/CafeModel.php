@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 class CafeModel extends Model
 {
     protected $table = 'cafes';
@@ -18,7 +15,6 @@ class CafeModel extends Model
         'payment_gate_token', 'aggregate_enabled', 'updated_at'
     ];
     protected $useTimestamps = false;
-
     protected $validationRules = [
         'admin_id' => 'required|integer',
         'nama_kafe' => 'required|string|max_length[100]',
@@ -29,7 +25,6 @@ class CafeModel extends Model
         'payment_receiver' => 'required|string|max_length[100]',
         'payment_method' => 'required|string|max_length[50]',
     ];
-
     /**
      * Get cafe dengan owner info
      *
@@ -42,7 +37,6 @@ class CafeModel extends Model
             ->join('users', 'cafes.admin_id = users.id', 'left')
             ->find($cafeId);
     }
-
     /**
      * Get cafes yang pending untuk verifikasi superadmin
      *
@@ -56,7 +50,6 @@ class CafeModel extends Model
             ->orderBy('cafes.created_at', 'ASC')
             ->findAll();
     }
-
     /**
      * Approve cafe by superadmin dengan security
      *
@@ -68,7 +61,6 @@ class CafeModel extends Model
     {
         $db = \Config\Database::connect();
         $db->transStart();
-
         try {
             // Update cafe status
             $this->update($cafeId, [
@@ -78,7 +70,6 @@ class CafeModel extends Model
                 'verified_at' => date('Y-m-d H:i:s'),
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
-
             // Create cafe balance entry
             $balanceModel = new CafeBalanceModel();
             $balanceModel->insert([
@@ -88,9 +79,7 @@ class CafeModel extends Model
                 'total_withdrawn' => 0,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
-
             $db->transComplete();
-
             if ($db->transStatus()) {
                 return true;
             }
@@ -98,10 +87,8 @@ class CafeModel extends Model
             $db->transRollback();
             log_message('error', 'Cafe approval error: ' . $e->getMessage());
         }
-
         return false;
     }
-
     /**
      * Reject cafe dengan reason
      *
@@ -121,7 +108,6 @@ class CafeModel extends Model
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
     }
-
     /**
      * Get active cafes untuk guest user
      *
@@ -134,7 +120,6 @@ class CafeModel extends Model
             ->orderBy('nama_kafe', 'ASC')
             ->findAll();
     }
-
     /**
      * Get cafe by admin - verifikasi ownership
      *
@@ -149,4 +134,3 @@ class CafeModel extends Model
             ->first();
     }
 }
-

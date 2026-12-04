@@ -1,5 +1,4 @@
 <?php
-
 /*
  |--------------------------------------------------------------------------
  | ERROR DISPLAY
@@ -12,7 +11,6 @@
  */
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
-
 /*
  |--------------------------------------------------------------------------
  | DEBUG BACKTRACES
@@ -22,7 +20,6 @@ ini_set('display_errors', '1');
  | prefer to not see this, set this value to false.
  */
 defined('SHOW_DEBUG_BACKTRACE') || define('SHOW_DEBUG_BACKTRACE', true);
-
 /*
  |--------------------------------------------------------------------------
  | DEBUG MODE

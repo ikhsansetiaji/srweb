@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Services;
-
 use CodeIgniter\HTTP\CURLRequest;
-
 /**
  * FonnteService — HTTP client untuk Fonnte WhatsApp API.
  *
@@ -22,19 +19,16 @@ class FonnteService
     protected string $apiUrl;
     protected int    $timeout;
     protected bool   $enabled;
-
     public function __construct()
     {
         $this->enabled = filter_var(
             env('FONNTE_ENABLED', 'false'),
             FILTER_VALIDATE_BOOLEAN
         );
-
         $this->token   = trim((string) env('FONNTE_TOKEN', ''));
         $this->apiUrl  = trim((string) env('FONNTE_API_URL', 'https://api.fonnte.com/send'));
         $this->timeout = (int) env('FONNTE_TIMEOUT', 10);
     }
-
     /**
      * Apakah Fonnte dikonfigurasi dan diaktifkan.
      *
@@ -44,7 +38,6 @@ class FonnteService
     {
         return $this->enabled && $this->token !== '';
     }
-
     /**
      * Kirim pesan WhatsApp ke satu nomor.
      *
@@ -63,7 +56,6 @@ class FonnteService
                 'error'       => 'Fonnte tidak aktif atau token belum dikonfigurasi',
             ];
         }
-
         if (empty($phone) || empty($message)) {
             return [
                 'success'     => false,
@@ -73,7 +65,6 @@ class FonnteService
                 'error'       => 'Nomor atau pesan kosong',
             ];
         }
-
         // Normalisasi nomor
         $normalizedPhone = $this->normalizePhone($phone);
         if ($normalizedPhone === null) {
@@ -85,15 +76,12 @@ class FonnteService
                 'error'       => "Nomor tidak valid: format tidak dikenali",
             ];
         }
-
         $payload = [
             'target'  => $normalizedPhone,
             'message' => $message,
         ];
-
         return $this->doSend($payload);
     }
-
     /**
      * Eksekusi HTTP request ke Fonnte.
      * Menggunakan cURL secara langsung (seperti pola existing di project ini).
@@ -110,7 +98,6 @@ class FonnteService
             log_message('error', 'FonnteService: curl_init gagal');
             return $this->errorResult(0, 'Gagal menyiapkan koneksi HTTP');
         }
-
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST           => true,
@@ -125,23 +112,19 @@ class FonnteService
             CURLOPT_SSL_VERIFYPEER => (env('CI_ENVIRONMENT') === 'production'),
             CURLOPT_SSL_VERIFYHOST => (env('CI_ENVIRONMENT') === 'production') ? 2 : 0,
         ]);
-
         $response  = curl_exec($ch);
         $httpCode  = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlError = curl_error($ch);
         curl_close($ch);
-
         // cURL error (koneksi timeout, DNS, dsb)
         if ($curlError !== '') {
             log_message('warning', "FonnteService: cURL error (HTTP {$httpCode}): {$curlError}");
             return $this->errorResult($httpCode, "cURL error: {$curlError}");
         }
-
         $decoded = null;
         if ($response !== false && $response !== '') {
             $decoded = json_decode((string) $response, true);
         }
-
         // Referensi response Fonnte: https://docs.fonnte.com/
         // HTTP 200 + status: true = berhasil diterima Fonnte (bukan berarti WA sudah diterima user)
         if ($httpCode === 200 && isset($decoded['status']) && $decoded['status'] === true) {
@@ -153,7 +136,6 @@ class FonnteService
             } else {
                 $providerId = null;
             }
-
             log_message('info', "FonnteService: pesan diterima Fonnte. provider_id=" . ($providerId ?? 'null'));
             return [
                 'success'     => true,
@@ -163,7 +145,6 @@ class FonnteService
                 'error'       => null,
             ];
         }
-
         // Respons tidak sukses — log ringkasan tanpa token
         $rawReason = $decoded['reason'] ?? ($decoded['detail'] ?? null);
         $reason = is_array($rawReason) ? json_encode($rawReason) : (string) ($rawReason ?? '');
@@ -171,17 +152,14 @@ class FonnteService
         if ($reason !== '') {
             $errorMsg .= ": {$reason}";
         }
-
         // HTTP 401/403 = token invalid atau device belum terkoneksi
         if (in_array($httpCode, [401, 403])) {
             log_message('error', "FonnteService: autentikasi gagal (HTTP {$httpCode}) — periksa FONNTE_TOKEN dan status perangkat WhatsApp di dashboard Fonnte");
         } else {
             log_message('warning', "FonnteService: pengiriman gagal — {$errorMsg}");
         }
-
         return $this->errorResult($httpCode, $errorMsg);
     }
-
     /**
      * Normalisasi nomor ke format internasional Indonesia (62xxx).
      * Menolak nomor yang jelas tidak valid.
@@ -193,16 +171,13 @@ class FonnteService
     {
         // Hilangkan semua karakter non-digit
         $phone = preg_replace('/[^0-9]/', '', $phone);
-
         if (empty($phone)) {
             return null;
         }
-
         // Awali dengan 0 → ganti dengan 62
         if (str_starts_with($phone, '0')) {
             $phone = '62' . substr($phone, 1);
         }
-
         // Awali dengan 62 → sudah benar
         if (str_starts_with($phone, '62')) {
             // Minimal 10 digit setelah 62 (08xx = 10 digit)
@@ -211,11 +186,9 @@ class FonnteService
             }
             return $phone;
         }
-
         // Format lain tidak didukung
         return null;
     }
-
     /**
      * Build error result array.
      *

@@ -1,12 +1,9 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Config\BaseService;
 use App\Services\NotificationEmailService;
 use App\Services\WhatsAppNotificationService;
 use App\Services\FonnteService;
-
 /**
  * Services Configuration file.
  *
@@ -22,16 +19,13 @@ use App\Services\FonnteService;
  */
 class Services extends BaseService
 {
-
     public static function notificationEmail($getShared = true)
     {
         if ($getShared) {
             return static::getSharedInstance('notificationEmail');
         }
-
         return new NotificationEmailService();
     }
-
     /**
      * WhatsApp Notification Service via Fonnte API.
      * Gunakan service('whatsappNotification') untuk mendapatkan instance shared.
@@ -41,10 +35,8 @@ class Services extends BaseService
         if ($getShared) {
             return static::getSharedInstance('whatsappNotification');
         }
-
         return new WhatsAppNotificationService();
     }
-
     /**
      * Fonnte HTTP client service.
      * Jarang digunakan langsung — lebih baik pakai whatsappNotification.
@@ -54,17 +46,13 @@ class Services extends BaseService
         if ($getShared) {
             return static::getSharedInstance('fonnte');
         }
-
         return new FonnteService();
     }
-
     public static function example($getShared = true)
     {
         if ($getShared) {
             return static::getSharedInstance('example');
         }
-
         return new \CodeIgniter\Example();
     }
-
 }

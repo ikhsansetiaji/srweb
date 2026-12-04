@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 class SongModel extends Model
 {
     protected $table            = 'songs';
@@ -12,7 +9,6 @@ class SongModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $useTimestamps    = false;
-
     protected $allowedFields = [
         'api_song_id',
         'title',
@@ -23,7 +19,6 @@ class SongModel extends Model
         'spotify_url',
         'preview_url',
     ];
-
     // Validation tanpa is_unique karena getOrCreateSong() sudah handle duplicate check
     protected $validationRules = [
         'api_song_id' => 'required|string|max_length[100]',
@@ -31,13 +26,11 @@ class SongModel extends Model
         'artist'      => 'required|string|max_length[255]',
         'duration'    => 'required|integer',
     ];
-
     protected $validationMessages = [
         'api_song_id' => ['required' => 'Spotify ID harus diisi'],
         'title'       => ['required' => 'Judul lagu harus diisi'],
         'artist'      => ['required' => 'Nama artis harus diisi'],
     ];
-
     /**
      * Get atau create song dari data Spotify
      * Safe dari duplicate — cek dulu apakah sudah ada berdasarkan api_song_id
@@ -50,31 +43,24 @@ class SongModel extends Model
     {
         // Cari dulu apakah sudah ada
         $existingSong = $this->where('api_song_id', $apiSongId)->first();
-
         if ($existingSong) {
             // Update data jika ada perubahan (thumbnail, preview_url, dll bisa berubah)
             $updateData = [];
             $fieldsToCheck = ['title', 'artist', 'album', 'duration', 'thumbnail', 'spotify_url', 'preview_url'];
-
             foreach ($fieldsToCheck as $field) {
                 if (isset($songData[$field]) && $songData[$field] !== ($existingSong[$field] ?? null)) {
                     $updateData[$field] = $songData[$field];
                 }
             }
-
             if (!empty($updateData)) {
                 $this->skipValidation(true)->update($existingSong['id'], $updateData);
             }
-
             return (int) $existingSong['id'];
         }
-
         // Insert baru
         $songData['api_song_id'] = $apiSongId;
         $songData['created_at']  = date('Y-m-d H:i:s');
-
         $this->skipValidation(false)->insert($songData);
-
         $insertId = $this->insertID();
         if (!$insertId) {
             // Log validation errors jika ada
@@ -84,10 +70,8 @@ class SongModel extends Model
             }
             throw new \RuntimeException('Gagal menyimpan lagu ke database: ' . json_encode($errors));
         }
-
         return (int) $insertId;
     }
-
     /**
      * Search songs dari database lokal
      *
@@ -98,11 +82,9 @@ class SongModel extends Model
     public function searchSongs(string $query, int $limit = 20): array
     {
         $query = trim($query);
-
         if (empty($query) || strlen($query) < 2) {
             return [];
         }
-
         return $this->select('*')
             ->groupStart()
                 ->like('title', $query)
@@ -113,7 +95,6 @@ class SongModel extends Model
             ->limit($limit)
             ->findAll();
     }
-
     /**
      * Get popular songs berdasarkan jumlah request
      *
@@ -129,7 +110,6 @@ class SongModel extends Model
             ->limit($limit)
             ->findAll();
     }
-
     /**
      * Get song detail dengan verifikasi existence
      *
@@ -140,7 +120,6 @@ class SongModel extends Model
     {
         return $this->find($songId);
     }
-
     /**
      * Get song by Spotify ID
      *

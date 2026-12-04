@@ -1,7 +1,5 @@
 <?php
-
 namespace Config;
-
 /**
  * This file contains an array of mime types.  It is used by the
  * Upload class to help identify allowed file types.
@@ -482,7 +480,6 @@ class Mimes
             'application/octet-stream',
         ],
     ];
-
     /**
      * Attempts to determine the best mime type for the given file extension.
      *
@@ -491,14 +488,11 @@ class Mimes
     public static function guessTypeFromExtension(string $extension)
     {
         $extension = trim(strtolower($extension), '. ');
-
         if (! array_key_exists($extension, static::$mimes)) {
             return null;
         }
-
         return is_array(static::$mimes[$extension]) ? static::$mimes[$extension][0] : static::$mimes[$extension];
     }
-
     /**
      * Attempts to determine the best file extension for a given mime type.
      *
@@ -509,9 +503,7 @@ class Mimes
     public static function guessExtensionFromType(string $type, ?string $proposedExtension = null)
     {
         $type = trim(strtolower($type), '. ');
-
         $proposedExtension = trim(strtolower($proposedExtension ?? ''));
-
         if (
             $proposedExtension !== ''
             && array_key_exists($proposedExtension, static::$mimes)
@@ -520,7 +512,6 @@ class Mimes
             // The detected mime type matches with the proposed extension.
             return $proposedExtension;
         }
-
         // Reverse check the mime type list if no extension was proposed.
         // This search is order sensitive!
         foreach (static::$mimes as $ext => $types) {
@@ -528,7 +519,6 @@ class Mimes
                 return $ext;
             }
         }
-
         return null;
     }
 }

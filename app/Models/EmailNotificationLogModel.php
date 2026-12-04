@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 /**
  * EmailNotificationLogModel
  *
@@ -37,13 +34,11 @@ class EmailNotificationLogModel extends Model
         'updated_at',
     ];
     protected $useTimestamps = false;
-
     // Status constants
     public const STATUS_PENDING = 'pending';
     public const STATUS_SENT    = 'sent';
     public const STATUS_FAILED  = 'failed';
     public const STATUS_SKIPPED = 'skipped';
-
     /**
      * Cek apakah notifikasi dengan idempotency_key sudah ada.
      *
@@ -59,7 +54,6 @@ class EmailNotificationLogModel extends Model
             return null;
         }
     }
-
     /**
      * Buat record notifikasi baru.
      * Mengembalikan ID jika berhasil, null jika sudah ada (duplikat) atau error.
@@ -71,7 +65,6 @@ class EmailNotificationLogModel extends Model
     {
         $data['created_at'] = $data['created_at'] ?? date('Y-m-d H:i:s');
         $data['updated_at'] = date('Y-m-d H:i:s');
-
         try {
             if ($this->insert($data)) {
                 return (int)$this->insertID;
@@ -83,10 +76,8 @@ class EmailNotificationLogModel extends Model
             }
             log_message('error', 'EmailNotificationLogModel::createNotification error: ' . $e->getMessage());
         }
-
         return null;
     }
-
     /**
      * Update status notifikasi setelah pengiriman.
      *
@@ -102,11 +93,9 @@ class EmailNotificationLogModel extends Model
             'last_attempt_at' => date('Y-m-d H:i:s'),
             'updated_at'      => date('Y-m-d H:i:s'),
         ], $extra);
-
         if ($status === self::STATUS_SENT) {
             $updateData['sent_at'] = $updateData['sent_at'] ?? date('Y-m-d H:i:s');
         }
-
         try {
             return $this->update($id, $updateData);
         } catch (\Throwable $e) {
@@ -114,7 +103,6 @@ class EmailNotificationLogModel extends Model
             return false;
         }
     }
-
     /**
      * Cek apakah exception adalah duplicate key error.
      *

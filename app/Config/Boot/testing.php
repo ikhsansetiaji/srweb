@@ -1,11 +1,9 @@
 <?php
-
 /*
  * The environment testing is reserved for PHPUnit testing. It has special
  * conditions built into the framework at various places to assist with that.
  * You can’t use it for your development.
  */
-
 /*
  |--------------------------------------------------------------------------
  | ERROR DISPLAY
@@ -16,7 +14,6 @@
  */
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
-
 /*
  |--------------------------------------------------------------------------
  | DEBUG BACKTRACES
@@ -26,7 +23,6 @@ ini_set('display_errors', '1');
  | prefer to not see this, set this value to false.
  */
 defined('SHOW_DEBUG_BACKTRACE') || define('SHOW_DEBUG_BACKTRACE', true);
-
 /*
  |--------------------------------------------------------------------------
  | DEBUG MODE

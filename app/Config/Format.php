@@ -1,11 +1,8 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Format\JSONFormatter;
 use CodeIgniter\Format\XMLFormatter;
-
 class Format extends BaseConfig
 {
     /**
@@ -28,7 +25,6 @@ class Format extends BaseConfig
         'application/xml', // machine-readable XML
         'text/xml', // human-readable XML
     ];
-
     /**
      * --------------------------------------------------------------------------
      * Formatters
@@ -45,7 +41,6 @@ class Format extends BaseConfig
         'application/xml'  => XMLFormatter::class,
         'text/xml'         => XMLFormatter::class,
     ];
-
     /**
      * --------------------------------------------------------------------------
      * Formatters Options
@@ -61,7 +56,6 @@ class Format extends BaseConfig
         'application/xml'  => 0,
         'text/xml'         => 0,
     ];
-
     /**
      * --------------------------------------------------------------------------
      * Maximum depth for JSON encoding.

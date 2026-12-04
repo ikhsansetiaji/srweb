@@ -1,9 +1,6 @@
 <?php
-
 namespace Tests\Support\Models;
-
 use CodeIgniter\Model;
-
 class ExampleModel extends Model
 {
     protected $table          = 'factories';

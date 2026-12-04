@@ -6,13 +6,11 @@
     <meta name="description" content="<?= $description ?? 'Song Request - Layanan Request Lagu Berbasis Saweran' ?>">
     <title><?= $title ?? 'Song Request' ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/images/song-request-mark.svg') ?>">
-
     <!-- Locally hosted vendor assets -->
     <link href="<?= base_url('assets/css/bootstrap.min.css') ?>" rel="stylesheet">
     <link href="<?= base_url('assets/css/fontawesome.min.css') ?>" rel="stylesheet">
     <link rel="preload" href="<?= base_url('assets/fonts/inter-400.woff2') ?>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<?= base_url('assets/fonts/poppins-600.woff2') ?>" as="font" type="font/woff2" crossorigin>
-
     <!-- Custom CSS -->
     <link href="<?= base_url('assets/css/style.css') ?>" rel="stylesheet">
     <link href="<?= base_url('assets/css/landingbaru.css') ?>" rel="stylesheet">

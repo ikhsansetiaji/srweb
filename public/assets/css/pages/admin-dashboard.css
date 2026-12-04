@@ -71,7 +71,6 @@
     .aggregate-total { color: #047857; font-size: 0.95rem; font-weight: 800; white-space: nowrap; }
     .stat-card { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.15s; }
     .stat-card:hover { transform: translateY(-2px); }
-
     .finance-shell {
         background: #fff;
         border: 1px solid #eef2f7;
@@ -139,7 +138,6 @@
     .finance-badge.completed { background: #f0fdf4; color: #15803d; }
     .finance-badge.paid { background: #f0fdf4; color: #16a34a; }
     .finance-badge.cancelled { background: #f3f4f6; color: #6b7280; }
-
     /* Finance Navigation Tabs */
     .finance-nav-pills {
         background: #f1f5f9;
@@ -177,7 +175,6 @@
         padding: 2px 7px;
         border-radius: 999px;
     }
-
     /* Pagination Styling */
     .pagination .page-link {
         color: #475569;
@@ -205,7 +202,6 @@
         color: #cbd5e1;
         border-color: #f1f5f9;
     }
-
     @media (max-width: 767.98px) {
         .admin-dashboard > .dashboard-header {
             align-items: stretch !important;
@@ -253,7 +249,6 @@
             gap: 10px;
         }
     }
-
     @media (max-width: 575.98px) {
         .admin-dashboard {
             padding-top: 16px !important;

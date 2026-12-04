@@ -1,14 +1,11 @@
 <?php
-
 namespace App\Controllers;
-
 use App\Models\UserModel;
 use App\Models\DeviceTokenModel;
 use App\Models\SuperadminOtpModel;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
-
 /**
  * SuperadminDeviceController
  *
@@ -21,11 +18,9 @@ use Psr\Log\LoggerInterface;
 class SuperadminDeviceController extends BaseController
 {
     protected $helpers = ['cookie', 'url', 'form'];
-
     protected UserModel        $userModel;
     protected DeviceTokenModel $deviceModel;
     protected SuperadminOtpModel $otpModel;
-
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
@@ -34,11 +29,9 @@ class SuperadminDeviceController extends BaseController
         $this->deviceModel = new DeviceTokenModel();
         $this->otpModel    = new SuperadminOtpModel();
     }
-
     // =========================================================================
     // Halaman Verifikasi Device
     // =========================================================================
-
     /**
      * GET /superadmin/verify-device
      * Tampilkan halaman verifikasi OTP device baru.
@@ -49,14 +42,12 @@ class SuperadminDeviceController extends BaseController
         if (!$this->isSuperadminSession()) {
             return redirect()->to('/auth/login');
         }
-
         $user = $this->userModel->find(session()->get('user_id'));
         return view('superadmin/verify_device', [
             'user'       => $user,
             'userEmail'  => $this->maskEmail($user['email'] ?? ''),
         ]);
     }
-
     /**
      * POST /superadmin/send-otp
      * Kirim OTP ke email superadmin.
@@ -66,14 +57,11 @@ class SuperadminDeviceController extends BaseController
         if (!$this->isSuperadminSession()) {
             return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $userId = (int) session()->get('user_id');
         $user   = $this->userModel->find($userId);
-
         if (!$user) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'User tidak ditemukan']);
         }
-
         // Batasi rate: max 1 OTP per 1 menit
         $cacheKey  = "sa_otp_rate_{$userId}";
         if (cache()->get($cacheKey)) {
@@ -82,13 +70,10 @@ class SuperadminDeviceController extends BaseController
                 'message' => 'Tunggu 1 menit sebelum meminta OTP baru.',
             ]);
         }
-
         $ip  = $this->request->getIPAddress();
         $otp = $this->otpModel->generateOtp($userId, $ip);
-
         // Set rate limit cache (60 detik)
         cache()->save($cacheKey, 1, 60);
-
         // Kirim via email
         try {
             $this->sendOtpEmail($user, $otp);
@@ -100,15 +85,12 @@ class SuperadminDeviceController extends BaseController
                 'message' => 'Gagal mengirim OTP: ' . $e->getMessage(),
             ]);
         }
-
         log_message('info', "Superadmin OTP sent to user #{$userId} ({$user['email']}) from IP {$ip}");
-
         return $this->response->setJSON([
             'success' => true,
             'message' => 'OTP berhasil dikirim ke email ' . $this->maskEmail($user['email']),
         ]);
     }
-
     /**
      * POST /superadmin/verify-otp
      * Verifikasi OTP dan trust device ini.
@@ -118,20 +100,16 @@ class SuperadminDeviceController extends BaseController
         if (!$this->isSuperadminSession()) {
             return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $json   = $this->request->getJSON(true);
         $otp    = trim((string) ($this->request->getPost('otp') ?? $json['otp'] ?? ''));
         $trust  = (bool) ($this->request->getPost('trust_device') ?? $json['trust_device'] ?? true);
-
         if (!$otp || strlen($otp) !== 6 || !ctype_digit($otp)) {
             return $this->response->setStatusCode(422)->setJSON([
                 'success' => false,
                 'message' => 'OTP harus 6 digit angka.',
             ]);
         }
-
         $userId = (int) session()->get('user_id');
-
         // Verifikasi OTP
         if (!$this->otpModel->verifyOtp($userId, $otp)) {
             log_message('warning', "Superadmin OTP verification failed for user #{$userId}");
@@ -140,16 +118,13 @@ class SuperadminDeviceController extends BaseController
                 'message' => 'Kode OTP salah atau sudah expired. Coba minta OTP baru.',
             ]);
         }
-
         // Tandai device verified di session
         session()->set('sa_device_verified', true);
-
         // Jika user minta trust device ini (30 hari)
         if ($trust) {
             $ua       = $this->request->getUserAgent()->getAgentString();
             $ip       = $this->request->getIPAddress();
             $rawToken = $this->deviceModel->createToken($userId, $ua, $ip);
-
             // Simpan token di cookie (HttpOnly, Secure, SameSite=Strict, 30 hari)
             helper('cookie');
             $this->response->setCookie([
@@ -173,20 +148,16 @@ class SuperadminDeviceController extends BaseController
                 ]);
             }
         }
-
         // Redirect ke URL yang dimaksud, default ke dashboard
         $intendedUrl = session()->get('sa_intended_url') ?? '/superadmin/dashboard';
         session()->remove('sa_intended_url');
-
         log_message('info', "Superadmin device verified for user #{$userId}, trust={$trust}");
-
         return $this->response->setJSON([
             'success'  => true,
             'message'  => 'Verifikasi berhasil!',
             'redirect' => $intendedUrl,
         ]);
     }
-
     /**
      * POST /superadmin/revoke-devices
      * Revoke semua device trusted (logout dari semua perangkat).
@@ -196,10 +167,8 @@ class SuperadminDeviceController extends BaseController
         if (!$this->isSuperadminSession()) {
             return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $userId = (int) session()->get('user_id');
         $this->deviceModel->revokeAll($userId);
-
         // Reset session flag & hapus cookie
         session()->remove('sa_device_verified');
         helper('cookie');
@@ -207,23 +176,19 @@ class SuperadminDeviceController extends BaseController
         if (function_exists('delete_cookie')) {
             delete_cookie(\App\Filters\SuperadminFilter::COOKIE_NAME, '', '/');
         }
-
         return $this->response->setJSON([
             'success' => true,
             'message' => 'Semua perangkat terpercaya telah dicabut. Login ulang diperlukan.',
         ]);
     }
-
     // =========================================================================
     // Helper
     // =========================================================================
-
     private function isSuperadminSession(): bool
     {
         return session()->get('logged_in') === true
             && session()->get('user_role') === 'superadmin';
     }
-
     private function maskEmail(string $email): string
     {
         if (!$email || !str_contains($email, '@')) {
@@ -233,7 +198,6 @@ class SuperadminDeviceController extends BaseController
         $masked = substr($local, 0, 2) . str_repeat('*', max(0, strlen($local) - 3)) . substr($local, -1);
         return $masked . '@' . $domain;
     }
-
     /**
      * Kirim OTP via email menggunakan layanan email Brevo / NotificationEmailService.
      */
@@ -248,7 +212,6 @@ class SuperadminDeviceController extends BaseController
                     $user['name'] ?? 'Superadmin',
                     $otp
                 );
-
                 if (!($result['success'] ?? false)) {
                     log_message('error', 'SuperadminDeviceController Brevo error: ' . ($result['message'] ?? 'Unknown'));
                     throw new \RuntimeException($result['message'] ?? 'Gagal mengirim email OTP via Brevo');
@@ -258,7 +221,6 @@ class SuperadminDeviceController extends BaseController
         } catch (\Throwable $e) {
             log_message('warning', 'SuperadminDeviceController Brevo failed, fallback to CI email: ' . $e->getMessage());
         }
-
         // 2. Fallback: gunakan CI4 standard mailer jika Brevo tidak ada / gagal
         $email = \Config\Services::email();
         $email->setFrom(env('email.from', 'noreply@songreq.app'), env('email.fromName', 'SongReq'));
@@ -266,12 +228,10 @@ class SuperadminDeviceController extends BaseController
         $email->setSubject('[SongReq] Kode Verifikasi Device Superadmin');
         $email->setMessage($this->buildOtpEmailBody($user['name'] ?? 'Superadmin', $otp));
         $email->setMailType('html');
-
         if (!$email->send(false)) {
             throw new \RuntimeException('Email send failed: ' . $email->printDebugger(['headers']));
         }
     }
-
     private function buildOtpEmailBody(string $name, string $otp): string
     {
         $expiry = date('H:i', strtotime('+10 minutes'));

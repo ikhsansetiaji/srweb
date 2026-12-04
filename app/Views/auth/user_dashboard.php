@@ -1,10 +1,8 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/coffee-actions.css') ?>" rel="stylesheet">
 <link href="<?= base_url('assets/css/pages/user-app-notice.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
 <div class="container-lg py-5 my-5">
     <div class="row justify-content-center">

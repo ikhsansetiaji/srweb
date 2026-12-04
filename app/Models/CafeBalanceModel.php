@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 /**
  * CafeBalanceModel — kelola saldo kafe.
  *
@@ -27,7 +24,6 @@ class CafeBalanceModel extends Model
     protected $useSoftDeletes   = false;
     protected $allowedFields    = ['cafe_id', 'available_balance', 'held_balance', 'total_income', 'total_withdrawn', 'updated_at'];
     protected $useTimestamps    = false;
-
     /**
      * Get balance dengan safe NULL check.
      *
@@ -38,7 +34,6 @@ class CafeBalanceModel extends Model
     {
         return $this->find($cafeId);
     }
-
     /**
      * Tambah saldo ketika payment berhasil — ATOMIC SQL UPDATE.
      * WAJIB dipanggil di dalam database transaction yang aktif.
@@ -54,9 +49,7 @@ class CafeBalanceModel extends Model
             log_message('warning', "CafeBalanceModel::addBalanceAtomic — invalid amount {$amount} for cafe {$cafeId}");
             return false;
         }
-
         $db = \Config\Database::connect();
-
         // Gunakan RETURNING untuk mendapatkan nilai baru setelah update (PostgreSQL)
         $result = $db->query(
             "UPDATE cafe_balances
@@ -67,21 +60,17 @@ class CafeBalanceModel extends Model
              RETURNING available_balance",
             [$amount, $amount, $cafeId]
         );
-
         if (!$result) {
             log_message('error', "CafeBalanceModel::addBalanceAtomic — UPDATE failed for cafe {$cafeId}");
             return false;
         }
-
         $row = $result->getRowArray();
         if (!$row) {
             log_message('error', "CafeBalanceModel::addBalanceAtomic — no row returned for cafe {$cafeId}");
             return false;
         }
-
         return (int) $row['available_balance'];
     }
-
     /**
      * Hold saldo untuk withdrawal — pindahkan dari available ke held.
      * WAJIB dipanggil di dalam database transaction dengan row lock (SELECT FOR UPDATE).
@@ -97,9 +86,7 @@ class CafeBalanceModel extends Model
             log_message('warning', "CafeBalanceModel::holdBalance — invalid amount {$amount} for cafe {$cafeId}");
             return false;
         }
-
         $db = \Config\Database::connect();
-
         $result = $db->query(
             "UPDATE cafe_balances
              SET available_balance = available_balance - ?,
@@ -109,25 +96,21 @@ class CafeBalanceModel extends Model
              RETURNING available_balance, held_balance",
             [$amount, $amount, $cafeId, $amount]
         );
-
         if (!$result) {
             log_message('error', "CafeBalanceModel::holdBalance — UPDATE failed for cafe {$cafeId}");
             return false;
         }
-
         $row = $result->getRowArray();
         if (!$row) {
             // Baris tidak terupdate — kemungkinan saldo tidak cukup (available < amount)
             log_message('warning', "CafeBalanceModel::holdBalance — insufficient balance for cafe {$cafeId}, amount {$amount}");
             return false;
         }
-
         return [
             'available_balance' => (int) $row['available_balance'],
             'held_balance'      => (int) $row['held_balance'],
         ];
     }
-
     /**
      * Kembalikan saldo dari held ke available (saat withdrawal ditolak/dibatalkan/gagal).
      * WAJIB dipanggil di dalam database transaction yang aktif.
@@ -143,9 +126,7 @@ class CafeBalanceModel extends Model
             log_message('warning', "CafeBalanceModel::releaseHeldBalance — invalid amount {$amount} for cafe {$cafeId}");
             return false;
         }
-
         $db = \Config\Database::connect();
-
         $result = $db->query(
             "UPDATE cafe_balances
              SET available_balance = available_balance + ?,
@@ -155,24 +136,20 @@ class CafeBalanceModel extends Model
              RETURNING available_balance, held_balance",
             [$amount, $amount, $cafeId]
         );
-
         if (!$result) {
             log_message('error', "CafeBalanceModel::releaseHeldBalance — UPDATE failed for cafe {$cafeId}");
             return false;
         }
-
         $row = $result->getRowArray();
         if (!$row) {
             log_message('error', "CafeBalanceModel::releaseHeldBalance — no row returned for cafe {$cafeId}");
             return false;
         }
-
         return [
             'available_balance' => (int) $row['available_balance'],
             'held_balance'      => (int) $row['held_balance'],
         ];
     }
-
     /**
      * Selesaikan withdrawal — kurangi held_balance dan tambah total_withdrawn.
      * Dipanggil hanya saat transfer sudah benar-benar terkonfirmasi (status: completed).
@@ -189,9 +166,7 @@ class CafeBalanceModel extends Model
             log_message('warning', "CafeBalanceModel::completeWithdrawal — invalid amount {$amount} for cafe {$cafeId}");
             return false;
         }
-
         $db = \Config\Database::connect();
-
         $result = $db->query(
             "UPDATE cafe_balances
              SET held_balance    = GREATEST(held_balance - ?, 0),
@@ -201,25 +176,21 @@ class CafeBalanceModel extends Model
              RETURNING held_balance, total_withdrawn, available_balance",
             [$amount, $amount, $cafeId]
         );
-
         if (!$result) {
             log_message('error', "CafeBalanceModel::completeWithdrawal — UPDATE failed for cafe {$cafeId}");
             return false;
         }
-
         $row = $result->getRowArray();
         if (!$row) {
             log_message('error', "CafeBalanceModel::completeWithdrawal — no row returned for cafe {$cafeId}");
             return false;
         }
-
         return [
             'held_balance'      => (int) $row['held_balance'],
             'total_withdrawn'   => (int) $row['total_withdrawn'],
             'available_balance' => (int) $row['available_balance'],
         ];
     }
-
     /**
      * @deprecated Gunakan addBalanceAtomic() untuk mencegah race condition.
      * Dipertahankan untuk kompatibilitas kode lama — akan dihapus di versi berikutnya.
@@ -230,7 +201,6 @@ class CafeBalanceModel extends Model
         $result = $this->addBalanceAtomic($cafeId, $amount);
         return $result !== false;
     }
-
     /**
      * @deprecated Gunakan completeWithdrawal() + releaseHeldBalance() sesuai alur baru.
      * Dipertahankan untuk kompatibilitas kode lama.
@@ -238,23 +208,19 @@ class CafeBalanceModel extends Model
     public function deductBalance(int $cafeId, int $amount): bool
     {
         log_message('warning', 'CafeBalanceModel::deductBalance() deprecated. Use completeWithdrawal() inside a transaction.');
-
         if ($amount <= 0) return false;
-
         $balance = $this->find($cafeId);
         if (!$balance) return false;
         if ($balance['available_balance'] < $amount) {
             log_message('warning', "Insufficient balance for cafe {$cafeId}. Required: {$amount}, Available: " . $balance['available_balance']);
             return false;
         }
-
         return $this->update($cafeId, [
             'available_balance' => $balance['available_balance'] - $amount,
             'total_withdrawn'   => $balance['total_withdrawn'] + $amount,
             'updated_at'        => date('Y-m-d H:i:s'),
         ]);
     }
-
     /**
      * Get top earning cafes.
      *
@@ -269,7 +235,6 @@ class CafeBalanceModel extends Model
                     ->limit($limit)
                     ->findAll();
     }
-
     /**
      * Total income seluruh sistem.
      *
@@ -280,7 +245,6 @@ class CafeBalanceModel extends Model
         $result = $this->selectSum('total_income')->first();
         return (int) ($result['total_income'] ?? 0);
     }
-
     /**
      * Total withdrawal selesai seluruh sistem.
      *

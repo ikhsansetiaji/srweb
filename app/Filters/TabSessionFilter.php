@@ -1,12 +1,9 @@
 <?php
-
 namespace App\Filters;
-
 use App\Libraries\TabSessionManager;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
-
 /**
  * TabSessionFilter - Global filter yang:
  *
@@ -23,7 +20,6 @@ class TabSessionFilter implements FilterInterface
     public function before(RequestInterface $request, $arguments = null)
     {
         $tabToken = TabSessionManager::getTokenFromRequest();
-
         if ($tabToken && TabSessionManager::isTabLoggedIn($tabToken)) {
             // Hydrate session untuk request ini saja
             TabSessionManager::hydrateSession($tabToken);
@@ -31,10 +27,8 @@ class TabSessionFilter implements FilterInterface
             // Simpan token saja (untuk view yang perlu tahu token meski guest)
             TabSessionManager::setCurrentTabToken($tabToken);
         }
-
         return null;
     }
-
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
         // Bersihkan hydrated data agar tidak persist ke tab lain

@@ -1,22 +1,17 @@
 <?php
-
 namespace App\Database\Seeds;
-
 use App\Models\UserModel;
 use CodeIgniter\Database\Seeder;
-
 class UserSeeder extends Seeder
 {
     public function run()
     {
         $userModel = new UserModel();
-
         // Check if user already exists
         if ($userModel->countAllResults() > 0) {
             echo "Users already exist, skipping...\n";
             return;
         }
-
         $data = [
             // Superadmin
             [
@@ -49,9 +44,7 @@ class UserSeeder extends Seeder
                 'created_at' => date('Y-m-d H:i:s'),
             ],
         ];
-
         $userModel->insertBatch($data);
-
         echo "Users seeded successfully!\n";
         echo "Test Credentials:\n";
         echo "- Superadmin: superadmin@songrequest.id / SuperAdmin@123\n";
@@ -59,4 +52,3 @@ class UserSeeder extends Seeder
         echo "- User: user@songrequest.id / TestUser@123\n";
     }
 }
-

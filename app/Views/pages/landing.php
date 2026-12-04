@@ -1,6 +1,5 @@
 <?= $this->extend('layout/app') ?>
 <?= $this->section('content') ?>
-
 <!-- Hero Section -->
 <section class="hero-section">
     <div class="hero-bg">
@@ -42,7 +41,6 @@
         </div>
     </div>
 </section>
-
 <!-- partner  -->
 <section class="partner-section">
     <div class="container-lg">

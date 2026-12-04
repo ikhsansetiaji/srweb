@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class AddAggregateToCafes extends Migration
 {
     public function up()
@@ -16,10 +13,8 @@ class AddAggregateToCafes extends Migration
                 'null' => false,
             ],
         ];
-
         $this->forge->addColumn('cafes', $fields);
     }
-
     public function down()
     {
         $this->forge->dropColumn('cafes', 'aggregate_enabled');

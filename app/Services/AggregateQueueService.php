@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Services;
-
 use Config\Database;
-
 class AggregateQueueService
 {
     public static function isEnabled(mixed $value): bool
@@ -11,18 +8,14 @@ class AggregateQueueService
         if (is_bool($value)) {
             return $value;
         }
-
         if (is_int($value)) {
             return $value === 1;
         }
-
         if (!is_string($value)) {
             return false;
         }
-
         return in_array(strtolower(trim($value)), ['1', 't', 'true', 'yes', 'on'], true);
     }
-
     /**
      * Sort aggregated candidates deterministically.
      *
@@ -34,12 +27,9 @@ class AggregateQueueService
         if (empty($candidates)) {
             return null;
         }
-
         self::sortAggregates($candidates);
-
         return $candidates[0];
     }
-
     /**
      * Sort aggregates by total nominal and then by the existing queue tie-breakers.
      *
@@ -53,29 +43,24 @@ class AggregateQueueService
             if ($leftTotal !== $rightTotal) {
                 return $rightTotal <=> $leftTotal;
             }
-
             $leftReached = strtotime((string) ($left['reached_at'] ?? '')) ?: 0;
             $rightReached = strtotime((string) ($right['reached_at'] ?? '')) ?: 0;
             if ($leftReached !== $rightReached) {
                 return $leftReached <=> $rightReached;
             }
-
             $leftCount = (int) ($left['request_count'] ?? 0);
             $rightCount = (int) ($right['request_count'] ?? 0);
             if ($leftCount !== $rightCount) {
                 return $rightCount <=> $leftCount;
             }
-
             $leftFirst = strtotime((string) ($left['first_requested_at'] ?? '')) ?: 0;
             $rightFirst = strtotime((string) ($right['first_requested_at'] ?? '')) ?: 0;
             if ($leftFirst !== $rightFirst) {
                 return $leftFirst <=> $rightFirst;
             }
-
             return strcmp((string) ($left['track_key'] ?? ''), (string) ($right['track_key'] ?? ''));
         });
     }
-
     /**
      * Get requests still waiting, grouped by database song ID like the request records.
      *
@@ -106,12 +91,9 @@ GROUP BY sr.song_id
 SQL,
             [$cafeId]
         )->getResultArray();
-
         self::sortAggregates($aggregates);
-
         return $aggregates;
     }
-
     /**
      * Get the earliest waiting request from the song with the highest combined nominal.
      * Every waiting song qualifies, including songs with only one request.
@@ -119,7 +101,6 @@ SQL,
     public function getNextSong(int $cafeId): ?array
     {
         $db = Database::connect();
-
         $aggregatedSongs = $db->query(
             <<<SQL
 WITH waiting_requests AS (
@@ -163,13 +144,10 @@ FROM song_stats
 SQL,
             [$cafeId]
         )->getResultArray();
-
         $aggregatedSong = self::pickTopCandidate($aggregatedSongs);
-
         if (empty($aggregatedSong) || empty($aggregatedSong['track_key'])) {
             return null;
         }
-
         $request = $db->query(
             <<<SQL
 SELECT sr.*, s.title, s.artist, s.duration, s.thumbnail, s.spotify_url, s.preview_url, s.api_song_id
@@ -184,7 +162,6 @@ LIMIT 1
 SQL,
             [$cafeId, (int) $aggregatedSong['song_id']]
         )->getRowArray();
-
         return $request ?: null;
     }
 }

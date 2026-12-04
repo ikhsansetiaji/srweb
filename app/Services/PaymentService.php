@@ -1,13 +1,10 @@
 <?php
-
 namespace App\Services;
-
 use App\Models\PaymentModel;
 use App\Models\SongRequestModel;
 use App\Models\CafeBalanceModel;
 use App\Models\FinancialLedgerModel;
 use Config\Database;
-
 class PaymentService
 {
     protected $paymentModel;
@@ -15,7 +12,6 @@ class PaymentService
     protected $balanceModel;
     protected $ledgerModel;
     protected $db;
-
     public function __construct()
     {
         $this->paymentModel = new PaymentModel();
@@ -24,7 +20,6 @@ class PaymentService
         $this->ledgerModel  = new FinancialLedgerModel();
         $this->db = Database::connect();
     }
-
     /**
      * Create payment untuk song request
      *
@@ -40,21 +35,17 @@ class PaymentService
         if (!$request || (int)$request['cafe_id'] !== $cafeId) {
             return ['success' => false, 'message' => 'Request invalid'];
         }
-
         $existingPayment = $this->getPaymentByRequestId($requestId);
         if (!self::canRetryPayment($request, $existingPayment)) {
             return ['success' => false, 'message' => 'Request ini tidak dapat dibayar kembali'];
         }
-
         if ($request['status'] === 'cancelled'
             && !$this->requestModel->update($requestId, ['status' => 'pending_payment'])) {
             return ['success' => false, 'message' => 'Gagal mengaktifkan kembali request'];
         }
-
         $paymentData['request_id'] = $requestId;
         $paymentData['cafe_id'] = $cafeId;
         $paymentData['amount'] = (int) $request['nominal'];
-
         $paymentId = $this->paymentModel->createPayment($paymentData);
         log_message('info', 'createPayment data: ' . json_encode($paymentData) . ' result: ' . var_export($paymentId, true));
         if ($paymentId) {
@@ -65,17 +56,14 @@ class PaymentService
                 'amount' => $request['nominal']
             ];
         }
-
         return ['success' => false, 'message' => 'Payment creation failed'];
     }
-
     public static function canRetryPayment(array $request, ?array $payment): bool
     {
         return ($request['queue_type'] ?? null) === 'priority'
             && in_array($request['status'] ?? null, ['pending_payment', 'cancelled'], true)
             && ($payment === null || in_array($payment['payment_status'] ?? null, ['pending', 'failed', 'expired'], true));
     }
-
     /**
      * Handle webhook payment success DENGAN TRANSACTION
      * CRITICAL: IDEMPOTENT - if already processed, return success
@@ -88,7 +76,6 @@ class PaymentService
     public function handlePaymentWebhook(?string $transactionId, ?string $externalReference, string $status): array
     {
         $this->db->transStart();
-
         try {
             // Cari payment by external_reference atau transaction_id (status apapun)
             $payment = null;
@@ -98,12 +85,10 @@ class PaymentService
             if (!$payment && $transactionId) {
                 $payment = $this->paymentModel->where('transaction_id', $transactionId)->first();
             }
-
             if (!$payment) {
                 $this->db->transRollback();
                 return ['success' => false, 'message' => 'Payment not found'];
             }
-
             // Idempotency — sudah diproses sebelumnya
             if ($payment['payment_status'] === 'success' && $status === 'success') {
                 $this->db->transComplete();
@@ -122,18 +107,15 @@ class PaymentService
                     'payment_id' => $payment['id'],
                 ];
             }
-
             // Update payment status
             if (!$this->paymentModel->updatePaymentStatus($payment['id'], $status, $transactionId)) {
                 $this->db->transRollback();
                 return ['success' => false, 'message' => 'Failed to update payment status'];
             }
-
             // If success, update cafe balance (ATOMIC) + ledger + aktifkan song request ke antrean
             if ($status === 'success') {
                 $cafeId = (int)$payment['cafe_id'];
                 $amount = (int)$payment['amount'];
-
                 // Atomic balance update — mencegah race condition pada webhook paralel
                 $newBalance = $this->balanceModel->addBalanceAtomic($cafeId, $amount);
                 if ($newBalance === false) {
@@ -141,7 +123,6 @@ class PaymentService
                     log_message('error', "Failed to add balance atomically for payment: {$payment['id']}");
                     return ['success' => false, 'message' => 'Failed to update cafe balance'];
                 }
-
                 // Catat ke financial ledger
                 $ledgerEntry = $this->ledgerModel->recordCredit(
                     $cafeId,
@@ -153,20 +134,17 @@ class PaymentService
                     null,
                     'Pembayaran request lagu #' . $payment['request_id'] . ' berhasil'
                 );
-
                 if (!$ledgerEntry) {
                     $this->db->transRollback();
                     log_message('error', "Failed to record ledger for payment: {$payment['id']}");
                     return ['success' => false, 'message' => 'Failed to record financial ledger'];
                 }
-
                 $songRequest = $this->requestModel->find((int) $payment['request_id']);
                 if (!$songRequest) {
                     $this->db->transRollback();
                     log_message('error', "Song request not found for successful payment: {$payment['id']}");
                     return ['success' => false, 'message' => 'Song request not found'];
                 }
-
                 if (in_array($songRequest['status'], ['pending_payment', 'cancelled'], true)
                     && !$this->requestModel->update((int) $payment['request_id'], ['status' => 'waiting'])) {
                     $this->db->transRollback();
@@ -174,7 +152,6 @@ class PaymentService
                     return ['success' => false, 'message' => 'Failed to activate song request'];
                 }
             }
-
             // Jika payment gagal/expired, batalkan song_request
             if (in_array($status, ['failed', 'expired'])) {
                 $this->requestModel
@@ -183,17 +160,13 @@ class PaymentService
                     ->set(['status' => 'cancelled'])
                     ->update();
             }
-
             $this->db->transComplete();
-
             if ($this->db->transStatus()) {
                 log_message('info', "Payment webhook processed: Payment ID {$payment['id']}, Status: {$status}");
-
                 // ── Notifikasi WhatsApp & Email (SETELAH transaksi DB commit) ─────
                 // Kegagalan notifikasi TIDAK boleh membalikkan transaksi yang sudah selesai.
                 $paymentId = (int)$payment['id'];
                 $requestId = (int)$payment['request_id'];
-
                 // 1. WhatsApp
                 try {
                     /** @var \App\Services\WhatsAppNotificationService $wa */
@@ -209,7 +182,6 @@ class PaymentService
                 } catch (\Throwable $waEx) {
                     log_message('error', 'WhatsApp notification error (non-critical): ' . $waEx->getMessage());
                 }
-
                 // 2. Email Notifikasi (Brevo)
                 try {
                     /** @var \App\Services\NotificationEmailService $emailService */
@@ -226,17 +198,14 @@ class PaymentService
                     log_message('error', 'Email payment notification error (non-critical): ' . $emailEx->getMessage());
                 }
                 // ── End notifikasi ────────────────────────────────────────────────
-
                 return ['success' => true, 'message' => 'Payment processed', 'payment_id' => $paymentId];
             }
         } catch (\Exception $e) {
             $this->db->transRollback();
             log_message('error', 'Payment webhook error: ' . $e->getMessage());
         }
-
         return ['success' => false, 'message' => 'Payment processing failed'];
     }
-
     /**
      * Verify payment menggunakan signature dari payment gateway
      *
@@ -249,21 +218,17 @@ class PaymentService
     {
         // Example for Midtrans
         $signatureKey = hash('sha512', $payload['order_id'] . $payload['status_code'] . $payload['gross_amount'] . $secret);
-
         return hash_equals($signatureKey, $signature);
     }
-
     /**
      * Get payment dengan semua info
      *
      * @param int $paymentId
      * @return array|null
      */
-
     /**
      * Get payment berdasarkan request_id (jika sudah ada)
      */
-
     /**
      * Generate Midtrans Snap Token
      * Docs: https://docs.midtrans.com/reference/snap-api
@@ -277,20 +242,16 @@ class PaymentService
         if (!empty($payment['snap_token'])) {
             return $payment['snap_token'];
         }
-
         $serverKey  = env('MIDTRANS_SERVER_KEY', getenv('MIDTRANS_SERVER_KEY'));
         $isSandbox  = !env('MIDTRANS_IS_PRODUCTION', false);
         $baseUrl    = $isSandbox
             ? 'https://app.sandbox.midtrans.com/snap/v1/transactions'
             : 'https://app.midtrans.com/snap/v1/transactions';
-
         if (!$serverKey) {
             log_message('error', 'MIDTRANS_SERVER_KEY tidak diset di .env');
             return null;
         }
-
         $orderId = 'SR-' . $requestId . '-' . $paymentId . '-' . bin2hex(random_bytes(6));
-
         $payload = [
             'transaction_details' => [
                 'order_id'     => $orderId,
@@ -300,7 +261,6 @@ class PaymentService
                 'finish' => site_url('payment/finish'),
             ],
         ];
-
         $ch = curl_init($baseUrl);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
@@ -317,29 +277,24 @@ class PaymentService
             CURLOPT_TIMEOUT        => 30,
             CURLOPT_CONNECTTIMEOUT => 10,
         ]);
-
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlError = curl_error($ch);
-
         if ($curlError) {
             log_message('error', "Midtrans curl error: {$curlError}");
             return null;
         }
-
         if ($httpCode !== 201) {
             log_message('error', "Midtrans Snap HTTP {$httpCode}: {$response}");
             return null;
         }
         log_message('info', "Midtrans Snap OK token acquired");
-
         $data = json_decode($response, true);
         $token = $data['token'] ?? null;
         if (!$token) {
             log_message('error', 'Midtrans Snap response did not contain a token');
             return null;
         }
-
         if (!$this->paymentModel->update($paymentId, [
             'external_reference' => $orderId,
             'snap_token' => $token,
@@ -348,25 +303,20 @@ class PaymentService
             log_message('error', "Failed to save Midtrans Snap token for payment: {$paymentId}");
             return null;
         }
-
         return $token;
     }
-
     public function getPaymentByOrderId(string $orderId): ?array
     {
         return $this->paymentModel->where('external_reference', $orderId)->first();
     }
-
     public function getPaymentByRequestId(int $requestId): ?array
     {
         return $this->paymentModel->where('request_id', $requestId)->first();
     }
-
     public function getPaymentDetails(int $paymentId): ?array
     {
         return $this->paymentModel->getPaymentWithDetails($paymentId);
     }
-
     /**
      * Calculate daily income untuk cafe
      *
@@ -377,11 +327,9 @@ class PaymentService
     {
         $payments = $this->paymentModel->getTodayPayments($cafeId);
         $total = 0;
-
         foreach ($payments as $payment) {
             $total += $payment['amount'];
         }
-
         return $total;
     }
 }

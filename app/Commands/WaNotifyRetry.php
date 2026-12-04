@@ -1,11 +1,8 @@
 <?php
-
 namespace App\Commands;
-
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use App\Services\WhatsAppNotificationService;
-
 /**
  * WhatsApp Notification Retry Worker
  *
@@ -34,28 +31,21 @@ class WaNotifyRetry extends BaseCommand
     protected $group       = 'WhatsApp';
     protected $name        = 'wa:notify-retry';
     protected $description = 'Proses retry notifikasi WhatsApp yang belum terkirim.';
-
     protected $arguments = [];
-
     protected $options = [
         '--limit' => 'Maksimum notifikasi yang diproses per run (default: 20)',
         '--dry-run' => 'Tampilkan antrian tanpa mengirim (untuk debugging)',
     ];
-
     public function run(array $params)
     {
         $limit  = (int) CLI::getOption('limit')  ?: 20;
         $dryRun = (bool) CLI::getOption('dry-run') ?: false;
-
         CLI::write('[WA Worker] ' . date('Y-m-d H:i:s'), 'yellow');
-
         if (!filter_var(env('FONNTE_ENABLED', 'false'), FILTER_VALIDATE_BOOLEAN)) {
             CLI::write('[WA Worker] FONNTE_ENABLED=false, skip.', 'light_gray');
             return;
         }
-
         $waService = new WhatsAppNotificationService();
-
         if ($dryRun) {
             $logModel = new \App\Models\NotificationLogModel();
             $pending  = $logModel->getPendingForRetry(
@@ -63,7 +53,6 @@ class WaNotifyRetry extends BaseCommand
                 (int) env('FONNTE_RETRY_DELAY', 60),
                 $limit
             );
-
             CLI::write("[WA Worker] DRY RUN — {$limit} notifikasi pending:", 'cyan');
             foreach ($pending as $n) {
                 CLI::write(sprintf(
@@ -78,16 +67,13 @@ class WaNotifyRetry extends BaseCommand
             }
             return;
         }
-
         $stats = $waService->processRetryQueue($limit);
-
         CLI::write(sprintf(
             '[WA Worker] Selesai: processed=%d sent=%d failed=%d',
             $stats['processed'],
             $stats['sent'],
             $stats['failed']
         ), $stats['failed'] > 0 ? 'red' : 'green');
-
         if ($stats['sent'] > 0) {
             log_message('info', "[WA Worker] Sent={$stats['sent']} Failed={$stats['failed']} Processed={$stats['processed']}");
         }

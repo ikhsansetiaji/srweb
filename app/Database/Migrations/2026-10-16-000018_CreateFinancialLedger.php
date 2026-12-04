@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class CreateFinancialLedger extends Migration
 {
     public function up()
@@ -79,27 +76,22 @@ class CreateFinancialLedger extends Migration
                 'null'    => false,
             ],
         ]);
-
         $this->forge->addKey('id', true);
         $this->forge->addForeignKey('cafe_id', 'cafes', 'id', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('actor_id', 'users', 'id', 'SET NULL', 'CASCADE');
         $this->forge->createTable('financial_ledger');
-
         // Self-referencing FK untuk correction_of
         $this->db->query('ALTER TABLE financial_ledger ADD CONSTRAINT fk_ledger_correction_of FOREIGN KEY (correction_of) REFERENCES financial_ledger(id) ON DELETE SET NULL');
-
         // Constraint: debit dan credit tidak boleh keduanya 0
         $this->db->query('ALTER TABLE financial_ledger ADD CONSTRAINT chk_ledger_non_zero CHECK (debit > 0 OR credit > 0)');
         // Constraint: tidak boleh keduanya ada nilai sekaligus (entri debit atau credit saja)
         $this->db->query('ALTER TABLE financial_ledger ADD CONSTRAINT chk_ledger_exclusive CHECK (NOT (debit > 0 AND credit > 0))');
-
         // Indexes untuk query umum
         $this->db->query('CREATE INDEX idx_ledger_cafe ON financial_ledger(cafe_id)');
         $this->db->query('CREATE INDEX idx_ledger_reference ON financial_ledger(reference_type, reference_id)');
         $this->db->query('CREATE INDEX idx_ledger_created ON financial_ledger(created_at DESC)');
         $this->db->query('CREATE INDEX idx_ledger_type ON financial_ledger(entry_type)');
     }
-
     public function down()
     {
         $this->forge->dropTable('financial_ledger');

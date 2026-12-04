@@ -1,20 +1,15 @@
 <?php
-
 namespace App\Controllers\API;
-
 use App\Models\CafeModel;
 use CodeIgniter\RESTful\ResourceController;
-
 class CafeController extends ResourceController
 {
     protected $cafeModel;
     protected $format = 'json';
-
     public function __construct()
     {
         $this->cafeModel = new CafeModel();
     }
-
     /**
      * Get list of active cafes
      * GET /api/v1/cafes
@@ -22,14 +17,12 @@ class CafeController extends ResourceController
     public function index()
     {
         $cafes = $this->cafeModel->getActiveCafes();
-
         return $this->respond([
             'success' => true,
             'data' => $cafes,
             'total' => count($cafes)
         ]);
     }
-
     /**
      * Get cafe detail
      * GET /api/v1/cafes/(:id)
@@ -37,17 +30,14 @@ class CafeController extends ResourceController
     public function show($id = null)
     {
         $cafe = $this->cafeModel->getCafeWithOwner($id);
-
         if (!$cafe) {
             return $this->failNotFound('Cafe not found');
         }
-
         return $this->respond([
             'success' => true,
             'data' => $cafe
         ]);
     }
-
     /**
      * Get cafes by location/search
      * GET /api/v1/cafes/search?q=query&lat=lat&lng=lng
@@ -55,25 +45,21 @@ class CafeController extends ResourceController
     public function search()
     {
         $query = $this->request->getVar('q');
-
         if (!$query || strlen($query) < 2) {
             return $this->failValidationError('Query must be at least 2 characters');
         }
-
         $cafes = $this->cafeModel->like('nama_kafe', $query)
             ->orLike('alamat', $query)
             ->where('status', 'approved')
             ->where('is_active', true)
             ->limit(20)
             ->findAll();
-
         return $this->respond([
             'success' => true,
             'data' => $cafes,
             'total' => count($cafes)
         ]);
     }
-
     /**
      * Get pending cafes for superadmin
      * GET /api/v1/superadmin/cafes/pending
@@ -84,24 +70,19 @@ class CafeController extends ResourceController
         if (!$token || !$this->verifyApiToken($token)) {
             return $this->failUnauthorized('Invalid API token');
         }
-
         $userId = $this->getUserIdFromToken($token);
         $userModel = new \App\Models\UserModel();
         $user = $userModel->find($userId);
-
         if (!$user || $user['role'] !== 'superadmin') {
             return $this->failForbidden('Only superadmin can access this endpoint');
         }
-
         $pendingCafes = $this->cafeModel->getPendingCafes();
-
         return $this->respond([
             'success' => true,
             'data' => $pendingCafes,
             'total' => count($pendingCafes)
         ]);
     }
-
     /**
      * Approve cafe
      * POST /api/v1/superadmin/cafes/approve
@@ -112,30 +93,24 @@ class CafeController extends ResourceController
         if (!$token || !$this->verifyApiToken($token)) {
             return $this->failUnauthorized('Invalid API token');
         }
-
         $userId = $this->getUserIdFromToken($token);
         $userModel = new \App\Models\UserModel();
         $user = $userModel->find($userId);
-
         if (!$user || $user['role'] !== 'superadmin') {
             return $this->failForbidden('Only superadmin can access this endpoint');
         }
-
         $cafeId = $this->request->getVar('cafe_id');
         if (!$cafeId) {
             return $this->failValidationError('cafe_id is required');
         }
-
         if ($this->cafeModel->approveCafe((int)$cafeId, $userId)) {
             return $this->respond([
                 'success' => true,
                 'message' => 'Cafe approved successfully'
             ]);
         }
-
         return $this->fail('Failed to approve cafe', 400);
     }
-
     /**
      * Reject cafe
      * POST /api/v1/superadmin/cafes/reject
@@ -146,29 +121,23 @@ class CafeController extends ResourceController
         if (!$token || !$this->verifyApiToken($token)) {
             return $this->failUnauthorized('Invalid API token');
         }
-
         $userId = $this->getUserIdFromToken($token);
         $userModel = new \App\Models\UserModel();
         $user = $userModel->find($userId);
-
         if (!$user || $user['role'] !== 'superadmin') {
             return $this->failForbidden('Only superadmin can access this endpoint');
         }
-
         $cafeId = $this->request->getVar('cafe_id');
         $reason = $this->request->getVar('reason') ?: 'Ditolak oleh superadmin';
-
         if (!$cafeId) {
             return $this->failValidationError('cafe_id is required');
         }
-
         if ($this->cafeModel->rejectCafe((int)$cafeId, $userId, $reason)) {
             return $this->respond([
                 'success' => true,
                 'message' => 'Cafe rejected successfully'
             ]);
         }
-
         return $this->fail('Failed to reject cafe', 400);
     }
     /**
@@ -181,33 +150,27 @@ class CafeController extends ResourceController
         if (!$token || !$this->verifyApiToken($token)) {
             return $this->failUnauthorized("Invalid API token");
         }
-
         $userId = $this->getUserIdFromToken($token);
         if (!$userId) {
             return $this->failUnauthorized("User not found");
         }
-
         $cafe = $this->cafeModel->find($cafeId);
         if (!$cafe) {
             return $this->failNotFound("Cafe not found");
         }
-
         $userModel = new \App\Models\UserModel();
         $user = $userModel->find($userId);
         if (!$user || ($user["role"] !== "superadmin" && (int)$cafe["admin_id"] !== $userId)) {
             return $this->failForbidden("Unauthorized to modify this cafe");
         }
-
         $json = $this->request->getJSON(true) ?: [];
         $posted = $json["aggregate_enabled"] ?? $this->request->getVar("aggregate_enabled");
         $enabledBool = (bool) filter_var($posted, FILTER_VALIDATE_BOOLEAN);
-
         $db = \Config\Database::connect();
         $builder = $db->table("cafes");
         $builder->where("id", $cafeId);
         $builder->set("aggregate_enabled", $enabledBool ? "TRUE" : "FALSE", false);
         $builder->set("updated_at", date("Y-m-d H:i:s"));
-
         if ($builder->update()) {
             return $this->respond([
                 "success" => true,
@@ -215,10 +178,8 @@ class CafeController extends ResourceController
                 "aggregate_enabled" => $enabledBool
             ]);
         }
-
         return $this->fail("Gagal memperbarui agregat", 500);
     }
-
     /**
      * Token helpers
      */
@@ -230,14 +191,12 @@ class CafeController extends ResourceController
         }
         return null;
     }
-
     private function verifyApiToken(string $token): bool
     {
         $hashedToken = hash('sha256', $token);
         $userId = cache()->get("api_token_val_{$hashedToken}");
         return !empty($userId);
     }
-
     private function getUserIdFromToken(string $token): ?int
     {
         $hashedToken = hash('sha256', $token);

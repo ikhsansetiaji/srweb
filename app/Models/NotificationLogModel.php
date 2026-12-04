@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Models;
-
 use CodeIgniter\Model;
-
 /**
  * NotificationLogModel
  *
@@ -39,13 +36,11 @@ class NotificationLogModel extends Model
         'updated_at',
     ];
     protected $useTimestamps = false;
-
     // Status constants
     const STATUS_PENDING = 'pending';
     const STATUS_SENT    = 'sent';
     const STATUS_FAILED  = 'failed';
     const STATUS_SKIPPED = 'skipped'; // Tidak memenuhi syarat (no consent, no number, dsb)
-
     /**
      * Cek apakah notification dengan idempotency_key sudah ada.
      * Digunakan untuk mencegah duplikat event.
@@ -57,7 +52,6 @@ class NotificationLogModel extends Model
     {
         return $this->where('idempotency_key', $idempotencyKey)->first();
     }
-
     /**
      * Buat record notifikasi baru.
      * Mengembalikan ID jika berhasil, null jika idempotency_key sudah ada
@@ -70,7 +64,6 @@ class NotificationLogModel extends Model
     {
         $data['created_at'] = $data['created_at'] ?? date('Y-m-d H:i:s');
         $data['updated_at'] = date('Y-m-d H:i:s');
-
         try {
             if ($this->insert($data)) {
                 return (int)$this->insertID;
@@ -83,10 +76,8 @@ class NotificationLogModel extends Model
             }
             log_message('error', 'NotificationLogModel::createNotification error: ' . $e->getMessage());
         }
-
         return null;
     }
-
     /**
      * Update status notifikasi setelah percobaan pengiriman.
      *
@@ -102,15 +93,12 @@ class NotificationLogModel extends Model
             'last_attempt_at' => date('Y-m-d H:i:s'),
             'updated_at'      => date('Y-m-d H:i:s'),
         ], $extra);
-
         // Jika berhasil, set sent_at
         if ($status === self::STATUS_SENT) {
             $updateData['sent_at'] = $updateData['sent_at'] ?? date('Y-m-d H:i:s');
         }
-
         return $this->update($id, $updateData);
     }
-
     /**
      * Increment attempt_count secara atomic.
      *
@@ -124,7 +112,6 @@ class NotificationLogModel extends Model
             [date('Y-m-d H:i:s'), $id]
         );
     }
-
     /**
      * Get notifikasi yang perlu di-retry.
      * Kondisi retry:
@@ -140,7 +127,6 @@ class NotificationLogModel extends Model
     public function getPendingForRetry(int $maxRetries = 3, int $retryDelay = 60, int $limit = 50): array
     {
         $cutoff = date('Y-m-d H:i:s', time() - $retryDelay);
-
         return $this->where('status', self::STATUS_PENDING)
             ->where('attempt_count <', $maxRetries)
             ->groupStart()
@@ -151,7 +137,6 @@ class NotificationLogModel extends Model
             ->limit($limit)
             ->findAll();
     }
-
     /**
      * Tandai notifikasi sebagai failed setelah batas retry tercapai.
      *
@@ -167,7 +152,6 @@ class NotificationLogModel extends Model
             'updated_at'      => date('Y-m-d H:i:s'),
         ]);
     }
-
     /**
      * Get riwayat notifikasi untuk satu entitas (untuk debug/audit).
      *
@@ -182,7 +166,6 @@ class NotificationLogModel extends Model
             ->orderBy('created_at', 'DESC')
             ->findAll();
     }
-
     /**
      * Count pending notifications (untuk dashboard monitoring).
      *
@@ -192,7 +175,6 @@ class NotificationLogModel extends Model
     {
         return $this->where('status', self::STATUS_PENDING)->countAllResults();
     }
-
     /**
      * Count failed notifications.
      *
@@ -202,7 +184,6 @@ class NotificationLogModel extends Model
     {
         return $this->where('status', self::STATUS_FAILED)->countAllResults();
     }
-
     /**
      * Mask nomor telepon untuk logging aman.
      * Contoh: 6281234567890 → 628123****890
@@ -219,7 +200,6 @@ class NotificationLogModel extends Model
         // Tampilkan 4 digit awal dan 3 digit akhir
         return substr($phone, 0, 4) . str_repeat('*', $len - 7) . substr($phone, -3);
     }
-
     /**
      * Cek apakah exception adalah duplicate key error (PostgreSQL).
      *

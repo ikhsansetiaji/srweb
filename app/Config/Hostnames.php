@@ -1,7 +1,5 @@
 <?php
-
 namespace Config;
-
 class Hostnames
 {
     // List of known two-part TLDs for subdomain extraction

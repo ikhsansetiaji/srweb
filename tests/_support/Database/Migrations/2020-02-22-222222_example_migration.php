@@ -1,13 +1,9 @@
 <?php
-
 namespace Tests\Support\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 class ExampleMigration extends Migration
 {
     protected $DBGroup = 'tests';
-
     public function up(): void
     {
         $this->forge->addField('id');
@@ -21,15 +17,12 @@ class ExampleMigration extends Migration
             'updated_at' => ['type' => 'datetime', 'null' => true],
             'deleted_at' => ['type' => 'datetime', 'null' => true],
         ]);
-
         $this->forge->addKey('name');
         $this->forge->addKey('uid');
         $this->forge->addKey(['deleted_at', 'id']);
         $this->forge->addKey('created_at');
-
         $this->forge->createTable('factories');
     }
-
     public function down(): void
     {
         $this->forge->dropTable('factories');

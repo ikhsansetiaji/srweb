@@ -1,5 +1,4 @@
 <?php
-
 /**
  * This file is part of CodeIgniter 4 framework.
  *
@@ -8,10 +7,8 @@
  * For the full copyright and license information, please view
  * the LICENSE file that was distributed with this source code.
  */
-
 use CodeIgniter\Boot;
 use Config\Paths;
-
 /*
  *---------------------------------------------------------------
  * Sample file for Preloading
@@ -25,13 +22,10 @@ use Config\Paths;
  *     php.ini:
  *     opcache.preload=/path/to/preload.php
  */
-
 // Load the paths config file
 require __DIR__ . '/app/Config/Paths.php';
-
 // Path to the front controller
 define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR);
-
 class preload
 {
     /**
@@ -65,20 +59,16 @@ class preload
             ],
         ],
     ];
-
     public function __construct()
     {
         $this->loadAutoloader();
     }
-
     private function loadAutoloader(): void
     {
         $paths = new Paths();
         require rtrim($paths->systemDirectory, '\\/ ') . DIRECTORY_SEPARATOR . 'Boot.php';
-
         Boot::preload($paths);
     }
-
     /**
      * Load PHP files.
      */
@@ -92,14 +82,12 @@ class preload
                 '/.+((?<!Test)+\.php$)/i',
                 RecursiveRegexIterator::GET_MATCH,
             );
-
             foreach ($phpFiles as $key => $file) {
                 foreach ($path['exclude'] as $exclude) {
                     if (str_contains($file[0], $exclude)) {
                         continue 2;
                     }
                 }
-
                 require_once $file[0];
                 // Uncomment only for debugging (to inspect which files are included).
                 // Never use this in production - preload scripts must not generate output.
@@ -108,5 +96,4 @@ class preload
         }
     }
 }
-
 (new preload())->load();

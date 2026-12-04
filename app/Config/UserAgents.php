@@ -1,9 +1,6 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Config\BaseConfig;
-
 /**
  * -------------------------------------------------------------------
  * User Agents
@@ -67,7 +64,6 @@ class UserAgents extends BaseConfig
         'unix'            => 'Unknown Unix OS',
         'symbian'         => 'Symbian OS',
     ];
-
     /**
      * -------------------------------------------------------------------
      * Browsers
@@ -111,7 +107,6 @@ class UserAgents extends BaseConfig
         'Ubuntu'            => 'Ubuntu Web Browser',
         'Vivaldi'           => 'Vivaldi',
     ];
-
     /**
      * -------------------------------------------------------------------
      * Mobiles
@@ -135,7 +130,6 @@ class UserAgents extends BaseConfig
         // 'ericsson'             => 'Ericsson',
         // 'blackberry'           => 'BlackBerry',
         // 'motorola'             => 'Motorola'
-
         // Phones and Manufacturers
         'motorola'             => 'Motorola',
         'nokia'                => 'Nokia',
@@ -179,7 +173,6 @@ class UserAgents extends BaseConfig
         'wii'                  => 'Nintendo Wii',
         'open web'             => 'Open Web',
         'openweb'              => 'OpenWeb',
-
         // Operating Systems
         'android'    => 'Android',
         'symbian'    => 'Symbian',
@@ -187,7 +180,6 @@ class UserAgents extends BaseConfig
         'elaine'     => 'Palm',
         'series60'   => 'Symbian S60',
         'windows ce' => 'Windows CE',
-
         // Browsers
         'obigo'         => 'Obigo',
         'netfront'      => 'Netfront Browser',
@@ -197,7 +189,6 @@ class UserAgents extends BaseConfig
         'opera mini'    => 'Opera Mini',
         'opera mobi'    => 'Opera Mobile',
         'fennec'        => 'Firefox Mobile',
-
         // Other
         'digital paths' => 'Digital Paths',
         'avantgo'       => 'AvantGo',
@@ -206,7 +197,6 @@ class UserAgents extends BaseConfig
         'vodafone'      => 'Vodafone',
         'docomo'        => 'NTT DoCoMo',
         'o2'            => 'O2',
-
         // Fallback
         'mobile'     => 'Generic Mobile',
         'wireless'   => 'Generic Mobile',
@@ -218,7 +208,6 @@ class UserAgents extends BaseConfig
         'smartphone' => 'Generic Mobile',
         'cellphone'  => 'Generic Mobile',
     ];
-
     /**
      * -------------------------------------------------------------------
      * Robots

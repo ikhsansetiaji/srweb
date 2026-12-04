@@ -6,7 +6,6 @@ $cafeId  = (int)($cafeId  ?? 0);
 $payment = $payment ?? [];
 $requestId = (int)($request_id ?? $payment['request_id'] ?? 0);
 $canRetry = (bool)($can_retry ?? false);
-
 $cfg = [
     'success' => [
         'icon'    => 'fas fa-check-circle',
@@ -44,13 +43,11 @@ $cfg = [
                         display:flex;align-items:center;justify-content:center;margin:0 auto 18px">
                 <i class="<?= $cfg['icon'] ?>" style="font-size:2.2rem;color:<?= $cfg['color'] ?>"></i>
             </div>
-            
             <span class="badge mb-2" style="background:<?= $cfg['bg'] ?>;color:<?= $cfg['color'] ?>;font-size:0.75rem;">
                 STATUS PEMBAYARAN
             </span>
             <h4 class="fw-bold mb-2 text-dark"><?= $cfg['title'] ?></h4>
             <p class="text-muted mb-4" style="font-size:.88rem"><?= $cfg['desc'] ?></p>
-
             <?php if ($status === 'success'): ?>
             <!-- Status Antrean Section (Dipisahkan secara eksplisit) -->
             <div class="p-3 mb-4 text-start rounded-3 border" style="background: rgba(47, 155, 69, 0.04); border-color: rgba(47, 155, 69, 0.2) !important;">
@@ -61,7 +58,6 @@ $cfg = [
                 <p class="small text-muted mb-0">Lagu Anda telah dijadwalkan di sistem kafe. Anda dapat memantau giliran putar melalui monitor kafe atau menanyakan ke operator kafe.</p>
             </div>
             <?php endif; ?>
-
             <?php if (!empty($payment['external_reference']) || !empty($payment['amount'])): ?>
             <div class="rounded-3 p-3 mb-4 text-start" style="background:#f9fafb;border:1px solid #e5e7eb;font-size:.84rem">
                 <div class="text-uppercase text-muted fw-bold mb-2" style="font-size:0.7rem;letter-spacing:0.5px">Rincian Transaksi</div>
@@ -79,7 +75,6 @@ $cfg = [
                 <?php endif; ?>
             </div>
             <?php endif; ?>
-
             <?php if ($canRetry && $requestId): ?>
             <a href="<?= esc(base_url('payment/checkout?request_id=' . $requestId), 'attr') ?>"
                class="btn btn-warning w-100 py-3 mb-2">
@@ -87,7 +82,6 @@ $cfg = [
             </a>
             <p class="small text-muted mb-3">Jika popup Snap tertutup atau transaksi dibatalkan, buka kembali pembayaran dari sini. Tidak perlu membuat request lagu baru.</p>
             <?php endif; ?>
-
             <a href="<?= $cafeId ? '/song-request/request?cafe_id=' . $cafeId : '/' ?>"
                class="btn btn-coral w-100 py-3 mb-2">
                 <i class="fas fa-music me-2"></i><?= $cfg['btnText'] ?>

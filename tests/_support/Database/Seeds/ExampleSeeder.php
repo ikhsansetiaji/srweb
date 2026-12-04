@@ -1,9 +1,6 @@
 <?php
-
 namespace Tests\Support\Database\Seeds;
-
 use CodeIgniter\Database\Seeder;
-
 class ExampleSeeder extends Seeder
 {
     public function run(): void
@@ -31,9 +28,7 @@ class ExampleSeeder extends Seeder
                 'summary' => 'Abandon all hope, ye who enter here',
             ],
         ];
-
         $builder = $this->db->table('factories');
-
         foreach ($factories as $factory) {
             $builder->insert($factory);
         }

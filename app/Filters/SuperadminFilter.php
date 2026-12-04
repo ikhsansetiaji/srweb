@@ -1,12 +1,9 @@
 <?php
-
 namespace App\Filters;
-
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use App\Models\DeviceTokenModel;
-
 /**
  * SuperadminFilter — cek login + role superadmin + device trusted
  *
@@ -19,7 +16,6 @@ class SuperadminFilter implements FilterInterface
 {
     /** Nama cookie device trust */
     const COOKIE_NAME = 'sa_device_token';
-
     public function before(RequestInterface $request, $arguments = null)
     {
         // ================================================================
@@ -30,7 +26,6 @@ class SuperadminFilter implements FilterInterface
             $token       = substr($authHeader, 7);
             $hashedToken = hash('sha256', $token);
             $userId      = cache()->get("api_token_val_{$hashedToken}");
-
             if ($userId) {
                 $user = (new \App\Models\UserModel())->find($userId);
                 if ($user && $user['is_active'] && $user['role'] === 'superadmin') {
@@ -45,35 +40,28 @@ class SuperadminFilter implements FilterInterface
                 }
             }
         }
-
         // ================================================================
         // 2. Web session — cek login & role
         // ================================================================
         if (!session()->get('logged_in') || !session()->has('user_id')) {
             return redirect()->to('/auth/login');
         }
-
         if (session()->get('user_role') !== 'superadmin') {
             return $this->unauthorized($request);
         }
-
         $userId = (int) session()->get('user_id');
-
         // ================================================================
         // 3. Device Trust Check
         //    - Cek cookie `sa_device_token`
         //    - Jika ada & valid → lanjut
         //    - Jika tidak ada / invalid → redirect ke verifikasi OTP
         // ================================================================
-
         // Load helper cookie dan url
         helper(['cookie', 'url']);
-
         // Jika device sudah di-verify dalam session ini (session flag)
         if (session()->get('sa_device_verified') === true) {
             return null;
         }
-
         // Cek cookie
         $rawToken = null;
         if (method_exists($request, 'getCookie')) {
@@ -82,7 +70,6 @@ class SuperadminFilter implements FilterInterface
         if (!$rawToken && function_exists('get_cookie')) {
             $rawToken = get_cookie(self::COOKIE_NAME);
         }
-
         if ($rawToken) {
             try {
                 $deviceModel = new DeviceTokenModel();
@@ -96,7 +83,6 @@ class SuperadminFilter implements FilterInterface
                 log_message('error', 'SuperadminFilter deviceToken validation error: ' . $e->getMessage());
             }
         }
-
         // Device belum trusted → redirect ke halaman verifikasi
         // Simpan URL tujuan asal supaya bisa redirect setelah verifikasi
         $currUrl = current_url();
@@ -105,7 +91,6 @@ class SuperadminFilter implements FilterInterface
         }
         return redirect()->to('/superadmin/verify-device');
     }
-
     private function unauthorized(RequestInterface $request)
     {
         if ($request->isAJAX() || str_contains($request->getHeaderLine('Accept'), 'application/json')) {
@@ -116,7 +101,6 @@ class SuperadminFilter implements FilterInterface
         }
         return redirect()->to('/')->with('error', 'Unauthorized access');
     }
-
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
     }

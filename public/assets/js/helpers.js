@@ -2,13 +2,11 @@
  * Global UI Helpers
  * Used across all views
  */
-
 // Inject Coffee Toast CSS styles dynamically
 (function injectCoffeeToastStyles() {
     if (typeof document === 'undefined') return;
     const styleId = 'coffee-toast-styles';
     if (document.getElementById(styleId)) return;
-
     const styleEl = document.createElement('style');
     styleEl.id = styleId;
     styleEl.innerHTML = `
@@ -109,7 +107,6 @@
     `;
     document.head.appendChild(styleEl);
 })();
-
 /**
  * Show coffee-themed toast notification
  */
@@ -121,12 +118,10 @@ function showAlert(message, type = 'info') {
         container.className = 'coffee-toast-container';
         document.body.appendChild(container);
     }
-
     // Determine Coffee themed Title and Icon based on type
     let title = '📋 Catatan Barista';
     let icon = 'fas fa-mug-hot text-info';
     let typeClass = 'coffee-toast-info';
-
     switch (type) {
         case 'success':
             title = '☕ Espresso Sempurna!';
@@ -150,7 +145,6 @@ function showAlert(message, type = 'info') {
             typeClass = 'coffee-toast-info';
             break;
     }
-
     // Create Toast element
     const toast = document.createElement('div');
     toast.className = `coffee-toast ${typeClass}`;
@@ -166,12 +160,9 @@ function showAlert(message, type = 'info') {
             <i class="fas fa-times"></i>
         </button>
     `;
-
     container.appendChild(toast);
-
     // Trigger animation
     setTimeout(() => toast.classList.add('show'), 50);
-
     // Close on button click
     const closeBtn = toast.querySelector('.coffee-toast-close');
     closeBtn.addEventListener('click', () => {
@@ -179,7 +170,6 @@ function showAlert(message, type = 'info') {
         toast.classList.add('hide');
         setTimeout(() => toast.remove(), 400);
     });
-
     // Auto close after 4 seconds
     setTimeout(() => {
         if (toast.parentNode) {
@@ -189,7 +179,6 @@ function showAlert(message, type = 'info') {
         }
     }, 4000);
 }
-
 /**
  * Format currency to Rupiah
  */
@@ -200,7 +189,6 @@ function formatCurrency(value) {
         minimumFractionDigits: 0,
     }).format(value);
 }
-
 /**
  * Format time duration
  */
@@ -209,7 +197,6 @@ function formatDuration(seconds) {
     const secs = seconds % 60;
     return `${mins}:${String(secs).padStart(2, '0')}`;
 }
-
 /**
  * Show loading spinner
  */
@@ -224,7 +211,6 @@ function showLoader(text = 'Loading...') {
     `;
     return loader;
 }
-
 /**
  * Validate email
  */
@@ -232,14 +218,12 @@ function isValidEmail(email) {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
 }
-
 /**
  * Validate password strength
  */
 function isStrongPassword(password) {
     return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(password);
 }
-
 /**
  * Get query parameter
  */
@@ -247,7 +231,6 @@ function getQueryParam(name) {
     const params = new URLSearchParams(window.location.search);
     return params.get(name);
 }
-
 /**
  * Handle API errors globally
  */
@@ -262,7 +245,6 @@ function handleApiError(error) {
         showAlert(error.message || 'An error occurred', 'danger');
     }
 }
-
 /**
  * Copy to clipboard
  */
@@ -273,6 +255,4 @@ function copyToClipboard(text) {
         showAlert('Failed to copy', 'danger');
     });
 }
-
 console.log('Global helpers loaded');
-

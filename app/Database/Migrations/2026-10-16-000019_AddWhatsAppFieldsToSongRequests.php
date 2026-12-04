@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 /**
  * Tambah kolom WhatsApp ke song_requests:
  * - phone_wa: nomor WA pengunjung (opsional, bisa null)
@@ -38,7 +35,6 @@ class AddWhatsAppFieldsToSongRequests extends Migration
             ],
         ]);
     }
-
     public function down()
     {
         $this->forge->dropColumn('song_requests', ['phone_wa', 'wa_consent', 'wa_consent_at']);

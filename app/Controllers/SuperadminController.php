@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Controllers;
-
 use App\Models\CafeModel;
 use App\Models\UserModel;
 use App\Models\WithdrawalModel;
@@ -11,7 +9,6 @@ use App\Services\WithdrawalService;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
-
 class SuperadminController extends BaseController
 {
     protected $cafeModel;
@@ -20,7 +17,6 @@ class SuperadminController extends BaseController
     protected $paymentModel;
     protected $balanceModel;
     protected $withdrawalService;
-
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
@@ -31,16 +27,13 @@ class SuperadminController extends BaseController
         $this->balanceModel      = new CafeBalanceModel();
         $this->withdrawalService = new WithdrawalService();
     }
-
     private function requireSuperadmin(): bool
     {
         return session()->get('user_role') === 'superadmin';
     }
-
     // =========================================================================
     // DASHBOARD
     // =========================================================================
-
     public function dashboard()
     {
         $totalCafes         = $this->cafeModel->countAllResults();
@@ -49,7 +42,6 @@ class SuperadminController extends BaseController
         $totalIncome        = $this->balanceModel->getSystemTotalIncome();
         $totalWithdrawn     = $this->balanceModel->getSystemTotalWithdrawn();
         $pendingWithdrawals = $this->withdrawalModel->countPendingWithdrawals();
-
         $data = [
             'total_cafes'         => $totalCafes,
             'active_cafes'        => $activeCafes,
@@ -58,55 +50,43 @@ class SuperadminController extends BaseController
             'total_withdrawn'     => $totalWithdrawn,
             'pending_withdrawals' => $pendingWithdrawals,
         ];
-
         return view('superadmin/dashboard', $data);
     }
-
     // =========================================================================
     // CAFE MANAGEMENT
     // =========================================================================
-
     public function getPendingCafes()
     {
         $cafes = $this->cafeModel->getPendingCafes();
         return $this->response->setJSON(['success' => true, 'data' => $cafes]);
     }
-
     public function approveCafe()
     {
         $cafeId = $this->request->getPost('cafe_id');
         if (!$cafeId) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Cafe ID required']);
         }
-
         if ($this->cafeModel->approveCafe($cafeId, session()->get('user_id'))) {
             return $this->response->setJSON(['success' => true, 'message' => 'Cafe approved']);
         }
-
         return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Approval failed']);
     }
-
     public function rejectCafe()
     {
         $rules = [
             'cafe_id' => 'required|integer',
             'reason'  => 'required|string|min_length[10]',
         ];
-
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
-
         $cafeId = $this->request->getPost('cafe_id');
         $reason = $this->request->getPost('reason');
-
         if ($this->cafeModel->rejectCafe($cafeId, session()->get('user_id'), $reason)) {
             return $this->response->setJSON(['success' => true, 'message' => 'Cafe rejected']);
         }
-
         return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Rejection failed']);
     }
-
     public function getPendingAdmins()
     {
         $admins = $this->userModel
@@ -115,38 +95,31 @@ class SuperadminController extends BaseController
             ->where('is_verified', false)
             ->orderBy('created_at', 'ASC')
             ->findAll();
-
         return $this->response->setJSON(['success' => true, 'data' => $admins]);
     }
-
     public function approveAdmin()
     {
         $userId = (int)$this->request->getPost('user_id');
         if (!$userId) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'user_id wajib diisi']);
         }
-
         $user = $this->userModel->find($userId);
         if (!$user || $user['role'] !== 'admin') {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'User tidak ditemukan']);
         }
-
         $this->userModel->update($userId, [
             'is_active'   => true,
             'is_verified' => true,
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
-
         try {
             $email = service('notificationEmail');
             $email->onAdminApproved($userId);
         } catch (\Throwable $e) {
             log_message('error', 'Email onAdminApproved error (non-critical): ' . $e->getMessage());
         }
-
         return $this->response->setJSON(['success' => true, 'message' => 'Admin kafe berhasil diaktifkan']);
     }
-
     public function rejectAdmin()
     {
         $userId = (int)$this->request->getPost('user_id');
@@ -154,37 +127,30 @@ class SuperadminController extends BaseController
         if (!$userId) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'user_id wajib diisi']);
         }
-
         $user = $this->userModel->find($userId);
         if (!$user || $user['role'] !== 'admin') {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'User tidak ditemukan']);
         }
-
         try {
             $email = service('notificationEmail');
             $email->onAdminRejected($userId, $reason);
         } catch (\Throwable $e) {
             log_message('error', 'Email onAdminRejected error (non-critical): ' . $e->getMessage());
         }
-
         $this->userModel->delete($userId);
         return $this->response->setJSON(['success' => true, 'message' => 'Pendaftaran admin ditolak dan dihapus']);
     }
-
     public function getAllCafes()
     {
         $page   = $this->request->getGet('page') ?? 1;
         $limit  = 50;
         $offset = ($page - 1) * $limit;
-
         $cafes = $this->cafeModel->select('cafes.*, users.name as admin_name')
             ->join('users', 'cafes.admin_id = users.id', 'left')
             ->limit($limit, $offset)
             ->findAll();
-
         return $this->response->setJSON(['success' => true, 'data' => $cafes, 'page' => $page]);
     }
-
     public function getAvailableAdmins()
     {
         $db = \Config\Database::connect();
@@ -196,10 +162,8 @@ class SuperadminController extends BaseController
             ->orderBy('users.name', 'ASC')
             ->get()
             ->getResultArray();
-
         return $this->response->setJSON(['success' => true, 'data' => $admins]);
     }
-
     public function createCafe()
     {
         $logoFile = $this->request->getFile('logo');
@@ -222,22 +186,18 @@ class SuperadminController extends BaseController
         if ($hasLogo) {
             $rules['logo'] = 'uploaded[logo]|is_image[logo]|mime_in[logo,image/jpeg,image/png,image/webp]|max_size[logo,2048]';
         }
-
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
-
         $adminId   = (int)$this->request->getPost('admin_id');
         $adminUser = $this->userModel->find($adminId);
         if (!$adminUser || $adminUser['role'] !== 'admin') {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'User Admin tidak ditemukan']);
         }
-
         $existingCafe = $this->cafeModel->where('admin_id', $adminId)->first();
         if ($existingCafe) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Admin ini sudah memiliki kafe terdaftar']);
         }
-
         $logoPath = null;
         if ($hasLogo) {
             $extension = [
@@ -251,7 +211,6 @@ class SuperadminController extends BaseController
                     'message' => 'Format logo harus JPG, PNG, atau WebP.',
                 ]);
             }
-
             $uploadPath = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'cafe-logos';
             if (!is_dir($uploadPath) && !mkdir($uploadPath, 0755, true) && !is_dir($uploadPath)) {
                 log_message('error', 'Unable to create cafe logo upload directory: ' . $uploadPath);
@@ -260,7 +219,6 @@ class SuperadminController extends BaseController
                     'message' => 'Folder penyimpanan logo tidak dapat dibuat.',
                 ]);
             }
-
             $filename = bin2hex(random_bytes(16)) . '.' . $extension;
             try {
                 $logoFile->move($uploadPath, $filename);
@@ -273,7 +231,6 @@ class SuperadminController extends BaseController
             }
             $logoPath = 'uploads/cafe-logos/' . $filename;
         }
-
         $namaKafe = $this->request->getPost('nama_kafe');
         $slug     = url_title($namaKafe, '-', true);
         $originalSlug = $slug;
@@ -282,13 +239,10 @@ class SuperadminController extends BaseController
             $slug = $originalSlug . '-' . $count;
             $count++;
         }
-
         $isActiveNow = $this->request->getPost('is_active_now');
         $approved    = ($isActiveNow === '1' || $isActiveNow === 'on');
-
         $db = \Config\Database::connect();
         $db->transStart();
-
         try {
             $cafeData = [
                 'admin_id'           => $adminId,
@@ -310,14 +264,11 @@ class SuperadminController extends BaseController
                 'created_at'         => date('Y-m-d H:i:s'),
                 'updated_at'         => date('Y-m-d H:i:s'),
             ];
-
             if ($approved) {
                 $cafeData['verified_by'] = session()->get('user_id');
                 $cafeData['verified_at'] = date('Y-m-d H:i:s');
             }
-
             $cafeId = $this->cafeModel->insert($cafeData);
-
             if (!$cafeId) {
                 $db->transRollback();
                 log_message('error', 'Manual cafe creation failed while inserting cafe data');
@@ -332,7 +283,6 @@ class SuperadminController extends BaseController
                     'message' => 'Gagal menyimpan data kafe.',
                 ]);
             }
-
             if ($approved && $cafeId) {
                 $this->balanceModel->insert([
                     'cafe_id'           => $cafeId,
@@ -343,9 +293,7 @@ class SuperadminController extends BaseController
                     'updated_at'        => date('Y-m-d H:i:s'),
                 ]);
             }
-
             $db->transComplete();
-
             if ($db->transStatus()) {
                 if ($approved) {
                     $this->userModel->update($adminId, [
@@ -354,7 +302,6 @@ class SuperadminController extends BaseController
                         'updated_at' => date('Y-m-d H:i:s'),
                     ]);
                 }
-
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => $approved ? 'Kafe berhasil dibuat dan diaktifkan!' : 'Kafe berhasil dibuat dengan status pending.',
@@ -364,37 +311,30 @@ class SuperadminController extends BaseController
             $db->transRollback();
             log_message('error', 'Manual Cafe creation error: ' . $e->getMessage());
         }
-
         if ($logoPath && is_file(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath))) {
             unlink(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath));
         }
         return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Gagal membuat kafe']);
     }
-
     public function toggleCafeActive()
     {
         $cafeId        = (int)$this->request->getPost('cafe_id');
         $currentActive = (int)$this->request->getPost('current_active');
         $cafe          = $this->cafeModel->find($cafeId);
-
         if (!$cafe) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Kafe tidak ditemukan']);
         }
-
         $newActive = $currentActive ? false : true;
         $updated   = $this->cafeModel->update($cafeId, ['is_active' => $newActive, 'updated_at' => date('Y-m-d H:i:s')]);
-
         if (!$updated) {
             return $this->response->setJSON(['success' => false, 'message' => 'Gagal update database', 'errors' => $this->cafeModel->errors()]);
         }
-
         try {
             $email = service('notificationEmail');
             $email->onCafeStatusChanged($cafeId, $newActive);
         } catch (\Throwable $e) {
             log_message('error', 'Email onCafeStatusChanged error (non-critical): ' . $e->getMessage());
         }
-
         $updatedCafe = $this->cafeModel->find($cafeId);
         return $this->response->setJSON([
             'success'   => true,
@@ -402,11 +342,9 @@ class SuperadminController extends BaseController
             'is_active' => $updatedCafe['is_active'],
         ]);
     }
-
     // =========================================================================
     // WITHDRAWAL MANAGEMENT — Dua Tahap
     // =========================================================================
-
     /**
      * GET /superadmin/withdrawals — daftar withdrawal dengan filter status.
      */
@@ -415,23 +353,18 @@ class SuperadminController extends BaseController
         if (!$this->requireSuperadmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $status = $this->request->getGet('status') ?? '';
         $page   = max(1, (int)($this->request->getGet('page') ?? 1));
         $limit  = 50;
         $offset = ($page - 1) * $limit;
-
         // Validasi status
         $validStatuses = ['', 'pending', 'approved', 'processing', 'completed', 'rejected', 'failed', 'cancelled', 'paid'];
         if (!in_array($status, $validStatuses, true)) {
             $status = '';
         }
-
         $withdrawals = $this->withdrawalService->getAllWithdrawals($status ?: null, $limit, $offset);
-
         // Mask nomor rekening di listing
         $withdrawals = array_map(fn($w) => $this->maskAccountForListing($w), $withdrawals);
-
         return $this->response->setJSON([
             'success' => true,
             'data'    => $withdrawals,
@@ -440,7 +373,6 @@ class SuperadminController extends BaseController
             'status'  => $status,
         ]);
     }
-
     /**
      * GET /superadmin/withdrawals/{id} — detail withdrawal.
      * Nomor rekening tampil lengkap hanya untuk superadmin.
@@ -450,19 +382,15 @@ class SuperadminController extends BaseController
         if (!$this->requireSuperadmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $withdrawal = $this->withdrawalService->getWithdrawalDetail($withdrawalId);
         if (!$withdrawal) {
             return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Withdrawal tidak ditemukan']);
         }
-
         // Tambahkan info saldo cafe
         $balance = $this->balanceModel->getBalance($withdrawal['cafe_id']);
         $withdrawal['cafe_balance'] = $balance;
-
         return $this->response->setJSON(['success' => true, 'data' => $withdrawal]);
     }
-
     /**
      * GET /superadmin/withdrawals/pending — alias untuk backward compatibility.
      */
@@ -470,10 +398,8 @@ class SuperadminController extends BaseController
     {
         $withdrawals = $this->withdrawalService->getPendingWithdrawals();
         $withdrawals = array_map(fn($w) => $this->maskAccountForListing($w), $withdrawals);
-
         return $this->response->setJSON(['success' => true, 'data' => $withdrawals]);
     }
-
     /**
      * POST /superadmin/withdrawal/approve — setujui withdrawal (Tahap A).
      * Hanya mengubah status, tidak menyelesaikan transfer.
@@ -483,21 +409,16 @@ class SuperadminController extends BaseController
         if (!$this->requireSuperadmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $withdrawalId = (int)($this->request->getPost('withdrawal_id') ?? 0);
         if (!$withdrawalId) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Withdrawal ID required']);
         }
-
         $result = $this->withdrawalService->approveWithdrawal($withdrawalId, (int)session()->get('user_id'));
-
         if ($result['success']) {
             return $this->response->setJSON($result);
         }
-
         return $this->response->setStatusCode(400)->setJSON($result);
     }
-
     /**
      * POST /superadmin/withdrawal/reject — tolak withdrawal.
      */
@@ -506,29 +427,23 @@ class SuperadminController extends BaseController
         if (!$this->requireSuperadmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $rules = [
             'withdrawal_id' => 'required|integer',
             'reason'        => 'required|string|min_length[10]',
         ];
-
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
-
         $result = $this->withdrawalService->rejectWithdrawal(
             (int)$this->request->getPost('withdrawal_id'),
             (int)session()->get('user_id'),
             $this->request->getPost('reason')
         );
-
         if ($result['success']) {
             return $this->response->setJSON($result);
         }
-
         return $this->response->setStatusCode(400)->setJSON($result);
     }
-
     /**
      * POST /superadmin/withdrawal/process — tandai sedang diproses (Tahap B - mulai).
      */
@@ -537,26 +452,21 @@ class SuperadminController extends BaseController
         if (!$this->requireSuperadmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $withdrawalId = (int)($this->request->getPost('withdrawal_id') ?? 0);
         if (!$withdrawalId) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Withdrawal ID required']);
         }
-
         $notes  = $this->request->getPost('notes') ?? null;
         $result = $this->withdrawalService->markAsProcessing(
             $withdrawalId,
             (int)session()->get('user_id'),
             $notes
         );
-
         if ($result['success']) {
             return $this->response->setJSON($result);
         }
-
         return $this->response->setStatusCode(400)->setJSON($result);
     }
-
     /**
      * POST /superadmin/withdrawal/complete — catat transfer selesai (Tahap B - selesai).
      */
@@ -565,17 +475,14 @@ class SuperadminController extends BaseController
         if (!$this->requireSuperadmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $rules = [
             'withdrawal_id'      => 'required|integer',
             'transfer_reference' => 'required|string|min_length[3]|max_length[100]',
             'notes'              => 'permit_empty|string|max_length[500]',
         ];
-
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
-
         // Handle upload bukti transfer jika ada
         $transferProof = null;
         $proofFile     = $this->request->getFile('transfer_proof');
@@ -584,7 +491,6 @@ class SuperadminController extends BaseController
             $proofFile->move(WRITEPATH . 'uploads/transfer_proofs', $newName);
             $transferProof = 'uploads/transfer_proofs/' . $newName;
         }
-
         $result = $this->withdrawalService->completeWithdrawal(
             (int)$this->request->getPost('withdrawal_id'),
             (int)session()->get('user_id'),
@@ -592,14 +498,11 @@ class SuperadminController extends BaseController
             $transferProof,
             $this->request->getPost('notes') ?? null
         );
-
         if ($result['success']) {
             return $this->response->setJSON($result);
         }
-
         return $this->response->setStatusCode(400)->setJSON($result);
     }
-
     /**
      * POST /superadmin/withdrawal/fail — catat transfer gagal.
      */
@@ -608,29 +511,23 @@ class SuperadminController extends BaseController
         if (!$this->requireSuperadmin()) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Unauthorized']);
         }
-
         $rules = [
             'withdrawal_id'  => 'required|integer',
             'failure_reason' => 'required|string|min_length[5]',
         ];
-
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
-
         $result = $this->withdrawalService->failWithdrawal(
             (int)$this->request->getPost('withdrawal_id'),
             (int)session()->get('user_id'),
             $this->request->getPost('failure_reason')
         );
-
         if ($result['success']) {
             return $this->response->setJSON($result);
         }
-
         return $this->response->setStatusCode(400)->setJSON($result);
     }
-
     /**
      * @deprecated Gunakan completeWithdrawal() sesuai alur baru.
      */
@@ -639,19 +536,15 @@ class SuperadminController extends BaseController
         log_message('warning', 'SuperadminController::markWithdrawalPaid() deprecated. Use completeWithdrawal().');
         return $this->completeWithdrawal();
     }
-
     // =========================================================================
     // TRANSACTIONS
     // =========================================================================
-
     public function getAllTransactions()
     {
         $page   = $this->request->getGet('page') ?? 1;
         $limit  = 50;
         $offset = ($page - 1) * $limit;
-
         $db = \Config\Database::connect();
-
         $payments = $db->table('payments')
             ->select('payments.*, cafes.nama_kafe, song_requests.nominal')
             ->join('cafes', 'payments.cafe_id = cafes.id', 'left')
@@ -660,14 +553,11 @@ class SuperadminController extends BaseController
             ->limit($limit, $offset)
             ->get()
             ->getResultArray();
-
         return $this->response->setJSON(['success' => true, 'data' => $payments, 'page' => $page]);
     }
-
     // =========================================================================
     // HELPER
     // =========================================================================
-
     /**
      * Masking nomor rekening untuk tampilan listing.
      * Nomor rekening lengkap hanya tersedia di endpoint detail.

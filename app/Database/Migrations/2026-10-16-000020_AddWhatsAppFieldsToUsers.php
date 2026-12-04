@@ -1,9 +1,6 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
-
 /**
  * Tambah kolom WhatsApp ke tabel users:
  * - phone_wa: nomor WA admin (untuk notifikasi withdrawal)
@@ -31,7 +28,6 @@ class AddWhatsAppFieldsToUsers extends Migration
             ],
         ]);
     }
-
     public function down()
     {
         $this->forge->dropColumn('users', ['phone_wa', 'wa_notif_enabled']);

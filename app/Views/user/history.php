@@ -1,12 +1,9 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
 <link href="<?= base_url('assets/css/pages/user-history.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
-
 <div class="container-lg py-5">
     <div class="history-card shadow">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -17,7 +14,6 @@
                 <i class="fas fa-arrow-left me-2"></i>Kembali
             </a>
         </div>
-
         <?php if (empty($requests)): ?>
             <div class="empty-state">
                 <i class="fas fa-music"></i>
@@ -119,5 +115,4 @@
         <?php endif; ?>
     </div>
 </div>
-
 <?= $this->endSection() ?>

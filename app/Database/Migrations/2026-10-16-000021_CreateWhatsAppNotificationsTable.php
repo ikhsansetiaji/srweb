@@ -1,10 +1,7 @@
 <?php
-
 namespace App\Database\Migrations;
-
 use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\RawSql;
-
 /**
  * Tabel notifikasi WhatsApp.
  *
@@ -108,18 +105,14 @@ class CreateWhatsAppNotificationsTable extends Migration
                 'null' => true,
             ],
         ]);
-
         $this->forge->addKey('id', true);
         $this->forge->createTable('whatsapp_notifications');
-
         // Unique constraint untuk idempotensi (PALING PENTING)
         $this->db->query('CREATE UNIQUE INDEX uq_wa_idempotency ON whatsapp_notifications(idempotency_key)');
-
         // Index untuk query retry worker
         $this->db->query('CREATE INDEX idx_wa_notif_status ON whatsapp_notifications(status, attempt_count)');
         $this->db->query('CREATE INDEX idx_wa_notif_event ON whatsapp_notifications(event_type, entity_id)');
     }
-
     public function down()
     {
         $this->forge->dropTable('whatsapp_notifications');
