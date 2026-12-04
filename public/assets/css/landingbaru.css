@@ -1,24 +1,19 @@
 /* ============================================
    Global Styles
    ============================================ */
-
 * {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
-
 h1, h2, h3, h4, h5, h6, .navbar-brand {
     font-family: 'Poppins', sans-serif;
 }
-
 body {
     overflow-x: hidden;
     scroll-behavior: smooth;
 }
-
 html {
     scroll-behavior: smooth;
 }
-
 :root {
     --primary: #2F9B45;
     --primary-dark: #247B37;
@@ -26,31 +21,25 @@ html {
     --dark: #2B1B13;
     --light: #EFE4D2;
 }
-
 /* ============================================
    Hero Section Styles
    ============================================ */
-
 .hero-section {
     min-height: 100vh;
     background:
         radial-gradient(circle at top left,
             rgba(47, 155, 69, .15),
             transparent 35%),
-
         radial-gradient(circle at bottom right,
             rgba(47, 155, 69, .12),
             transparent 30%),
-
         #EFE4D2;
-
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 }
-
 .hero-section::before {
     content: '';
     position: absolute;
@@ -62,24 +51,20 @@ html {
     border-radius: 50%;
     pointer-events: none;
 }
-
 .hero-content {
     z-index: 2;
     animation: slideInLeft 0.8s ease-out;
 }
-
 @keyframes slideInLeft {
     from {
         opacity: 0;
         transform: translateX(-50px);
     }
-
     to {
         opacity: 1;
         transform: translateX(0);
     }
 }
-
 .hero-title {
     font-size: clamp(3rem, 7vw, 5.8rem);
     font-weight: 800;
@@ -88,12 +73,10 @@ html {
     text-align: center;
     margin: 0 auto 24px auto;
 }
-
 .hero-title span {
     display: block;
     color: #2F9B45;
 }
-
 .hero-center {
     max-width: 900px;
     margin: auto;
@@ -101,16 +84,13 @@ html {
     position: relative;
     z-index: 10;
 }
-
 /* ============================================
    Typewriter Effect
    ============================================ */
-
 .typewriter-container {
     margin-bottom: 2rem;
     min-height: 50px;
 }
-
 .typewriter-text {
     color: #2F9B45;
     font-weight: 600;
@@ -120,13 +100,11 @@ html {
     margin: 0;
     line-height: 1.8;
 }
-
 .typewriter {
     display: inline;
     word-wrap: break-word;
     white-space: pre-wrap;
 }
-
 .cursor {
     display: inline-block;
     width: 3px;
@@ -136,23 +114,19 @@ html {
     animation: blink 0.7s infinite;
     vertical-align: middle;
 }
-
 @keyframes blink {
-
     0%,
     49%,
     100% {
         background-color: #2F9B45;
         opacity: 1;
     }
-
     50%,
     99% {
         background-color: #2F9B45;
         opacity: 0;
     }
 }
-
 .hero-cta {
     display: flex;
     justify-content: center;
@@ -160,25 +134,21 @@ html {
     flex-wrap: wrap;
     margin-top: 30px;
 }
-
 .hero-cta .btn {
     padding: 12px 32px;
     font-size: 1.1rem;
     border-radius: 50px;
     transition: all 0.3s ease;
 }
-
 .hero-cta .btn-danger:hover {
     transform: translateY(-3px);
     box-shadow: 0 10px 25px rgba(47, 155, 69, 0.4);
 }
-
 .hero-cta .btn-outline-light:hover {
     background-color: rgba(51, 51, 51, 0.1);
     transform: translateY(-3px);
     box-shadow: 0 10px 25px rgba(51, 51, 51, 0.1);
 }
-
 .btn-primary-custom {
     background: #2F9B45;
     color: white;
@@ -187,12 +157,10 @@ html {
     text-decoration: none;
     font-weight: 600;
 }
-
 .btn-primary-custom:hover {
     transform: translateY(-3px);
     background: #247B37;
 }
-
 .btn-secondary-custom {
     background: white;
     color: #2B1B13;
@@ -201,109 +169,89 @@ html {
     text-decoration: none;
     border: 1px solid rgba(0, 0, 0, .08);
 }
-
 .music-float {
     position: absolute;
     color: rgba(47, 155, 69, .12);
     pointer-events: none;
     animation: floatMusic 12s linear infinite;
 }
-
 .music-float i {
     font-size: 80px;
 }
-
 .music-1 {
     top: 10%;
     left: 8%;
 }
-
 .music-2 {
     top: 20%;
     right: 10%;
 }
-
 .music-3 {
     bottom: 15%;
     left: 15%;
 }
-
 .music-4 {
     bottom: 25%;
     right: 20%;
 }
-
 .music-5 {
     top: 50%;
     right: 5%;
 }
-
 @keyframes floatMusic {
     0% {
         transform:
             translateY(0px) rotate(0deg);
     }
-
     50% {
         transform:
             translateY(-25px) rotate(8deg);
     }
-
     100% {
         transform:
             translateY(0px) rotate(0deg);
     }
 }
-
 @keyframes slideInRight {
     from {
         opacity: 0;
         transform: translateX(50px);
     }
-
     to {
         opacity: 1;
         transform: translateX(0);
     }
 }
-
 @keyframes pulse {
-
     0%,
     100% {
         transform: scale(1);
         box-shadow: 0 15px 50px rgba(47, 155, 69, 0.5);
     }
-
     50% {
         transform: scale(1.05);
         box-shadow: 0 20px 70px rgba(47, 155, 69, 0.7);
     }
 }
-
 /* ============================================
    How It Works Section
    ============================================ */
-
 /*cara kerja*/
 .how-section {
     padding: 120px 0;
     background: #F8F3EA;
 }
-
 .how-title {
     font-size: 3rem;
     font-weight: 800;
     color: #2B1B13;
     margin-bottom: 16px;
 }
-
 .how-desc {
     color: #666;
     max-width: 600px;
     margin: auto;
 }
-
 .how-grid {
     display: flex;
     align-items: center;
@@ -311,7 +259,6 @@ html {
     gap: 30px;
     flex-wrap: wrap;
 }
-
 .how-card {
     width: 300px;
     background: white;
@@ -322,80 +269,66 @@ html {
     box-shadow:
         0 10px 30px rgba(0, 0, 0, .05);
 }
-
 .how-card:hover {
     transform: translateY(-8px);
     box-shadow:
         0 20px 40px rgba(47, 155, 69, .12);
 }
-
 .how-card i {
     font-size: 42px;
     color: #2F9B45;
     margin-bottom: 20px;
 }
-
 .how-number {
     color: #2F9B45;
     font-weight: 700;
     margin-bottom: 20px;
     letter-spacing: 2px;
 }
-
 .how-arrow {
     font-size: 40px;
     color: #2F9B45;
     font-weight: 700;
 }
-
 @media (max-width: 768px) {
     .how-grid {
         flex-direction: column;
     }
-
     .how-card {
         width: 100%;
         max-width: 420px;
     }
-
     .how-arrow {
         transform: rotate(90deg);
         font-size: 30px;
     }
 }
-
 /* ============================================
    Features Section
    ============================================ */
-
 .features {
     padding: 120px 0;
     background:
         radial-gradient(circle at top left,
             rgba(47, 155, 69, .15),
             transparent 35%),
-
         radial-gradient(circle at bottom right,
             rgba(47, 155, 69, .12),
             transparent 30%),
-
         #EFE4D2;
     position: relative;
     overflow: hidden;
 }
-
 .features h2 {
     color: #2B1B13;
     font-weight: 800;
     margin-bottom: 16px;
 }
-
 .features .text-muted {
     color: #6B6F75 !important;
     max-width: 650px;
     margin: auto;
 }
-
 .feature-grid {
     display: grid;
     grid-template-columns:
@@ -403,7 +336,6 @@ html {
     gap: 24px;
     margin-top: 60px;
 }
-
 .feature-box {
     background: #FFFFFF;
     border: 1px solid rgba(47, 155, 69, .08);
@@ -413,7 +345,6 @@ html {
     box-shadow:
         0 8px 30px rgba(0, 0, 0, .04);
 }
-
 .feature-box:hover {
     transform:
         translateY(-10px);
@@ -421,7 +352,6 @@ html {
     box-shadow:
         0 20px 45px rgba(47, 155, 69, .15);
 }
-
 .feature-emoji {
     width: 72px;
     height: 72px;
@@ -436,27 +366,22 @@ html {
             rgba(47, 155, 69, .05));
     margin-bottom: 24px;
 }
-
 .feature-box h4 {
     color: #2B1B13;
     font-weight: 700;
     margin-bottom: 14px;
     line-height: 1.4;
 }
-
 .feature-box p {
     color: #6B6F75;
     line-height: 1.8;
     margin-bottom: 0;
 }
-
 @media(max-width:768px) {
     .feature-grid {
         grid-template-columns: 1fr;
     }
-
 }
-
 /* ============================================
    partner section
    ============================================ */
@@ -464,7 +389,6 @@ html {
     padding: 120px 0;
     background: #fff;
 }
-
 .partner-grid {
     display: grid;
     grid-template-columns:
@@ -472,7 +396,6 @@ html {
     gap: 24px;
     margin-top: 50px;
 }
-
 .partner-card {
     background: #EFE4D2;
     border-radius: 24px;
@@ -481,26 +404,21 @@ html {
     transition: .3s;
     border: 1px solid rgba(47, 155, 69, .08);
 }
-
 .partner-card:hover {
     transform: translateY(-6px);
     border-color: #2F9B45;
 }
-
 .partner-card h5 {
     color: #2B1B13;
     font-weight: 700;
     margin-bottom: 8px;
 }
-
 .partner-card span {
     color: #777;
 }
-
 /* =========================
    TABLET
 ========================= */
-
 @media (max-width: 992px) {
     .partner-grid {
         grid-template-columns:
@@ -508,45 +426,35 @@ html {
         gap: 20px;
     }
 }
-
 /* =========================
    MOBILE
 ========================= */
-
 @media (max-width: 768px) {
     .partner-section {
         padding: 80px 0;
     }
-
     .partner-grid {
         grid-template-columns: 1fr;
         gap: 16px;
     }
-
     .partner-card {
         padding: 24px;
     }
-
     .partner-card h5 {
         font-size: 1.1rem;
     }
-
 }
-
 /* ============================================
    FAQ Section
    ============================================ */
-
 .faq-section {
     padding: 120px 0;
     background: #EFE4D2;
 }
-
 .faq-wrapper {
     max-width: 850px;
     margin: auto;
 }
-
 .accordion-item {
     border: none;
     border-radius: 20px !important;
@@ -555,11 +463,9 @@ html {
     box-shadow:
         0 8px 25px rgba(0, 0, 0, .04);
 }
-
 .accordion-item:hover {
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
-
 .accordion-button {
     padding: 24px 28px;
     font-weight: 600;
@@ -567,97 +473,79 @@ html {
     color: #2B1B13;
     background: #fff;
 }
-
 .accordion-button:not(.collapsed) {
     background: #fff;
     color: #2F9B45;
     box-shadow: none;
 }
-
 .accordion-body {
     padding: 0 28px 28px;
     color: #666;
     line-height: 1.8;
 }
-
 .accordion-button:focus {
     box-shadow: none;
 }
-
 @media(max-width:768px) {
     .faq-section {
         padding: 80px 0;
     }
-
     .accordion-button {
         padding: 20px;
     }
-
     .accordion-body {
         padding: 0 20px 20px;
     }
 }
-
 /* ======================================
 CTA SECTION
 ====================================== */
-
 .cta-section {
     padding: 120px 0;
     background: #FFFFFF;
 }
-
 .cta-card {
     background:
         radial-gradient(circle at top right,
             rgba(47, 155, 69, .18),
             transparent 35%),
-
         radial-gradient(circle at bottom left,
             rgba(47, 155, 69, .12),
             transparent 30%),
-
         #2B1B13;
-
     border-radius: 36px;
     padding: 80px 40px;
     text-align: center;
     overflow: hidden;
     position: relative;
 }
-
 .cta-content {
     max-width: 720px;
     margin: auto;
 }
-
 .cta-emoji {
     font-size: 4rem;
     display: block;
     margin-bottom: 20px;
 }
-
 .cta-card h2 {
     color: white;
     font-size: clamp(2.2rem, 5vw, 4rem);
     font-weight: 800;
     margin-bottom: 20px;
 }
-
 .cta-card p {
     color: rgba(255, 255, 255, .75);
     font-size: 1.15rem;
     line-height: 1.8;
     margin-bottom: 40px;
 }
-
 .cta-buttons {
     display: flex;
     justify-content: center;
     gap: 16px;
     flex-wrap: wrap;
 }
-
 .btn-cta-primary {
     background: #2F9B45;
     color: white;
@@ -667,111 +555,89 @@ CTA SECTION
     font-weight: 600;
     transition: .3s;
 }
-
 .btn-cta-primary:hover {
     background: #247B37;
     transform: translateY(-3px);
     color: white;
 }
-
 @media (max-width:768px) {
     .cta-section {
         padding: 80px 0;
     }
-
     .cta-card {
         padding: 60px 24px;
     }
 }
-
 /* ============================================
    Responsive Design
    ============================================ */
-
 @media (max-width: 992px) {
     .hero-section {
         min-height: 80vh;
     }
-
     .hero-title {
         font-size: 2.5rem;
     }
-
     .typewriter-text {
         font-size: 1.1rem;
     }
 }
-
 @media (max-width: 768px) {
     .hero-cta .btn {
         padding: 10px 20px;
         font-size: 0.95rem;
     }
-
     .hero-cta {
         display: flex;
         flex-direction: column;
         gap: 10px;
     }
-
     .hero-cta .btn {
         width: 100%;
     }
-
     .feature-icon {
         width: 55px;
         height: 55px;
         font-size: 24px;
     }
-
     .stat-number {
         font-size: 2.5rem;
     }
 }
-
 @media (max-width: 576px) {
     .hero-title {
         font-size: 1.5rem;
     }
-
     .hero-subtitle {
         font-size: 0.9rem;
     }
-
     .typewriter-text {
         font-size: 0.95rem;
         min-height: 35px;
     }
-
     .typewriter-container {
         min-height: 45px;
     }
-
     .cursor {
         width: 2px;
     }
 }
-
 @media (max-width: 575.98px) {
     .hero-section {
         min-height: auto;
         padding: 64px 0;
     }
-
     .hero-center {
         padding: 0 4px;
     }
-
     .hero-cta {
         gap: 10px;
         margin-top: 22px;
     }
-
     .hero-cta .btn {
         width: 100%;
         margin-left: 0 !important;
     }
-
     .how-section,
     .features,
     .partner-section,
@@ -780,38 +646,31 @@ CTA SECTION
         padding-top: 64px;
         padding-bottom: 64px;
     }
-
     .how-title {
         font-size: 2rem;
     }
-
     .how-card,
     .feature-box,
     .partner-card {
         padding: 24px;
         border-radius: 18px;
     }
-
     .feature-grid,
     .partner-grid {
         margin-top: 32px;
     }
-
     .cta-card {
         padding: 40px 20px;
         border-radius: 24px;
     }
-
     .cta-card p {
         font-size: 1rem;
         margin-bottom: 28px;
     }
 }
-
 /* ============================================
    Navbar Styles
    ============================================ */
-
 .navbar {
     background: rgba(239, 228, 210, 0.85);
     backdrop-filter: blur(14px);
@@ -819,46 +678,37 @@ CTA SECTION
     border-bottom: 1px solid rgba(47, 155, 69, 0.08);
     transition: all 0.3s ease;
 }
-
 .navbar-brand {
     color: #2B1B13 !important;
     font-weight: 700;
     letter-spacing: -0.5px;
 }
-
 .navbar-brand:hover {
     transform: scale(1.05);
 }
-
 .navbar-brand i {
     color: #2F9B45;
 }
-
 .nav-link {
     color: #2B1B13 !important;
     font-weight: 500;
     position: relative;
 }
-
 .nav-link:hover {
     color: #2F9B45 !important;
 }
-
 .nav-item .btn-danger {
     background: linear-gradient(135deg, #2F9B45 0%, #247B37 100%);
     border: none;
 }
-
 .nav-item .btn-danger:hover {
     background: linear-gradient(135deg, #247B37 0%, #247B37 100%);
 }
-
 /*tambahan*/
 .navbar.scrolled {
     background: rgba(239, 228, 210, 0.95);
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
 }
-
 .nav-link::after {
     content: '';
     position: absolute;
@@ -869,34 +719,27 @@ CTA SECTION
     background: #2F9B45;
     transition: 0.3s;
 }
-
 .nav-link:hover::after {
     width: 100%;
 }
-
 /* ============================================
    Footer Styles
    ============================================ */
-
 .footer {
     margin-top: 120px;
     background:
         radial-gradient(circle at top left,
             rgba(47, 155, 69, .15),
             transparent 30%),
-
         radial-gradient(circle at bottom right,
             rgba(47, 155, 69, .10),
             transparent 35%),
-
         #2B1B13;
-
     color: white;
     position: relative;
     overflow: hidden;
     padding: 80px 0 30px;
 }
-
 .footer::before {
     content: "";
     position: absolute;
@@ -910,46 +753,38 @@ CTA SECTION
             rgba(47, 155, 69, .5),
             transparent);
 }
-
 .footer-brand h4 {
     font-weight: 800;
     color: #EFE4D2;
     margin-bottom: 16px;
 }
-
 .footer-brand p {
     color: rgba(255, 255, 255, .7);
     line-height: 1.8;
 }
-
 .footer h6 {
     color: #fff;
     font-weight: 700;
     margin-bottom: 20px;
 }
-
 .footer-links {
     list-style: none;
     padding: 0;
     margin: 0;
 }
-
 .footer-links li {
     margin-bottom: 12px;
     color: rgba(255, 255, 255, .7);
 }
-
 .footer-links a {
     color: rgba(255, 255, 255, .7);
     text-decoration: none;
     transition: .3s
 }
-
 .footer-links a:hover {
     color: #2F9B45;
     padding-left: 4px;
 }
-
 .footer-bottom {
     margin-top: 50px;
     padding-top: 25px;
@@ -957,35 +792,24 @@ CTA SECTION
         1px solid rgba(255, 255, 255, .08);
     text-align: center;
 }
-
 .footer-bottom p {
     margin: 0;
     color: rgba(255, 255, 255, .6);
-
 }
-
 @media (max-width:768px) {
     .footer {
-
         padding: 60px 0 25px;
     }
-
     .footer-brand {
-
         text-align: center;
     }
-
     .footer h6 {
-
         margin-top: 10px;
     }
-
 }
-
 /* ============================================
    Scroll Animations
    ============================================ */
-
 @media (prefers-reduced-motion: no-preference) {
     html {
         scroll-behavior: smooth;

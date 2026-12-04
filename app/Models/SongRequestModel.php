@@ -1,10 +1,7 @@
 <?php
-
 namespace App\Models;
-
 use App\Services\AggregateQueueService;
 use CodeIgniter\Model;
-
 class SongRequestModel extends Model
 {
     protected $table = 'song_requests';
@@ -14,7 +11,6 @@ class SongRequestModel extends Model
     protected $useSoftDeletes = false;
     protected $allowedFields = ['user_id', 'guest_name', 'phone_wa', 'wa_consent', 'wa_consent_at', 'cafe_id', 'song_id', 'nominal', 'queue_type', 'status', 'requested_at', 'played_at'];
     protected $useTimestamps = false;
-
     protected $validationRules = [
         'cafe_id' => 'required|integer',
         'song_id' => 'required|integer',
@@ -22,14 +18,12 @@ class SongRequestModel extends Model
         'queue_type' => 'required|in_list[priority,fifo]',
         'guest_name' => 'permit_empty|string|max_length[100]',
     ];
-
     /**
      * Create song request dengan security
      *
      * @param array $data
      * @return int|false
      */
-
     /**
      * Get song request lengkap dengan info lagu dan cafe
      */
@@ -40,11 +34,9 @@ class SongRequestModel extends Model
             ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
             ->find($requestId);
     }
-
     public function createRequest(array $data)
     {
         $data['guest_name'] = empty($data['guest_name']) ? 'Anonim' : $data['guest_name'];
-
         // Normalisasi field WhatsApp (opsional)
         if (!empty($data['phone_wa']) && !empty($data['wa_consent'])) {
             $data['wa_consent']    = true;
@@ -55,7 +47,6 @@ class SongRequestModel extends Model
             $data['wa_consent']    = false;
             $data['wa_consent_at'] = null;
         }
-
         // Priority harus bayar dulu — status pending_payment sampai Midtrans konfirmasi
         $queueType = $data['queue_type'] ?? 'fifo';
         if (empty($queueType)) {
@@ -64,14 +55,11 @@ class SongRequestModel extends Model
         $data['queue_type'] = $queueType;
         $data['status'] = ($queueType === 'priority') ? 'pending_payment' : 'waiting';
         $data['requested_at'] = date('Y-m-d H:i:s');
-
         if ($this->insert($data)) {
             return $this->insertID;
         }
-
         return false;
     }
-
     /**
      * Get next song untuk diputar (QUEUE ALGORITHM)
      * Priority:
@@ -98,7 +86,6 @@ class SongRequestModel extends Model
         $cafe = $cafeModel->find($cafeId);
         $aggregateEnabled = !empty($cafe)
             && AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false);
-
         if ($aggregateEnabled) {
             $aggRequest = $this->getAggregatedNextSong($cafeId);
             if ($aggRequest) {
@@ -106,7 +93,6 @@ class SongRequestModel extends Model
             }
             // lanjut ke fallback jika tidak ada
         }
-
         // Fallback ke behavior lama: priority berdasarkan nominal tunggal
         $prioritySong = $this->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail, songs.spotify_url, songs.preview_url, songs.api_song_id')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
@@ -116,11 +102,9 @@ class SongRequestModel extends Model
             ->orderBy('song_requests.nominal', 'DESC')
             ->orderBy('song_requests.requested_at', 'ASC')
             ->first();
-
         if ($prioritySong) {
             return $prioritySong;
         }
-
         // Jika tidak ada priority, ambil FIFO
         return $this->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail, songs.spotify_url, songs.preview_url, songs.api_song_id')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
@@ -130,7 +114,6 @@ class SongRequestModel extends Model
             ->orderBy('song_requests.requested_at', 'ASC')
             ->first();
     }
-
     /**
      * Hitung agregasi dan kembalikan request pertama untuk song terpilih
      *
@@ -141,7 +124,6 @@ class SongRequestModel extends Model
     {
         return (new AggregateQueueService())->getNextSong($cafeId);
     }
-
     /**
      * Start playing song
      *
@@ -155,7 +137,6 @@ class SongRequestModel extends Model
             'played_at' => date('Y-m-d H:i:s'),
         ]);
     }
-
     /**
      * Mark song as done
      *
@@ -168,7 +149,6 @@ class SongRequestModel extends Model
             'status' => 'done',
         ]);
     }
-
     /**
      * Cancel song request
      *
@@ -181,7 +161,6 @@ class SongRequestModel extends Model
             'status' => 'cancelled',
         ]);
     }
-
     /**
      * Get requests untuk cafe dengan pagination.
      *
@@ -199,7 +178,6 @@ class SongRequestModel extends Model
             ->limit($limit, $offset)
             ->findAll();
     }
-
     /**
      * Get requests untuk cafe dengan filter dan pagination (untuk halaman riwayat lengkap).
      *
@@ -224,7 +202,6 @@ class SongRequestModel extends Model
         $q = $this->select('song_requests.*, songs.title, songs.artist, songs.duration, songs.thumbnail')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
             ->where('song_requests.cafe_id', $cafeId);
-
         if ($status) {
             $q = $q->where('song_requests.status', $status);
         }
@@ -241,12 +218,10 @@ class SongRequestModel extends Model
                    ->orLike('song_requests.guest_name', $search)
                    ->groupEnd();
         }
-
         return $q->orderBy('song_requests.requested_at', 'DESC')
                  ->limit($limit, $offset)
                  ->findAll();
     }
-
     /**
      * Count requests cafe dengan filter (untuk pagination).
      */
@@ -271,7 +246,6 @@ class SongRequestModel extends Model
         }
         return $q->countAllResults();
     }
-
     /**
      * Get user requests history
      *
@@ -290,7 +264,6 @@ class SongRequestModel extends Model
             ->limit($limit)
             ->findAll();
     }
-
     /**
      * Count waiting requests in cafe
      *
@@ -303,7 +276,6 @@ class SongRequestModel extends Model
             ->where('status', 'waiting')
             ->countAllResults();
     }
-
     /**
      * Get currently playing song in cafe
      *
@@ -318,7 +290,6 @@ class SongRequestModel extends Model
             ->where('song_requests.status', 'playing')
             ->first();
     }
-
     /**
      * Update status request
      *
@@ -329,11 +300,9 @@ class SongRequestModel extends Model
     public function updateStatus(int $requestId, string $status): bool
     {
         $updateData = ['status' => $status];
-
         if ($status === 'playing') {
             $updateData['played_at'] = date('Y-m-d H:i:s');
         }
-
         return $this->update($requestId, $updateData);
     }
 }

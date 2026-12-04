@@ -1,0 +1,54 @@
+    .coffee-dashboard-card {
+        background: linear-gradient(135deg, #2c1b12 0%, #1e110a 100%);
+        border: 1px solid rgba(230, 194, 128, 0.15);
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        padding: 40px;
+        text-align: center;
+        color: #F5EBE6;
+        position: relative;
+        overflow: hidden;
+    }
+    .coffee-dashboard-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(230,194,128,0.05) 0%, transparent 60%);
+        pointer-events: none;
+    }
+    .coffee-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        background: rgba(230, 194, 128, 0.1);
+        border: 2px dashed #e6c280;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        font-size: 2.2rem;
+        color: #E6C280;
+        animation: steam 3s ease-in-out infinite alternate;
+    }
+    @keyframes steam {
+        0% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 2px rgba(230,194,128,0.2)); }
+        100% { transform: translateY(-5px) scale(1.05); filter: drop-shadow(0 5px 8px rgba(230,194,128,0.4)); }
+    }
+    .coffee-dashboard-title {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 700;
+        color: #E6C280;
+        font-size: 1.8rem;
+        margin-bottom: 16px;
+    }
+    .coffee-dashboard-lead {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.05rem;
+        opacity: 0.9;
+        line-height: 1.6;
+        max-width: 500px;
+        margin: 0 auto 30px;
+    }

@@ -1,212 +1,11 @@
 <?= $this->extend('layout/app') ?>
-
 <?= $this->section('css') ?>
-<style>
-    .request-hero-banner {
-        background: #FFFFFF;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-lg);
-        padding: 24px 28px;
-        margin-bottom: 24px;
-        box-shadow: var(--shadow-sm);
-    }
-
-    .cafe-live-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(16, 185, 129, 0.1);
-        color: #059669;
-        font-weight: 600;
-        font-size: 0.75rem;
-        padding: 4px 10px;
-        border-radius: var(--radius-pill);
-        border: 1px solid rgba(16, 185, 129, 0.2);
-    }
-
-    .cafe-live-tag .dot {
-        width: 7px;
-        height: 7px;
-        background-color: #10B981;
-        border-radius: 50%;
-        animation: pulseLive 1.8s infinite;
-    }
-
-    @keyframes pulseLive {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.4); opacity: 0.5; }
-    }
-
-    .search-input-wrapper {
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-
-    .search-input-wrapper .search-icon {
-        position: absolute;
-        left: 18px;
-        color: var(--accent-green);
-        font-size: 1.15rem;
-        pointer-events: none;
-    }
-
-    .search-input-wrapper .form-control {
-        padding-left: 50px;
-        padding-right: 45px;
-        height: 56px;
-        font-size: 1rem;
-        border-radius: 14px;
-        border: 1.5px solid rgba(47, 155, 69, 0.2);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
-    }
-
-    .search-input-wrapper .search-spinner {
-        position: absolute;
-        right: 18px;
-        color: var(--accent-green);
-        display: none;
-    }
-
-    .song-result-item {
-        background: #FFFFFF;
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        padding: 12px 16px;
-        margin-bottom: 8px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        text-align: left;
-        width: 100%;
-    }
-
-    .song-result-item:hover {
-        background: var(--bg-cream-light);
-        border-color: var(--accent-green);
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(47, 155, 69, 0.1);
-    }
-
-    .song-result-thumb {
-        width: 52px;
-        height: 52px;
-        border-radius: 8px;
-        object-fit: cover;
-        flex-shrink: 0;
-        background: #eee;
-    }
-
-    .selected-song-card {
-        background: linear-gradient(135deg, rgba(47, 155, 69, 0.04) 0%, rgba(239, 228, 210, 0.6) 100%);
-        border: 2px solid var(--accent-green);
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: 0 6px 20px rgba(47, 155, 69, 0.08);
-    }
-
-    /* Queue Type Selection Cards */
-    .queue-card-option {
-        border: 2px solid var(--border-subtle);
-        border-radius: 14px;
-        padding: 18px;
-        cursor: pointer;
-        transition: all 0.25s ease;
-        background: #FFFFFF;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-    .queue-card-option:hover {
-        border-color: rgba(47, 155, 69, 0.4);
-        background: var(--bg-cream-light);
-    }
-
-    .queue-radio-input:checked + .queue-card-option {
-        border-color: var(--accent-green);
-        background: var(--bg-cream-light);
-        box-shadow: 0 6px 20px rgba(47, 155, 69, 0.12);
-    }
-
-    .nominal-btn-pill {
-        border: 1.5px solid rgba(47, 155, 69, 0.25);
-        background: #FFFFFF;
-        color: var(--text-dark);
-        font-weight: 600;
-        font-size: 0.88rem;
-        padding: 9px 18px;
-        border-radius: var(--radius-pill);
-        transition: all 0.2s ease;
-    }
-
-    .nominal-btn-pill:hover, .nominal-btn-pill.active {
-        background: var(--accent-green);
-        border-color: var(--accent-green);
-        color: #FFFFFF;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px var(--accent-green-shadow);
-    }
-
-    .empty-state-box {
-        text-align: center;
-        padding: 36px 20px;
-        color: var(--text-muted);
-    }
-
-    .empty-state-icon {
-        font-size: 2.5rem;
-        color: var(--accent-green);
-        opacity: 0.5;
-        margin-bottom: 12px;
-    }
-
-    @media (max-width: 575.98px) {
-        .song-request-page {
-            padding-top: 16px !important;
-            padding-bottom: 24px !important;
-        }
-        .song-request-page .request-hero-banner {
-            padding: 18px 16px;
-            margin-bottom: 16px;
-        }
-        .song-request-page .request-hero-banner h3 {
-            font-size: 1.15rem;
-            overflow-wrap: anywhere;
-        }
-        .song-request-page .card-body {
-            padding: 16px !important;
-        }
-        .song-request-page .song-result-item {
-            padding: 10px;
-            gap: 10px;
-        }
-        .song-request-page .song-result-item .btn {
-            padding: 6px 10px !important;
-        }
-        .song-request-page .selected-song-card {
-            padding: 14px;
-        }
-        .song-request-page .selected-song-card > .d-flex:first-child {
-            align-items: flex-start !important;
-            gap: 8px;
-        }
-        .song-request-page .nominal-btn-pill {
-            padding: 8px 12px;
-        }
-    }
-</style>
+<link href="<?= base_url('assets/css/pages/song-request.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
-
 <div class="container-lg py-4 py-md-5 song-request-page">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-
             <!-- Back navigation & Cafe Banner -->
             <div class="request-hero-banner">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -241,7 +40,6 @@
                         </span>
                     </div>
                 </div>
-
                 <?php if (!empty($currently_playing)): ?>
                     <div class="mt-3 pt-3 border-top d-flex align-items-center gap-3">
                         <span class="badge badge-coral px-3 py-2 flex-shrink-0">
@@ -254,7 +52,6 @@
                     </div>
                 <?php endif; ?>
             </div>
-
             <!-- STEP 1: Search Song Card -->
             <div class="card shadow-sm border-0 mb-4" id="searchCard">
                 <div class="card-body p-4">
@@ -265,7 +62,6 @@
                         </div>
                         <small class="text-muted"><i class="fab fa-spotify text-success me-1"></i>Katalog Spotify</small>
                     </div>
-
                     <div class="search-input-wrapper mb-3">
                         <i class="fas fa-search search-icon"></i>
                         <input type="text" class="form-control" id="songSearch" placeholder="Ketik judul lagu atau nama penyanyi..." autocomplete="off">
@@ -273,7 +69,6 @@
                             <span class="visually-hidden">Loading...</span>
                         </div>
                     </div>
-
                     <!-- Song Results List -->
                     <div id="songList" style="max-height: 420px; overflow-y: auto;">
                         <div class="empty-state-box" id="initialSearchHint">
@@ -284,7 +79,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- STEP 2: Request Detail Form -->
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
@@ -294,7 +88,6 @@
                             <h5 class="fw-bold mb-0">Detail Permintaan Lagu</h5>
                         </div>
                     </div>
-
                     <form id="requestForm">
                         <!-- Selected Song Banner -->
                         <div id="selectedSongInfo" style="display: none;" class="mb-4">
@@ -319,11 +112,9 @@
                                 </div>
                             </div>
                         </div>
-
                         <!-- Hidden IDs -->
                         <input type="hidden" id="songId" name="song_id">
                         <input type="hidden" id="cafeId" name="cafe_id" value="<?= $cafe['id'] ?>">
-
                         <!-- Guest Name -->
                         <div class="mb-4">
                             <label for="guestName" class="form-label">Nama Anda (Opsional)</label>
@@ -333,7 +124,6 @@
                             </div>
                             <div class="form-text small text-muted mt-1">Nama ini akan ditampilkan di layar DJ dan monitor antrean saat lagu diputar.</div>
                         </div>
-
                         <!-- WhatsApp Notification Section (User vs Guest) -->
                         <?php if (!empty($current_user)): ?>
                             <input type="hidden" name="user_id" value="<?= esc($current_user['id']) ?>">
@@ -376,7 +166,6 @@
                                 </div>
                             </div>
                         <?php endif; ?>
-
                         <!-- Queue Type Selection Cards -->
                         <div class="mb-4">
                             <label class="form-label d-block">Pilih Tipe Antrean</label>
@@ -400,7 +189,6 @@
                                         </div>
                                     </label>
                                 </div>
-
                                 <!-- Option 2: Priority (Saweran) -->
                                 <div class="col-sm-6">
                                     <input type="radio" class="d-none queue-radio-input" name="queue_type" id="queuePriority" value="priority">
@@ -422,7 +210,6 @@
                                 </div>
                             </div>
                         </div>
-
                         <!-- Nominal Section (Only shown when Priority queue is selected) -->
                         <div class="mb-4" id="nominalSection" style="display: none;">
                             <div class="p-3 bg-light rounded-3 border">
@@ -434,7 +221,6 @@
                                     <span class="input-group-text fw-bold text-coral">Rp</span>
                                     <input type="number" class="form-control fw-bold" id="nominal" name="nominal" min="5000" step="1000" value="5000">
                                 </div>
-
                                 <div class="mb-2">
                                     <label class="form-label small text-muted mb-2">Pilihan Cepat:</label>
                                     <div class="d-flex flex-wrap gap-2">
@@ -449,7 +235,6 @@
                                 </small>
                             </div>
                         </div>
-
                         <!-- Submit Button -->
                         <button type="submit" class="btn btn-coral btn-lg w-100 py-3 mt-2" id="submitBtn" disabled>
                             <i class="fas fa-paper-plane me-2"></i> Kirim Request Lagu
@@ -460,25 +245,20 @@
                     </form>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
-
 <script>
 const defaultAlbumImage = <?= json_encode(base_url('assets/images/default-album.svg'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 let selectedSong = null;
 let searchTimeout;
-
 // Song Search
 const searchInput = document.getElementById('songSearch');
 const searchSpinner = document.getElementById('searchSpinner');
 const songList = document.getElementById('songList');
-
 searchInput.addEventListener('input', function() {
     clearTimeout(searchTimeout);
     const query = this.value.trim();
-
     if (query.length < 2) {
         searchSpinner.style.display = 'none';
         songList.innerHTML = `
@@ -490,16 +270,12 @@ searchInput.addEventListener('input', function() {
         `;
         return;
     }
-
     searchSpinner.style.display = 'block';
-
     searchTimeout = setTimeout(async () => {
         try {
             const response = await fetch(`/song-request/search?q=${encodeURIComponent(query)}`);
             const data = await response.json();
-
             searchSpinner.style.display = 'none';
-
             if (data.success) {
                 renderSongs(data.data);
             } else {
@@ -512,23 +288,19 @@ searchInput.addEventListener('input', function() {
         }
     }, 400);
 });
-
 function formatDuration(s) {
     if (!s) return '0:00';
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
-
 function renderSongs(songs) {
     if (!songs || songs.length === 0) {
         renderEmptyState('Lagu tidak ditemukan. Coba gunakan kata kunci atau nama artis yang berbeda.');
         return;
     }
-
     songList.innerHTML = songs.map(song => {
         const songId = song.local_id || song.id;
         const thumb = song.thumbnail || defaultAlbumImage;
         const songData = JSON.stringify(Object.assign({}, song, { id: songId })).replace(/'/g, '&#39;');
-
         return `
             <div class="song-result-item" data-song-id="${songId}" data-song='${songData}'>
                 <img src="${thumb}" class="song-result-thumb" alt="">
@@ -543,7 +315,6 @@ function renderSongs(songs) {
             </div>
         `;
     }).join('');
-
     // Attach click events
     document.querySelectorAll('.song-result-item').forEach(item => {
         const image = item.querySelector('.song-result-thumb');
@@ -557,7 +328,6 @@ function renderSongs(songs) {
         });
     });
 }
-
 function renderEmptyState(message) {
     songList.innerHTML = `
         <div class="empty-state-box">
@@ -567,7 +337,6 @@ function renderEmptyState(message) {
         </div>
     `;
 }
-
 function selectSong(song) {
     selectedSong = song;
     document.getElementById('songId').value = song.id;
@@ -580,16 +349,13 @@ function selectSong(song) {
         this.src = defaultAlbumImage;
     };
     thumbnail.src = song.thumbnail || defaultAlbumImage;
-    
     document.getElementById('selectedSongInfo').style.display = 'block';
     searchInput.value = '';
     songList.innerHTML = '';
     submitBtn.disabled = false;
-
     // Scroll smoothly to form detail
     document.getElementById('selectedSongInfo').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-
 // Cancel Selection Button
 document.getElementById('cancelSelectionBtn').addEventListener('click', function() {
     selectedSong = null;
@@ -600,7 +366,6 @@ document.getElementById('cancelSelectionBtn').addEventListener('click', function
     searchInput.focus();
     renderEmptyState('Pencarian dibatalkan. Silakan ketik nama lagu yang diinginkan.');
 });
-
 // Nominal Presets
 document.querySelectorAll('.nominal-btn-pill').forEach(btn => {
     btn.addEventListener('click', function() {
@@ -609,21 +374,18 @@ document.querySelectorAll('.nominal-btn-pill').forEach(btn => {
         document.getElementById('nominal').value = this.dataset.amount;
     });
 });
-
 document.getElementById('nominal').addEventListener('input', function() {
     const val = this.value;
     document.querySelectorAll('.nominal-btn-pill').forEach(b => {
         b.classList.toggle('active', b.dataset.amount === val);
     });
 });
-
 // Queue Type Toggle
 const queueFifo = document.getElementById('queueFifo');
 const queuePriority = document.getElementById('queuePriority');
 const nominalSection = document.getElementById('nominalSection');
 const nominalInput = document.getElementById('nominal');
 const submitBtn = document.getElementById('submitBtn');
-
 function handleQueueTypeChange() {
     if (queueFifo.checked) {
         nominalSection.style.display = 'none';
@@ -643,11 +405,9 @@ function handleQueueTypeChange() {
         submitBtn.innerHTML = '<i class="fas fa-credit-card me-2"></i> Lanjut ke Pembayaran';
     }
 }
-
 queueFifo.addEventListener('change', handleQueueTypeChange);
 queuePriority.addEventListener('change', handleQueueTypeChange);
 handleQueueTypeChange();
-
 // Flash Toast on Success Redirect
 window.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -657,33 +417,26 @@ window.addEventListener('DOMContentLoaded', () => {
         window.history.replaceState({path: cleanUrl}, '', cleanUrl);
     }
 });
-
 // Request Form Submit Handler
 document.getElementById('requestForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-
     if (!selectedSong) {
         showAlert('Silakan cari dan pilih lagu terlebih dahulu di Langkah 1.', 'warning');
         searchInput.focus();
         return;
     }
-
     const formData = new FormData(this);
     const data = Object.fromEntries(formData);
-
     if (!data.nominal && data.nominal !== 0) {
         data.nominal = 0;
     }
-
     const waConsentInput = document.getElementById('wa_consent');
     if (waConsentInput) {
         data.wa_consent = waConsentInput.checked;
     }
-
     submitBtn.disabled = true;
     const originalBtnText = submitBtn.innerHTML;
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Memproses Request...';
-
     try {
         const response = await fetch('/song-request/create', {
             method: 'POST',
@@ -693,9 +446,7 @@ document.getElementById('requestForm').addEventListener('submit', async function
             },
             body: JSON.stringify(data)
         });
-
         const result = await response.json();
-
         if (result.success) {
             window.location.href = result.redirect;
         } else {
@@ -710,11 +461,9 @@ document.getElementById('requestForm').addEventListener('submit', async function
         submitBtn.innerHTML = originalBtnText;
     }
 });
-
 function escapeHtml(s) {
     if (!s) return '';
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 </script>
-
 <?= $this->endSection() ?>

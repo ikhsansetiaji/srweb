@@ -5,13 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="<?= $description ?? 'Song Request - Layanan Request Lagu Berbasis Saweran' ?>">
     <title><?= $title ?? 'Song Request' ?></title>
-
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/images/song-request-mark.svg') ?>">
 
     <!-- Locally hosted vendor assets -->
     <link href="<?= base_url('assets/css/bootstrap.min.css') ?>" rel="stylesheet">
     <link href="<?= base_url('assets/css/fontawesome.min.css') ?>" rel="stylesheet">
-
     <link rel="preload" href="<?= base_url('assets/fonts/inter-400.woff2') ?>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<?= base_url('assets/fonts/poppins-600.woff2') ?>" as="font" type="font/woff2" crossorigin>
 
@@ -19,7 +17,6 @@
     <link href="<?= base_url('assets/css/style.css') ?>" rel="stylesheet">
     <link href="<?= base_url('assets/css/landingbaru.css') ?>" rel="stylesheet">
     <script>
-        // Bersihkan parameter _tab_token dari address bar jika pengguna membuka link lama / bookmark
         if (window.location.search && window.location.search.indexOf('_tab_token=') !== -1) {
             try {
                 var _cleanUrl = new URL(window.location.href);
@@ -65,7 +62,6 @@
                                 <a class="nav-link" href="/user/history"><i class="fas fa-history me-1"></i>Riwayat</a>
                             </li>
                         <?php endif; ?>
-
                         <li class="nav-item dropdown ms-lg-2">
                             <a class="nav-link dropdown-toggle btn-secondary-custom px-3 py-2 rounded-pill d-inline-flex align-items-center w-100 justify-content-between justify-content-lg-start" href="javascript:void(0)" id="userProfileDropdown" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
                                 <span class="d-inline-flex align-items-center">
@@ -111,12 +107,10 @@
             </div>
         </div>
     </nav>
-
     <!-- Main Content -->
     <main>
         <?= $this->renderSection('content') ?>
     </main>
-
     <!-- Footer -->
     <footer class="footer-sr">
         <div class="container-lg">
@@ -143,7 +137,6 @@
                         <li><a href="<?= base_url('/song-request/request') ?>"><i class="fas fa-chevron-right me-1 small"></i> Request Lagu</a></li>
                     </ul>
                 </div>
-
                 <!-- Kontak -->
                 <div class="col-md-4">
                     <h6>Hubungi Kami</h6>
@@ -154,7 +147,6 @@
                     </ul>
                 </div>
             </div>
-
             <div class="footer-bottom">
                 <p class="mb-0">
                     &copy; 2026 Song Request Kafe Small Space. Seluruh hak cipta dilindungi.
@@ -162,20 +154,12 @@
             </div>
         </div>
     </footer>
-
-
-     
-
-
     <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
-
     <!-- Global Helpers -->
     <script src="<?= base_url('assets/js/helpers.js') ?>"></script>
-
     <!-- Custom JS -->
     <script src="<?= base_url('assets/js/script.js') ?>"></script>
     <script src="<?= base_url('assets/js/landing.js') ?>"></script>
-
     <!-- Automatic Flash Message Toasts -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -193,7 +177,6 @@
         <?php endif; ?>
     });
     </script>
-
     <!-- Modal Partner -->
     <div class="modal fade" id="partnerModal" tabindex="-1" aria-labelledby="partnerModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -206,7 +189,6 @@
                 </div>
                 <div class="modal-body pt-3 text-start">
                     <p class="text-muted small mb-4">Bergabunglah dengan Song Request untuk menciptakan suasana nongkrong yang lebih interaktif dan menarik bagi pengunjung kafe Anda.</p>
-                    
                     <h6 class="fw-bold mb-3"><i class="fas fa-star text-warning me-2"></i>Keuntungan Utama Partner:</h6>
                     <ul class="list-unstyled mb-4">
                         <li class="mb-2 d-flex align-items-start"><i class="fas fa-check-circle text-success me-2 mt-1"></i> <span><strong>Bagi Hasil Saweran:</strong> Tambahan revenue otomatis dari setiap request lagu yang diprioritaskan.</span></li>
@@ -214,7 +196,6 @@
                         <li class="mb-2 d-flex align-items-start"><i class="fas fa-check-circle text-success me-2 mt-1"></i> <span><strong>Panel Operator / DJ:</strong> Halaman kontrol antrean lagu yang intuitif dan real-time.</span></li>
                         <li class="mb-2 d-flex align-items-start"><i class="fas fa-check-circle text-success me-2 mt-1"></i> <span><strong>Integrasi Spotify:</strong> Koneksikan akun Spotify Premium kafe Anda untuk memutar lagu langsung.</span></li>
                     </ul>
-
                     <p class="text-muted small">Klik tombol di bawah untuk membuka email pendaftaran kemitraan. Isi data kafe Anda pada draf email yang tersedia.</p>
                     <p class="small text-muted mt-3">
                         Data yang Anda kirimkan akan digunakan hanya untuk proses verifikasi kemitraan.
@@ -230,7 +211,6 @@
             </div>
         </div>
     </div>
-
     <!-- Mobile Dropdown Helper -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -251,7 +231,6 @@
                     }
                 }
             });
-
             document.addEventListener('click', function(e) {
                 if (!e.target.closest('#userProfileDropdown') && !e.target.closest('#userProfileDropdownMenu')) {
                     if (userMenu.classList.contains('show')) {
@@ -263,7 +242,6 @@
         }
     });
     </script>
-
     <?= $this->renderSection('js') ?>
 </body>
 </html>

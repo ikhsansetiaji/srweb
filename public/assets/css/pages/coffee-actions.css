@@ -1,0 +1,57 @@
+.coffee-badge {
+    background: rgba(230, 194, 128, 0.15);
+    color: #E6C280;
+    border: 1px solid rgba(230, 194, 128, 0.3);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-card .coffee-badge {
+    margin-bottom: 20px;
+}
+
+.coffee-dashboard-card .coffee-badge {
+    margin-bottom: 24px;
+}
+
+.status-card .btn-coffee-primary,
+.status-card .btn-coffee-secondary {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.btn-coffee-primary {
+    background: #8B5A2B;
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    font-weight: 600;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(139, 90, 43, 0.4);
+    transition: all 0.2s;
+}
+
+.btn-coffee-primary:hover {
+    background: #a06832;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(139, 90, 43, 0.5);
+}
+
+.btn-coffee-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: #F5EBE6;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 12px 30px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.2s;
+}
+
+.btn-coffee-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
