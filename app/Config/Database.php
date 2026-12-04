@@ -164,11 +164,12 @@ class Database extends Config
      */
     public array $tests = [
         'DSN'         => '',
-        'hostname'    => '127.0.0.1',
+        'hostname'    => '',
         'username'    => '',
         'password'    => '',
-        'database'    => ':memory:',
-        'DBDriver'    => 'SQLite3',
+        'database'    => 'sr_db_test',
+        'schema'      => 'public',
+        'DBDriver'    => 'Postgre',
         'DBPrefix'    => 'db_',  // Needed to ensure we're working correctly with prefixes live. DO NOT REMOVE FOR CI DEVS
         'pConnect'    => false,
         'DBDebug'     => true,
@@ -179,10 +180,7 @@ class Database extends Config
         'compress'    => false,
         'strictOn'    => true,
         'failover'    => [],
-        'port'        => 3306,
-        'foreignKeys' => true,
-        'busyTimeout' => 1000,
-        'synchronous' => null,
+        'port'        => 0,
         'dateFormat'  => [
             'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
@@ -198,6 +196,23 @@ class Database extends Config
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
         if (ENVIRONMENT === 'testing') {
+            foreach (['hostname', 'username', 'password'] as $property) {
+                if ($this->tests[$property] === '') {
+                    $this->tests[$property] = $this->default[$property];
+                }
+            }
+
+            if ($this->tests['port'] === 0) {
+                $this->tests['port'] = $this->default['port'];
+            }
+
+            $testDatabase = strtolower(trim((string) $this->tests['database']));
+            $defaultDatabase = strtolower(trim((string) $this->default['database']));
+
+            if ($this->tests['DSN'] !== '' || $testDatabase === '' || $testDatabase === $defaultDatabase) {
+                throw new \LogicException('Tests require a separate PostgreSQL database and must not use a custom DSN.');
+            }
+
             $this->defaultGroup = 'tests';
         }
     }
