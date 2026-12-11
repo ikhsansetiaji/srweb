@@ -145,6 +145,24 @@ class SongRequestModel extends Model
      */
     public function markAsDone(int $requestId): bool
     {
+        $request = $this->find($requestId);
+        if (!$request) {
+            return false;
+        }
+
+        $cafe = (new \App\Models\CafeModel())->find((int) $request['cafe_id']);
+        if (
+            $cafe
+            && AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false)
+            && AggregateQueueService::isEnabled($cafe['aggregate_clear_same_song'] ?? false)
+        ) {
+            return $this->builder()
+                ->where('cafe_id', (int) $request['cafe_id'])
+                ->where('song_id', (int) $request['song_id'])
+                ->whereIn('status', ['waiting', 'playing'])
+                ->update(['status' => 'done']);
+        }
+
         return $this->update($requestId, [
             'status' => 'done',
         ]);

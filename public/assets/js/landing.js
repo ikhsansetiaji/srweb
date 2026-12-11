@@ -1,6 +1,4 @@
-// ============================================
 // Landing Page JavaScript
-// ============================================
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize typewriter effect
     console.log('Typewriter Started');
@@ -14,9 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // CTA button interactions
     setupCTAButtons();
 });
-// ============================================
 // Typewriter Effect
-// ============================================
 function initializeTypewriter() {
     const typewriterTexts = [
         "🎶 Galau? Sini, cerita lewat lagu pilihanmu...",
@@ -58,9 +54,7 @@ function initializeTypewriter() {
     // Start typing
     typeCharacter();
 }
-// ============================================
 // Animate Statistics Counter
-// ============================================
 function animateStatisticsOnScroll() {
     const statNumbers = document.querySelectorAll('.stat-number');
     const statisticsSection = document.querySelector('.statistics');
@@ -92,18 +86,14 @@ function animateCounter(element) {
         }
     }, 16);
 }
-// ============================================
 // Initialize Bootstrap Tooltips
-// ============================================
 function initializeToolTips() {
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 }
-// ============================================
 // Smooth Navigation
-// ============================================
 function setupSmoothNavigation() {
     const links = document.querySelectorAll('a[href*="#"]');
     links.forEach(link => {
@@ -126,9 +116,7 @@ function setupSmoothNavigation() {
         });
     });
 }
-// ============================================
 // Update Navbar State
-// ============================================
 function updateNavbarState(href) {
     const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
     navLinks.forEach(link => {
@@ -138,9 +126,7 @@ function updateNavbarState(href) {
         }
     });
 }
-// ============================================
 // CTA Button Interactions
-// ============================================
 function setupCTAButtons() {
     const ctaButtons = document.querySelectorAll('a[href="#"]:not([data-bs-toggle])');
     ctaButtons.forEach(button => {
@@ -153,9 +139,7 @@ function setupCTAButtons() {
         });
     });
 }
-// ============================================
 // Scroll Animation for Elements
-// ============================================
 window.addEventListener('load', function() {
     const observerOptions = {
         threshold: 0.1,
@@ -174,9 +158,7 @@ window.addEventListener('load', function() {
         observer.observe(element);
     });
 });
-// ============================================
 // Mobile Menu Close on Link Click
-// ============================================
 document.addEventListener('DOMContentLoaded', function() {
     const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
     const navToggle = document.querySelector('.navbar-toggler');
@@ -190,9 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
-// ============================================
 // Navbar Scroll Effect
-// ============================================
 window.addEventListener('scroll', function() {
     const navbar = document.querySelector('.navbar');
     if (window.scrollY > 50) {

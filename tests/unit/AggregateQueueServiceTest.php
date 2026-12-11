@@ -60,13 +60,13 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
         ]);
         $this->assertSame('single-request-song', $picked['track_key']);
     }
-    public function testEarlierReachedAtWinsWhenTotalsMatch(): void
+    public function testHigherRequestCountWinsWhenAggregateTotalsMatch(): void
     {
         $candidates = [
             [
                 'track_key' => 'spotify-a',
                 'total_nominal' => 80000,
-                'request_count' => 6,
+                'request_count' => 8,
                 'reached_at' => '2026-10-13 11:15:00',
                 'first_requested_at' => '2026-10-13 10:00:00',
             ],
@@ -79,7 +79,7 @@ final class AggregateQueueServiceTest extends CIUnitTestCase
             ],
         ];
         $picked = AggregateQueueService::pickTopCandidate($candidates);
-        $this->assertSame('spotify-c', $picked['track_key']);
+        $this->assertSame('spotify-a', $picked['track_key']);
     }
     public function testRequestCountBreaksRemainingTie(): void
     {

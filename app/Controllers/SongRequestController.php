@@ -324,6 +324,7 @@ class SongRequestController extends BaseController
         $queue = $this->queueService->getFullQueue($cafeId);
         $aggregateEnabled = AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false);
         $queue['aggregate_enabled'] = $aggregateEnabled;
+        $queue['aggregate_clear_same_song'] = AggregateQueueService::isEnabled($cafe['aggregate_clear_same_song'] ?? false);
         $queue['aggregates'] = $aggregateEnabled
             ? (new AggregateQueueService())->getWaitingSongAggregates($cafeId)
             : [];
@@ -456,7 +457,7 @@ class SongRequestController extends BaseController
                 'message' => 'Hanya request dengan status playing yang bisa diselesaikan'
             ]);
         }
-        if ($this->requestModel->updateStatus($requestId, 'done')) {
+        if ($this->requestModel->markAsDone($requestId)) {
             // Notifikasi WA: lagu selesai diputar
             try {
                 /** @var \App\Services\WhatsAppNotificationService $wa */

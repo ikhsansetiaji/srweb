@@ -31,7 +31,7 @@ class AggregateQueueService
         return $candidates[0];
     }
     /**
-     * Sort aggregates by total nominal and then by the existing queue tie-breakers.
+     * Sort aggregates by total nominal, request count, and deterministic tie-breakers.
      *
      * @param array<int, array<string, mixed>> $aggregates
      */
@@ -43,15 +43,15 @@ class AggregateQueueService
             if ($leftTotal !== $rightTotal) {
                 return $rightTotal <=> $leftTotal;
             }
-            $leftReached = strtotime((string) ($left['reached_at'] ?? '')) ?: 0;
-            $rightReached = strtotime((string) ($right['reached_at'] ?? '')) ?: 0;
-            if ($leftReached !== $rightReached) {
-                return $leftReached <=> $rightReached;
-            }
             $leftCount = (int) ($left['request_count'] ?? 0);
             $rightCount = (int) ($right['request_count'] ?? 0);
             if ($leftCount !== $rightCount) {
                 return $rightCount <=> $leftCount;
+            }
+            $leftReached = strtotime((string) ($left['reached_at'] ?? '')) ?: 0;
+            $rightReached = strtotime((string) ($right['reached_at'] ?? '')) ?: 0;
+            if ($leftReached !== $rightReached) {
+                return $leftReached <=> $rightReached;
             }
             $leftFirst = strtotime((string) ($left['first_requested_at'] ?? '')) ?: 0;
             $rightFirst = strtotime((string) ($right['first_requested_at'] ?? '')) ?: 0;
