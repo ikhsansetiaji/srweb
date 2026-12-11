@@ -6,6 +6,9 @@
             <div class="card shadow-sm border-0">
                 <div class="card-body p-5">
                     <h2 class="fw-bold mb-4 text-center">Login</h2>
+                    <?php if ($notice = session()->getFlashdata('reset_notice')): ?>
+                        <div class="alert alert-info" role="status"><?= esc($notice) ?></div>
+                    <?php endif; ?>
                     <form id="loginForm" method="POST" action="/auth/login">
                         <div class="mb-3">
                             <label for="email" class="form-label fw-600">Email</label>
@@ -21,6 +24,9 @@
                                 </button>
                             </div>
                             <div class="invalid-feedback" id="passwordError"></div>
+                        </div>
+                        <div class="text-end mb-3">
+                            <a href="/auth/forgot-password" class="text-danger small">Lupa kata sandi?</a>
                         </div>
                         <button type="submit" class="btn btn-danger btn-lg w-100 mb-3" id="loginBtn">
                             <i class="fas fa-sign-in-alt"></i> Login

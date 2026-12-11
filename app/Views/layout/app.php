@@ -243,3 +243,5 @@
     <?= $this->renderSection('js') ?>
 </body>
 </html>
+
+<!--//public/assets/css/landingbaru.css-->

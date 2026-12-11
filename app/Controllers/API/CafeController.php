@@ -164,18 +164,31 @@ class CafeController extends ResourceController
             return $this->failForbidden("Unauthorized to modify this cafe");
         }
         $json = $this->request->getJSON(true) ?: [];
-        $posted = $json["aggregate_enabled"] ?? $this->request->getVar("aggregate_enabled");
-        $enabledBool = (bool) filter_var($posted, FILTER_VALIDATE_BOOLEAN);
+        $settings = [];
+        foreach (["aggregate_enabled", "aggregate_clear_same_song"] as $field) {
+            $posted = $json[$field] ?? $this->request->getVar($field);
+            if ($posted !== null) {
+                $settings[$field] = (bool) filter_var($posted, FILTER_VALIDATE_BOOLEAN);
+            }
+        }
+        if (!$settings) {
+            return $this->failValidationError("At least one aggregate setting is required");
+        }
         $db = \Config\Database::connect();
         $builder = $db->table("cafes");
         $builder->where("id", $cafeId);
-        $builder->set("aggregate_enabled", $enabledBool ? "TRUE" : "FALSE", false);
+        foreach ($settings as $field => $enabled) {
+            $builder->set($field, $enabled ? "TRUE" : "FALSE", false);
+        }
         $builder->set("updated_at", date("Y-m-d H:i:s"));
         if ($builder->update()) {
             return $this->respond([
                 "success" => true,
                 "message" => "Pengaturan agregat berhasil diperbarui",
-                "aggregate_enabled" => $enabledBool
+                "aggregate_enabled" => $settings["aggregate_enabled"]
+                    ?? \App\Services\AggregateQueueService::isEnabled($cafe["aggregate_enabled"] ?? false),
+                "aggregate_clear_same_song" => $settings["aggregate_clear_same_song"]
+                    ?? \App\Services\AggregateQueueService::isEnabled($cafe["aggregate_clear_same_song"] ?? false)
             ]);
         }
         return $this->fail("Gagal memperbarui agregat", 500);

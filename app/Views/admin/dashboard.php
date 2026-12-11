@@ -115,9 +115,16 @@
     <div class="row g-4 mb-4" id="aggregateQueueSection" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? '' : 'hidden') ?>>
         <div class="col-12">
             <div class="card queue-card">
-                <div class="card-header">
-                    <strong class="text-success"><i class="fas fa-layer-group me-1"></i> Ranking agregat lagu</strong>
-                    <div class="small text-muted mt-1">Request lagu yang sama digabung berdasarkan total nominal dan diurutkan dari total tertinggi.</div>
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <strong class="text-success"><i class="fas fa-layer-group me-1"></i> Ranking agregat lagu</strong>
+                        <div class="small text-muted mt-1">Request lagu yang sama digabung berdasarkan total nominal dan diurutkan dari total tertinggi.</div>
+                    </div>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="aggregateClearSameSongSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_clear_same_song'] ?? false) ? 'checked' : '') ?> onchange="toggleAggregateClearSameSong(event)">
+                        <label class="form-check-label small fw-bold" for="aggregateClearSameSongSwitch">Selesaikan semua request lagu yang diputar</label>
+                        <div class="small text-muted">Jika aktif, request lagu yang sama ikut selesai dan keluar dari antrean (riwayat tetap tersimpan). Jika nonaktif, hanya request yang diputar yang selesai.</div>
+                    </div>
                 </div>
                 <div class="card-body p-3" id="aggregateQueueList" style="max-height: 360px; overflow-y: auto;">
                     <div class="text-center py-4 text-muted small">Memuat ringkasan agregat...</div>
@@ -394,9 +401,11 @@ const csrfName  = '<?= csrf_token() ?>';
 // Ensure checkbox reflects server value (fix browser preserving form state issue)
 document.addEventListener('DOMContentLoaded', function() {
     const cb = document.getElementById('aggregateSwitch');
-    if (!cb) return;
     const serverValue = <?= json_encode(\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false)) ?>;
-    cb.checked = serverValue;
+    if (cb) cb.checked = serverValue;
+    const clearSameSongSwitch = document.getElementById('aggregateClearSameSongSwitch');
+    const clearSameSongValue = <?= json_encode(\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_clear_same_song'] ?? false)) ?>;
+    if (clearSameSongSwitch) clearSameSongSwitch.checked = clearSameSongValue;
 });
 let currentTrack = null;
 let autoPlayEnabled = true;
@@ -453,6 +462,40 @@ async function toggleAggregateSwitch(checked) {
 function toggleAggregate(event) {
     event.preventDefault();
     toggleAggregateSwitch(event.target.checked);
+}
+async function toggleAggregateClearSameSong(event) {
+    const cb = document.getElementById('aggregateClearSameSongSwitch');
+    if (!cb) return;
+    const previousValue = !event.target.checked;
+    cb.disabled = true;
+    try {
+        const form = new FormData();
+        form.append('aggregate_clear_same_song', cb.checked ? 1 : 0);
+        form.append('_method', 'PUT');
+        const res = await fetch(`/cafe/update/${cafeId}`, {
+            method: 'POST',
+            body: form,
+            credentials: 'same-origin'
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.success) {
+            if (typeof data.aggregate_clear_same_song !== 'undefined') {
+                cb.checked = !!data.aggregate_clear_same_song;
+            }
+            showAlert(data.message || 'Pengaturan penyelesaian agregat berhasil disimpan', 'success');
+        } else {
+            showAlert((data && data.message) ? data.message : 'Gagal menyimpan pengaturan agregat', 'danger');
+            cb.checked = typeof (data && data.aggregate_clear_same_song) !== 'undefined'
+                ? !!data.aggregate_clear_same_song
+                : previousValue;
+        }
+    } catch (err) {
+        console.error(err);
+        showAlert('Terjadi kesalahan saat menghubungi server', 'danger');
+        cb.checked = previousValue;
+    } finally {
+        cb.disabled = false;
+    }
 }
 // Autoplay duration timer
 let durationTimer = null;

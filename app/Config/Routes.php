@@ -11,6 +11,10 @@ $routes->get('/', 'Pages\LandingPageController::index');
 $routes->group('auth', static function ($routes) {
     $routes->get('login', 'AuthController::loginPage');
     $routes->post('login', 'AuthController::login');
+    $routes->get('forgot-password', 'AuthController::forgotPasswordPage');
+    $routes->post('forgot-password', 'AuthController::sendPasswordResetLink', ['filter' => 'csrf']);
+    $routes->get('reset-password', 'AuthController::resetPasswordPage');
+    $routes->post('reset-password', 'AuthController::resetPassword', ['filter' => 'csrf']);
     $routes->get('register', 'AuthController::registerPage');
     $routes->post('register', 'AuthController::register');
     $routes->get('logout', 'AuthController::logout');

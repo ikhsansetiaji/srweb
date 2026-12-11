@@ -49,7 +49,8 @@
                 Digunakan Oleh Tempat Nongkrong Pilihan
             </h2>
             <p class="text-muted">
-                Hadir untuk membantu menciptakan pengalaman musik yang lebih interaktif.
+                Hadir untuk membantu menciptakan pengalaman musik
+                yang lebih interaktif.
             </p>
         </div>
         <div class="partner-grid">
@@ -106,7 +107,9 @@
                 <i class="fas fa-bolt"></i>
                 <h5>Pilih Antrean</h5>
                 <p>
-                    Lagumu terlalu keren untuk antre lama, scan QRIS atau metode yang tersedia, sawer sekarang agar langsung diputar!
+                    Lagumu terlalu keren untuk antre lama, scan QRIS
+                    atau metode yang tersedia, sawer sekarang agar
+                    langsung diputar!
                 </p>
             </div>
             <div class="how-arrow">
@@ -208,7 +211,8 @@
                         <button class="accordion-button" type="button"
                                 data-bs-toggle="collapse"
                                 data-bs-target="#faq1">
-                            Apakah saya harus membayar untuk request lagu?
+                            Apakah saya harus membayar untuk request
+                            lagu?
                         </button>
                     </h2>
                     <div id="faq1"
@@ -237,8 +241,9 @@
                          data-bs-parent="#faqAccordion">
                         <div class="accordion-body">
                             Priority Queue memungkinkan lagu diprioritaskan
-                            untuk diputar lebih cepat dibanding antrian biasa.
-                            Sistem ini tetap berjalan berdampingan dengan FIFO Queue.
+                            untuk diputar lebih cepat dibanding antrean
+                            biasa. Sistem ini tetap berjalan berdampingan
+                            dengan FIFO Queue.
                         </div>
                     </div>
                 </div>
@@ -288,7 +293,8 @@
                                 type="button"
                                 data-bs-toggle="collapse"
                                 data-bs-target="#faq5">
-                            Bagaimana jika lagu yang saya cari tidak tersedia?
+                            Bagaimana jika lagu yang saya cari
+                            tidak tersedia?
                         </button>
                     </h2>
                     <div id="faq5"

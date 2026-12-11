@@ -110,26 +110,42 @@ class CafeController extends BaseController
                 'message' => 'Unauthorized'
             ]);
         }
-        // Quick-toggle: if only aggregate_enabled is provided (AJAX toggle), skip full validation
+        // Quick-toggle settings from the aggregate queue section.
         $postedAggregate = $this->request->getPost('aggregate_enabled');
+        $postedAggregateClear = $this->request->getPost('aggregate_clear_same_song');
         $postedNama = $this->request->getPost('nama_kafe');
         $postedAlamat = $this->request->getPost('alamat');
-        if ($postedAggregate !== null && $postedNama === null && $postedAlamat === null) {
+        if (
+            ($postedAggregate !== null || $postedAggregateClear !== null)
+            && $postedNama === null
+            && $postedAlamat === null
+        ) {
             // Use explicit DB update to ensure boolean literal is written correctly for Postgres
             $db = \Config\Database::connect();
-            $enabledBool = (bool) filter_var($postedAggregate, FILTER_VALIDATE_BOOLEAN);
             $builder = $db->table('cafes');
             $builder->where('id', $cafeId);
-            // set boolean literal (unescaped) so Postgres receives TRUE/FALSE
-            $builder->set('aggregate_enabled', $enabledBool ? 'TRUE' : 'FALSE', false);
+            $settings = [];
+            if ($postedAggregate !== null) {
+                $settings['aggregate_enabled'] = (bool) filter_var($postedAggregate, FILTER_VALIDATE_BOOLEAN);
+            }
+            if ($postedAggregateClear !== null) {
+                $settings['aggregate_clear_same_song'] = (bool) filter_var($postedAggregateClear, FILTER_VALIDATE_BOOLEAN);
+            }
+            foreach ($settings as $field => $enabled) {
+                // Use a boolean literal so PostgreSQL receives TRUE/FALSE.
+                $builder->set($field, $enabled ? 'TRUE' : 'FALSE', false);
+            }
             $builder->set('updated_at', date('Y-m-d H:i:s'));
             try {
                 $updated = $builder->update();
                 if ($updated) {
                     return $this->response->setJSON([
                         'success' => true,
-                        'message' => 'Pengaturan aggregate berhasil diperbarui',
-                        'aggregate_enabled' => $enabledBool
+                        'message' => 'Pengaturan agregat berhasil diperbarui',
+                        'aggregate_enabled' => $settings['aggregate_enabled']
+                            ?? \App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false),
+                        'aggregate_clear_same_song' => $settings['aggregate_clear_same_song']
+                            ?? \App\Services\AggregateQueueService::isEnabled($cafe['aggregate_clear_same_song'] ?? false),
                     ]);
                 }
             } catch (\Exception $e) {

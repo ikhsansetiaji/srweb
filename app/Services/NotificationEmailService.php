@@ -841,6 +841,45 @@ HTML;
         $text = "Halo {$name},\n\nTerdeteksi upaya login Superadmin dari perangkat baru.\nKode OTP Anda: {$otp}\nBerlaku selama 10 menit (hingga {$expiryTime}).\n\nJangan bagikan kode ini kepada siapapun.";
         return $this->send($recipient, $subject, $html, $text, $name);
     }
+    public function sendPasswordResetLink(array $user, string $resetUrl): array
+    {
+        $recipient = $this->extractRecipientEmail($user);
+        if ($recipient === null) {
+            return ['success' => false, 'message' => 'Email pengguna tidak tersedia'];
+        }
+        $name = $this->extractName($user);
+        $subject = 'Instruksi Reset Kata Sandi — Song Request';
+        $html = $this->renderTemplate([
+            'title' => 'Permintaan Reset Kata Sandi',
+            'name' => $name,
+            'lead' => 'Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda. Tautan ini hanya dapat digunakan sekali dan berlaku selama 30 menit.',
+            'badge' => ['label' => 'Verifikasi Email', 'type' => 'warning'],
+            'cta' => ['text' => 'Atur Ulang Kata Sandi', 'url' => $resetUrl],
+            'footer_note' => 'Jika Anda tidak meminta perubahan kata sandi, abaikan email ini. Kata sandi Anda tidak akan berubah tanpa membuka tautan tersebut.',
+        ]);
+        $text = "Halo {$name},\n\nKami menerima permintaan reset kata sandi. Tautan ini hanya dapat digunakan sekali dan berlaku 30 menit:\n{$resetUrl}\n\nJika Anda tidak meminta reset, abaikan email ini.";
+        return $this->send($recipient, $subject, $html, $text, $name);
+    }
+    public function sendPasswordChangedNotification(array $user): array
+    {
+        $recipient = $this->extractRecipientEmail($user);
+        if ($recipient === null) {
+            return ['success' => false, 'message' => 'Email pengguna tidak tersedia'];
+        }
+        $name = $this->extractName($user);
+        $subject = 'Kata Sandi Akun Telah Diubah — Song Request';
+        $changedAt = $this->formatDate(date('Y-m-d H:i:s'));
+        $html = $this->renderTemplate([
+            'title' => 'Kata Sandi Berhasil Diubah',
+            'name' => $name,
+            'lead' => 'Kata sandi akun Song Request Anda baru saja diubah menggunakan tautan reset email.',
+            'badge' => ['label' => 'Pemberitahuan Keamanan', 'type' => 'success'],
+            'rows' => [['label' => 'Waktu perubahan', 'value' => $changedAt]],
+            'footer_note' => 'Jika Anda tidak melakukan perubahan ini, segera hubungi dukungan Song Request dan amankan akses ke email Anda.',
+        ]);
+        $text = "Halo {$name},\n\nKata sandi akun Song Request Anda baru saja diubah pada {$changedAt}.\nJika Anda tidak melakukan perubahan ini, segera hubungi dukungan.";
+        return $this->send($recipient, $subject, $html, $text, $name);
+    }
     // =========================================================================
     // CORE SENDER & IDEMPOTENCY ENGINE
     // =========================================================================

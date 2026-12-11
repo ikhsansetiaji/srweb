@@ -1,6 +1,10 @@
 <?php
 namespace App\Controllers;
+use App\Helpers\SecurityHelper;
 use App\Services\AuthService;
+use App\Services\NotificationEmailService;
+use App\Models\UserModel;
+use Config\Database;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -22,6 +26,186 @@ class AuthController extends BaseController
     {
         // tabToken digenerate di sisi client (JS), halaman login hanya render saja
         return view('auth/login');
+    }
+    public function forgotPasswordPage()
+    {
+        return view('auth/forgot_password');
+    }
+    public function sendPasswordResetLink()
+    {
+        $email = trim((string) $this->request->getPost('email'));
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->withInput()->with('reset_notice', 'Masukkan alamat email yang valid.');
+        }
+
+        if (! $this->allowPasswordResetRequest($email)) {
+            return redirect()->back()->with(
+                'reset_notice',
+                'Jika email tersebut terdaftar, instruksi reset kata sandi akan dikirim. Silakan coba kembali nanti.'
+            );
+        }
+
+        $userModel = new UserModel();
+        $user = $userModel->getByEmail($email);
+        if ($user) {
+            $token = bin2hex(random_bytes(32));
+            $now = date('Y-m-d H:i:s');
+            $db = Database::connect();
+            $db->transBegin();
+
+            $db->table('password_reset_tokens')
+                ->where('user_id', (int) $user['id'])
+                ->where('used_at', null)
+                ->update(['used_at' => $now]);
+            $inserted = $db->table('password_reset_tokens')->insert([
+                'user_id' => (int) $user['id'],
+                'token_hash' => hash('sha256', $token),
+                'expires_at' => date('Y-m-d H:i:s', time() + 1800),
+                'created_at' => $now,
+            ]);
+
+            if (! $inserted || ! $db->transStatus()) {
+                $db->transRollback();
+                log_message('error', 'Password reset token could not be stored for user ID ' . (int) $user['id']);
+                return redirect()->back()->with(
+                    'reset_notice',
+                    'Permintaan belum dapat diproses. Silakan coba kembali nanti.'
+                );
+            }
+            $db->transCommit();
+
+            $resetUrl = site_url('auth/reset-password') . '?token=' . rawurlencode($token);
+            $emailResult = (new NotificationEmailService())->sendPasswordResetLink($user, $resetUrl);
+            if (! $emailResult['success']) {
+                $db->table('password_reset_tokens')
+                    ->where('token_hash', hash('sha256', $token))
+                    ->where('used_at', null)
+                    ->update(['used_at' => date('Y-m-d H:i:s')]);
+                log_message('error', 'Password reset email delivery failed for user ID ' . (int) $user['id']);
+            }
+        }
+
+        return redirect()->back()->with(
+            'reset_notice',
+            'Jika email tersebut terdaftar, instruksi reset kata sandi akan dikirim.'
+        );
+    }
+    public function resetPasswordPage()
+    {
+        $this->response->setHeader('Referrer-Policy', 'no-referrer');
+        $this->response->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        return view('auth/reset_password', [
+            'token' => (string) $this->request->getGet('token'),
+            'errors' => [],
+        ]);
+    }
+    public function resetPassword()
+    {
+        $token = trim((string) $this->request->getPost('token'));
+        $password = (string) $this->request->getPost('password');
+        $passwordConfirm = (string) $this->request->getPost('password_confirm');
+        $errors = [];
+
+        if (! preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+            $errors['token'] = 'Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.';
+        }
+        if (! SecurityHelper::isStrongPassword($password)) {
+            $errors['password'] = 'Kata sandi minimal 8 karakter dan harus mengandung huruf besar, huruf kecil, serta angka.';
+        }
+        if ($password !== $passwordConfirm) {
+            $errors['password_confirm'] = 'Konfirmasi kata sandi tidak cocok.';
+        }
+        if ($errors) {
+            return view('auth/reset_password', ['token' => $token, 'errors' => $errors]);
+        }
+
+        $db = Database::connect();
+        $now = date('Y-m-d H:i:s');
+        $tokenHash = hash('sha256', $token);
+        $reset = $db->table('password_reset_tokens')
+            ->where('token_hash', $tokenHash)
+            ->where('used_at', null)
+            ->where('expires_at >', $now)
+            ->get()
+            ->getRowArray();
+
+        if (! $reset) {
+            return view('auth/reset_password', [
+                'token' => '',
+                'errors' => ['token' => 'Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.'],
+            ]);
+        }
+
+        $userModel = new UserModel();
+        $user = $userModel->find((int) $reset['user_id']);
+        if (! $user) {
+            return view('auth/reset_password', [
+                'token' => '',
+                'errors' => ['token' => 'Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.'],
+            ]);
+        }
+
+        $db->transBegin();
+        $claimed = $db->table('password_reset_tokens')
+            ->where('id', (int) $reset['id'])
+            ->where('used_at', null)
+            ->where('expires_at >', $now)
+            ->update(['used_at' => $now]);
+        if (! $claimed || $db->affectedRows() !== 1) {
+            $db->transRollback();
+            return view('auth/reset_password', [
+                'token' => '',
+                'errors' => ['token' => 'Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.'],
+            ]);
+        }
+
+        $updated = $userModel->update((int) $user['id'], [
+            'password' => SecurityHelper::hashPassword($password),
+            'updated_at' => $now,
+        ]);
+        if (! $updated || ! $db->transStatus()) {
+            $db->transRollback();
+            log_message('error', 'Password reset could not update user ID ' . (int) $user['id']);
+            return view('auth/reset_password', [
+                'token' => $token,
+                'errors' => ['general' => 'Kata sandi belum dapat diperbarui. Silakan coba kembali.'],
+            ]);
+        }
+
+        $db->table('password_reset_tokens')
+            ->where('user_id', (int) $user['id'])
+            ->where('used_at', null)
+            ->update(['used_at' => $now]);
+        if (! $db->transStatus()) {
+            $db->transRollback();
+            log_message('error', 'Password reset tokens could not be invalidated for user ID ' . (int) $user['id']);
+            return view('auth/reset_password', [
+                'token' => $token,
+                'errors' => ['general' => 'Kata sandi belum dapat diperbarui. Silakan coba kembali.'],
+            ]);
+        }
+        $db->transCommit();
+
+        $emailResult = (new NotificationEmailService())->sendPasswordChangedNotification($user);
+        $notice = $emailResult['success']
+            ? 'Kata sandi berhasil diubah. Pemberitahuan telah dikirim ke email Anda.'
+            : 'Kata sandi berhasil diubah, tetapi email pemberitahuan gagal dikirim. Silakan hubungi dukungan.';
+        if (! $emailResult['success']) {
+            log_message('error', 'Password changed notification failed for user ID ' . (int) $user['id']);
+        }
+        return redirect()->to('/auth/login')->with('reset_notice', $notice);
+    }
+    private function allowPasswordResetRequest(string $email): bool
+    {
+        $ip = (string) $this->request->getIPAddress();
+        $key = 'password_reset_limit_' . hash('sha256', strtolower($email) . '|' . $ip);
+        $cache = cache();
+        $attempts = (int) ($cache->get($key) ?? 0);
+        if ($attempts >= 3) {
+            return false;
+        }
+        $cache->save($key, $attempts + 1, 900);
+        return true;
     }
     /**
      * Handle login request
