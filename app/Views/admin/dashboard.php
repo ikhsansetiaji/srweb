@@ -308,6 +308,7 @@ async function toggleAggregateClearSameSong(event) {
 let durationTimer = null;
 let durationStartTime = null;
 let durationTotal = 0;
+const AUTOPLAY_GRACE_SECONDS = 3;
 document.getElementById('autoPlaySwitch').addEventListener('change', function() {
     autoPlayEnabled = this.checked;
     if (!autoPlayEnabled) {
@@ -761,7 +762,10 @@ async function fetchDashboardUpdates() {
                     const playedAt = new Date(newTrack.played_at.replace(' ', 'T')).getTime();
                     const elapsedSeconds = Math.max(0, Math.floor((serverTime - playedAt) / 1000));
                     const remainingSeconds = Math.max(0, newTrack.duration - elapsedSeconds);
-                    startDurationTimer(remainingSeconds, newTrack.duration);
+                    startDurationTimer(
+                        remainingSeconds + AUTOPLAY_GRACE_SECONDS,
+                        newTrack.duration + AUTOPLAY_GRACE_SECONDS
+                    );
                 }
             } else if (!autoPlayEnabled && durationTimer) {
                 stopDurationTimer();
