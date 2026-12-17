@@ -1,397 +1,181 @@
 <?= $this->extend('layout/app') ?>
+<?= $this->section('bodyClass') ?>dashboard-body<?= $this->endSection() ?>
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/admin-dashboard.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="container-lg py-4 admin-dashboard">
-    <!-- Compact Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 dashboard-header">
+<div class="container-lg dashboard-shell">
+    <header class="dashboard-header">
         <div>
-            <h4 class="fw-bold mb-0">
-                <i class="fas fa-store text-danger"></i> <?= esc($cafe['nama_kafe']) ?>
-            </h4>
-            <small class="text-muted">Dashboard • Kelola antrean dan putar lagu</small>
+            <h1><?= esc($cafe['nama_kafe']) ?></h1>
+            <p>Kelola antrean dan putar lagu</p>
+            <?php if (!empty($cafe['slug'])): ?>
+                <a class="cafe-request-url" href="<?= esc(base_url($cafe['slug']), 'attr') ?>" target="_blank" rel="noopener noreferrer">
+                    URL request: <?= esc(base_url($cafe['slug'])) ?>
+                </a>
+            <?php endif; ?>
         </div>
-        <div class="d-flex align-items-center gap-3 dashboard-header-actions">
-            <span class="badge bg-light text-dark border px-3 py-2">
-                <i class="fas fa-hourglass-half text-warning me-1"></i> Antrian: <strong id="statTotalWaiting"><?= esc($queue_stats['waiting_requests'] ?? 0) ?></strong>
-            </span>
-            <!-- Aggregate toggle -->
-            <div class="form-check form-switch mb-0 aggregate-settings">
-                <input class="form-check-input" type="checkbox" role="switch" id="aggregateSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? 'checked' : '') ?> onclick="toggleAggregate(event)">
-                <label class="form-check-label small fw-bold" for="aggregateSwitch">
-                    <i class="fas fa-layer-group text-dark me-1"></i> Aggregat
-                </label>
+        <div class="dashboard-header-actions">
+            <span class="queue-total"><strong id="statTotalWaiting"><?= esc($queue_stats['waiting_requests'] ?? 0) ?></strong> di antrean</span>
+            <label class="switch-label" for="aggregateSwitch">
+                <input type="checkbox" role="switch" id="aggregateSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? 'checked' : '') ?> onclick="toggleAggregate(event)">
+                <span>Agregat</span>
+            </label>
+            <label class="switch-label" for="autoPlaySwitch">
+                <input type="checkbox" role="switch" id="autoPlaySwitch" checked>
+                <span>Putar otomatis</span>
+            </label>
+        </div>
+    </header>
+
+    <section class="player-section" aria-label="Pemutar lagu">
+        <div class="now-playing-status" id="nowPlayingStatus" aria-live="polite">
+            <div class="now-playing-copy">
+                <svg class="record-icon" id="recordIcon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <path d="M12 5a7 7 0 0 1 7 7M5 12a7 7 0 0 0 7 7"></path>
+                </svg>
+                <strong>Sedang diputar</strong>
+                <span class="status-separator">·</span>
+                <span class="current-ticket" id="currentTrackNumber">—</span>
+                <span class="status-separator">·</span>
+                <span class="current-queue-source" id="currentQueueSource">Belum ada lagu</span>
             </div>
-        </div>
-    </div>
-    <!-- ==================== -->
-    <!-- MAIN PLAYER SECTION  -->
-    <!-- ==================== -->
-    <div class="player-section mb-4">
-        <div class="player-header">
-            <div class="d-flex align-items-center gap-2">
-                <h5><i class="fab fa-spotify text-success me-2"></i>Spotify Player</h5>
+            <div class="player-status-right">
+                <div id="autoplayTimerDisplay" class="autoplay-timer" style="display:none;">
+                    <span>Otomatis berikutnya dalam</span>
+                    <span id="autoplayTimeLeft">0:00</span>
+                </div>
                 <?php if (session()->has('spotify_access_token')): ?>
-                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1" style="font-size: 0.7rem;">
-                        <i class="fas fa-link me-1"></i> Connected
-                    </span>
-                    <a href="/spotify/disconnect" class="text-white-50 hover-white small text-decoration-none ms-1" title="Putuskan Hubungan Spotify">
-                        <i class="fas fa-unlink"></i>
-                    </a>
+                    <span class="connection-state"><span class="status-dot"></span>Terhubung ke Spotify</span>
                 <?php else: ?>
-                    <a href="/spotify/connect" class="btn btn-sm btn-success px-3" style="font-size: 0.72rem; font-weight: 600; border-radius: 20px;">
-                        <i class="fab fa-spotify me-1"></i> Hubungkan Spotify
-                    </a>
+                    <a href="/spotify/connect" class="connection-action">Hubungkan Spotify</a>
                 <?php endif; ?>
             </div>
-            <div class="d-flex align-items-center gap-3">
-                <!-- Auto-play duration timer -->
-                <div id="autoplayTimerDisplay" class="autoplay-timer" style="display:none;">
-                    <i class="fas fa-clock"></i>
-                    <span id="autoplayTimeLeft">0:00</span>
-                    <div class="timer-bar"><div class="timer-bar-fill" id="autoplayTimerBar" style="width:100%"></div></div>
-                    <button class="btn btn-link text-white-50 p-0 ms-2 hover-white" onclick="resetDurationTimer(event)" title="Reset Timer / Ulangi Lagu">
-                        <i class="fas fa-redo-alt" style="font-size: 0.72rem;"></i>
-                    </button>
+        </div>
+        <div class="player-content">
+            <div class="player-media">
+                <div id="spotifyPlaceholder" class="empty-player" style="display:none;">
+                    <svg class="empty-record" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <path d="M12 5a7 7 0 0 1 7 7M5 12a7 7 0 0 0 7 7"></path>
+                    </svg>
+                    <div><p>Belum ada lagu yang diputar</p><span>Tekan Putar lagu berikutnya untuk memulai antrean</span></div>
                 </div>
-                <div class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="autoPlaySwitch" checked>
-                    <label class="form-check-label small fw-bold" style="color: rgba(255,255,255,0.7);" for="autoPlaySwitch">
-                        <i class="fas fa-magic text-danger me-1"></i> Auto Play
-                    </label>
+                <div id="spotifyEmbedWrapper" class="np-embed" style="display:none;">
+                    <iframe id="spotifyEmbed" src="" title="Pemutar Spotify" width="100%" height="152" frameborder="0"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"></iframe>
                 </div>
             </div>
-        </div>
-        <!-- Spotify Embed -->
-        <div id="spotifyEmbedWrapper">
-            <div id="spotifyPlaceholder" class="empty-player">
-                <i class="fab fa-spotify spotify-icon"></i>
-                <p>Belum ada lagu yang diputar</p>
-                <button class="btn btn-play-first" onclick="playNext()">
-                    <i class="fas fa-play me-2"></i> Putar Lagu Berikutnya
-                </button>
-            </div>
-            <iframe id="spotifyEmbed" src="" width="100%" height="152" frameborder="0"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy" style="display:none;"></iframe>
-        </div>
-        <!-- Track Detail (inside player section) -->
-        <div id="trackDetailSection" style="display:none;">
-            <div class="track-detail-card" id="trackDetailCard">
-                <!-- Filled by JS -->
-            </div>
-        </div>
-    </div>
-    <!-- ==================== -->
-    <!-- QUEUE LISTS          -->
-    <!-- ==================== -->
-    <div class="row g-4 mb-4">
-        <!-- Priority Queue -->
-        <div class="col-md-6">
-            <div class="card queue-card h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <strong class="text-danger"><i class="fas fa-star me-1"></i> Antrian Prioritas</strong>
-                    <span id="priorityQueueBadge" class="badge bg-danger rounded-pill">0</span>
-                </div>
-                <div class="card-body p-3" id="priorityQueueList" style="max-height: 380px; overflow-y: auto;">
-                    <div class="text-center py-4 text-muted small">Antrean kosong</div>
-                </div>
-            </div>
-        </div>
-        <!-- FIFO Queue -->
-        <div class="col-md-6">
-            <div class="card queue-card h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <strong class="text-warning"><i class="fas fa-list-ol me-1"></i> Antrian Regular (FIFO)</strong>
-                    <span id="fifoQueueBadge" class="badge bg-warning text-dark rounded-pill">0</span>
-                </div>
-                <div class="card-body p-3" id="fifoQueueList" style="max-height: 380px; overflow-y: auto;">
-                    <div class="text-center py-4 text-muted small">Antrean kosong</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row g-4 mb-4" id="aggregateQueueSection" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? '' : 'hidden') ?>>
-        <div class="col-12">
-            <div class="card queue-card">
-                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <strong class="text-success"><i class="fas fa-layer-group me-1"></i> Ranking agregat lagu</strong>
-                        <div class="small text-muted mt-1">Request lagu yang sama digabung berdasarkan total nominal dan diurutkan dari total tertinggi.</div>
-                    </div>
-                    <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" role="switch" id="aggregateClearSameSongSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_clear_same_song'] ?? false) ? 'checked' : '') ?> onchange="toggleAggregateClearSameSong(event)">
-                        <label class="form-check-label small fw-bold" for="aggregateClearSameSongSwitch">Selesaikan semua request lagu yang diputar</label>
-                        <div class="small text-muted">Jika aktif, request lagu yang sama ikut selesai dan keluar dari antrean (riwayat tetap tersimpan). Jika nonaktif, hanya request yang diputar yang selesai.</div>
+            <aside class="player-actions" aria-label="Kontrol pemutar">
+                <div class="next-track-block">
+                    <span class="next-track-label">Berikutnya</span>
+                    <div class="next-track-receipt" id="nextTrackReceipt" aria-live="polite">
+                        <span class="receipt-empty">Antrean kosong</span>
                     </div>
                 </div>
-                <div class="card-body p-3" id="aggregateQueueList" style="max-height: 360px; overflow-y: auto;">
-                    <div class="text-center py-4 text-muted small">Memuat ringkasan agregat...</div>
-                </div>
-            </div>
+                <button type="button" class="btn-play-first" id="playNextButton" onclick="playNext()">Putar lagu berikutnya</button>
+                <button type="button" class="mark-done-button" id="markDoneButton" disabled>Tandai selesai</button>
+                <a class="open-spotify-link" id="openSpotifyLink" href="#" target="spotify_web" rel="noopener noreferrer" hidden>
+                    Buka Spotify
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+                </a>
+            </aside>
         </div>
-    </div>
-    <!-- Pending Payments (separate section) -->
-    <div class="row g-4 mb-4">
-        <div class="col-12">
-            <div class="card queue-card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <strong class="text-secondary"><i class="fas fa-credit-card me-1"></i> Pending Payments</strong>
-                    <span id="pendingPaymentBadge" class="badge bg-secondary rounded-pill">0</span>
-                </div>
-                <div class="card-body p-3" id="pendingPaymentList" style="max-height: 220px; overflow-y: auto;">
-                    <div class="text-center py-3 text-muted small">Tidak ada request yang menunggu pembayaran</div>
-                </div>
-            </div>
+    </section>
+
+    <section class="queue-grid" aria-label="Antrean lagu">
+        <article class="dashboard-panel queue-card">
+            <header class="panel-header"><h2>Antrean prioritas</h2><span id="priorityQueueBadge" class="panel-count">0</span></header>
+            <div class="queue-list" id="priorityQueueList"><div class="queue-empty">Antrean kosong</div></div>
+        </article>
+        <article class="dashboard-panel queue-card">
+            <header class="panel-header"><h2>Antrean reguler (FIFO)</h2><span id="fifoQueueBadge" class="panel-count">0</span></header>
+            <div class="queue-list" id="fifoQueueList"><div class="queue-empty">Antrean kosong</div></div>
+        </article>
+    </section>
+
+    <section class="dashboard-panel aggregate-panel" id="aggregateQueueSection" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_enabled'] ?? false) ? '' : 'hidden') ?>>
+        <header class="panel-header aggregate-header">
+            <div><h2>Ranking agregat lagu</h2></div>
+            <label class="aggregate-setting" for="aggregateClearSameSongSwitch">
+                <input type="checkbox" role="switch" id="aggregateClearSameSongSwitch" <?= (\App\Services\AggregateQueueService::isEnabled($cafe['aggregate_clear_same_song'] ?? false) ? 'checked' : '') ?> onchange="toggleAggregateClearSameSong(event)">
+                <span>Selesaikan semua request lagu yang sama<small>Request lagu yang sama ikut selesai saat satu lagu diputar.</small></span>
+            </label>
+        </header>
+        <div class="queue-list aggregate-list" id="aggregateQueueList"><div class="queue-empty">Memuat ringkasan agregat</div></div>
+    </section>
+
+    <section class="dashboard-panel pending-panel">
+        <header class="panel-header"><h2>Menunggu pembayaran</h2><span id="pendingPaymentBadge" class="panel-count">0</span></header>
+        <div class="queue-list" id="pendingPaymentList"><div class="queue-empty">Tidak ada request yang menunggu pembayaran</div></div>
+    </section>
+
+    <section class="summary-section">
+        <div class="summary-grid">
+            <article class="summary-card"><span>Saldo tersedia</span><strong class="summary-value is-accent" id="financeBalance">Rp <?= number_format($finance_summary['available_balance'] ?? $balance['available_balance'] ?? 0, 0, ',', '.') ?></strong><small>Bisa ditarik</small></article>
+            <article class="summary-card"><span>Saldo ditahan</span><strong class="summary-value" id="financeHeldBalance">Rp <?= number_format($finance_summary['held_balance'] ?? $balance['held_balance'] ?? 0, 0, ',', '.') ?></strong><small>Menunggu penarikan</small></article>
+            <article class="summary-card"><span>Pendapatan hari ini</span><strong class="summary-value" id="financeTodayIncome">Rp <?= number_format($daily_income ?? 0, 0, ',', '.') ?></strong><small>Hari ini</small></article>
+            <article class="summary-card"><span>Request hari ini</span><strong class="summary-value" id="statTodayRequests"><?= esc($today_requests ?? 0) ?></strong><small>Request masuk</small></article>
         </div>
-    </div>
-    </div>
-    <!-- ==================== -->
-    <!-- STATS (secondary)    -->
-    <!-- ==================== -->
-    <div class="row g-3">
-        <div class="col-12">
-            <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 1px;"><i class="fas fa-chart-bar me-1"></i> Statistik</small>
-        </div>
-        <div class="col-md-4">
-            <div class="card stat-card">
-                <div class="card-body py-3 px-4">
-                    <p class="text-muted mb-1 small"><i class="fas fa-music text-danger me-1"></i> Request Hari Ini</p>
-                    <h4 class="fw-bold text-danger mb-0" id="statTodayRequests"><?= esc($today_requests) ?></h4>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card stat-card">
-                <div class="card-body py-3 px-4">
-                    <p class="text-muted mb-1 small"><i class="fas fa-money-bill-wave text-success me-1"></i> Pendapatan Hari Ini</p>
-                    <h4 class="fw-bold text-success mb-0" id="statDailyIncome">Rp <?= number_format($daily_income, 2, ',', '.') ?></h4>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card stat-card">
-                <div class="card-body py-3 px-4">
-                    <p class="text-muted mb-1 small"><i class="fas fa-wallet text-info me-1"></i> Saldo Anda</p>
-                    <h4 class="fw-bold text-info mb-0" id="statBalance">Rp <?= number_format($balance['available_balance'] ?? 0, 2, ',', '.') ?></h4>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- ==================== -->
-    <!-- FINANCE CENTER       -->
-    <!-- ==================== -->
-    <div class="finance-shell p-4 mt-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-            <div>
-                <div class="text-uppercase text-muted small fw-bold" style="letter-spacing: 1px;">Finance Center</div>
-                <h5 class="fw-bold mb-1">Riwayat pendapatan, request lagu, dan withdrawal</h5>
-                <p class="text-muted mb-0 small">Pantau pendapatan cafe, request lagu yang menghasilkan saldo, dan ajukan penarikan saldo dari satu tempat.</p>
-            </div>
-            <span class="badge bg-light text-dark border px-3 py-2">
-                <i class="fas fa-shield-alt text-success me-1"></i> Transaksi terproteksi
-            </span>
-        </div>
-        <div class="row g-3 mb-4">
-            <div class="col-md-4 col-lg-2-4">
-                <div class="finance-mini h-100">
-                    <div class="label">Saldo tersedia</div>
-                    <div class="value" id="financeBalance">Rp <?= number_format($finance_summary['available_balance'] ?? $balance['available_balance'] ?? 0, 2, ',', '.') ?></div>
-                    <div style="font-size:0.72rem;color:#9ca3af;margin-top:4px">Bisa ditarik</div>
-                </div>
-            </div>
-            <div class="col-md-4 col-lg-2-4">
-                <div class="finance-mini h-100" style="background:linear-gradient(135deg,#fff7ed 0%,#ffffff 100%);border-color:#fed7aa">
-                    <div class="label" style="color:#d97706">Saldo ditahan</div>
-                    <div class="value" style="color:#d97706" id="financeHeldBalance">Rp <?= number_format($finance_summary['held_balance'] ?? $balance['held_balance'] ?? 0, 2, ',', '.') ?></div>
-                    <div style="font-size:0.72rem;color:#d97706;margin-top:4px">Pending withdrawal</div>
-                </div>
-            </div>
-            <div class="col-md-4 col-lg-2-4">
-                <div class="finance-mini h-100" style="background:linear-gradient(135deg,#f0fdf4 0%,#ffffff 100%);border-color:#bbf7d0">
-                    <div class="label" style="color:#15803d">Total pendapatan</div>
-                    <div class="value" style="color:#15803d" id="financeTotalIncome">Rp <?= number_format($finance_summary['total_income'] ?? 0, 2, ',', '.') ?></div>
-                    <div style="font-size:0.72rem;color:#15803d;margin-top:4px">Sejak awal</div>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-2-4">
-                <div class="finance-mini h-100">
-                    <div class="label">Pendapatan hari ini</div>
-                    <div class="value" id="financeTodayIncome">Rp <?= number_format($daily_income ?? 0, 2, ',', '.') ?></div>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-2-4">
-                <div class="finance-mini h-100">
-                    <div class="label">Request hari ini</div>
-                    <div class="value" id="financeTodayRequests"><?= esc($today_requests ?? 0) ?></div>
-                </div>
-            </div>
-        </div>
-        <div class="row g-3">
-            <div class="col-lg-4">
-                <div class="finance-card h-100 p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <h6 class="fw-bold mb-1">Ajukan Withdrawal</h6>
-                            <small class="text-muted">Masuk ke approval superadmin dulu sebelum dibayar.</small>
-                        </div>
-                        <span class="finance-badge pending">Pending review</span>
+        <p class="total-income">Total pendapatan sejak awal <strong id="financeTotalIncome">Rp <?= number_format($finance_summary['total_income'] ?? 0, 0, ',', '.') ?></strong></p>
+    </section>
+
+    <section class="finance-layout">
+        <article class="dashboard-panel withdrawal-panel">
+            <header class="panel-header"><h2>Ajukan penarikan saldo</h2><span class="muted-status">Menunggu tinjauan</span></header>
+            <form id="withdrawalRequestForm">
+                <label class="form-label" for="withdrawalAmountInput">Nominal</label>
+                <div class="amount-input"><span>Rp</span><input type="text" inputmode="numeric" autocomplete="off" id="withdrawalAmountInput" name="amount" placeholder="10.000" required></div>
+                <label class="form-label" for="withdrawalDestinationType">Tujuan penarikan</label>
+                <select class="form-control" name="destination_type" id="withdrawalDestinationType" onchange="toggleWithdrawalDestination()" required>
+                    <option value="bank_transfer">Transfer bank</option>
+                    <option value="e_wallet">E-wallet</option>
+                </select>
+                <label class="form-label" id="withdrawalProviderLabel" for="withdrawalProviderInput">Nama bank</label>
+                <input type="text" class="form-control" name="bank_name" id="withdrawalProviderInput" placeholder="BCA / BRI / Mandiri" required>
+                <label class="form-label" id="withdrawalAccountLabel" for="withdrawalAccountInput">Nomor rekening</label>
+                <input type="text" class="form-control" name="account_number" id="withdrawalAccountInput" placeholder="1234567890" required>
+                <label class="form-label" for="withdrawalHolderInput">Nama pemilik</label>
+                <input type="text" class="form-control" name="account_holder" id="withdrawalHolderInput" placeholder="Nama sesuai rekening" required>
+                <button type="submit" class="btn btn-coral withdrawal-submit" id="withdrawalSubmitBtn">Ajukan</button>
+                <p class="withdrawal-note">Diproses setelah disetujui superadmin</p>
+            </form>
+        </article>
+        <article class="dashboard-panel history-panel">
+            <header class="history-toolbar">
+                <ul class="finance-nav-pills" id="financeTabs" role="tablist">
+                    <li role="presentation"><button class="nav-link active" id="pills-payments-tab" data-bs-toggle="pill" data-bs-target="#pills-payments" type="button" role="tab" aria-controls="pills-payments" aria-selected="true">Pendapatan <span id="badgePaymentsCount">0</span></button></li>
+                    <li role="presentation"><button class="nav-link" id="pills-requests-tab" data-bs-toggle="pill" data-bs-target="#pills-requests" type="button" role="tab" aria-controls="pills-requests" aria-selected="false">Request lagu <span id="badgeRequestsCount">0</span></button></li>
+                    <li role="presentation"><button class="nav-link" id="pills-withdrawals-tab" data-bs-toggle="pill" data-bs-target="#pills-withdrawals" type="button" role="tab" aria-controls="pills-withdrawals" aria-selected="false">Penarikan <span id="badgeWithdrawalsCount">0</span></button></li>
+                </ul>
+                <button class="refresh-button" onclick="refreshCurrentTab()" title="Muat ulang data tabel"><span aria-hidden="true">↻</span> Muat ulang</button>
+            </header>
+            <div class="tab-content" id="financeTabsContent">
+                <div class="tab-pane fade show active" id="pills-payments" role="tabpanel" aria-labelledby="pills-payments-tab">
+                    <div class="finance-card">
+                        <div class="table-responsive"><table class="finance-table"><thead><tr><th>Tanggal</th><th>ID request</th><th>Lagu</th><th>Metode</th><th>Nominal</th><th>Status</th></tr></thead><tbody id="payments-tbody"><tr><td colspan="6" class="table-message">Memuat data</td></tr></tbody></table></div>
+                        <div id="payments-pagination"></div>
                     </div>
-                    <form id="withdrawalRequestForm">
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Nominal</label>
-                            <input type="number" class="form-control" name="amount" min="10000" step="1000" placeholder="10000" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Tujuan penarikan</label>
-                            <select class="form-select" name="destination_type" id="withdrawalDestinationType" onchange="toggleWithdrawalDestination()" required>
-                                <option value="bank_transfer">Transfer Bank</option>
-                                <option value="e_wallet">E-Wallet</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted" id="withdrawalProviderLabel">Nama Bank</label>
-                            <input type="text" class="form-control" name="bank_name" id="withdrawalProviderInput" placeholder="BCA / BRI / Mandiri" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted" id="withdrawalAccountLabel">Nomor Rekening</label>
-                            <input type="text" class="form-control" name="account_number" placeholder="1234567890" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Nama Pemilik</label>
-                            <input type="text" class="form-control" name="account_holder" placeholder="Nama sesuai rekening" required>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted">Status: menunggu konfirmasi superadmin</small>
-                            <button type="submit" class="btn btn-danger btn-sm" id="withdrawalSubmitBtn">
-                                <i class="fas fa-paper-plane me-1"></i> Ajukan
-                            </button>
-                        </div>
-                    </form>
                 </div>
-            </div>
-            <div class="col-lg-8">
-                <!-- Finance Tabs Navigation -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <ul class="nav nav-pills finance-nav-pills" id="financeTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="pills-payments-tab" data-bs-toggle="pill" data-bs-target="#pills-payments" type="button" role="tab" aria-controls="pills-payments" aria-selected="true">
-                                <i class="fas fa-coins me-1 text-success"></i> Pendapatan
-                                <span class="badge bg-secondary ms-1" id="badgePaymentsCount">0</span>
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-requests-tab" data-bs-toggle="pill" data-bs-target="#pills-requests" type="button" role="tab" aria-controls="pills-requests" aria-selected="false">
-                                <i class="fas fa-music me-1 text-danger"></i> Request Lagu
-                                <span class="badge bg-secondary ms-1" id="badgeRequestsCount">0</span>
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-withdrawals-tab" data-bs-toggle="pill" data-bs-target="#pills-withdrawals" type="button" role="tab" aria-controls="pills-withdrawals" aria-selected="false">
-                                <i class="fas fa-wallet me-1 text-warning"></i> Withdrawal
-                                <span class="badge bg-secondary ms-1" id="badgeWithdrawalsCount">0</span>
-                            </button>
-                        </li>
-                    </ul>
-                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="refreshCurrentTab()" title="Muat ulang data tabel">
-                        <i class="fas fa-sync-alt me-1"></i> Refresh
-                    </button>
+                <div class="tab-pane fade" id="pills-requests" role="tabpanel" aria-labelledby="pills-requests-tab">
+                    <div class="finance-card">
+                        <div class="table-responsive"><table class="finance-table"><thead><tr><th>Tanggal</th><th>Peminta</th><th>Lagu</th><th>Antrean</th><th>Nominal</th><th>Status</th></tr></thead><tbody id="requests-tbody"><tr><td colspan="6" class="table-message">Memuat data</td></tr></tbody></table></div>
+                        <div id="requests-pagination"></div>
+                    </div>
                 </div>
-                <div class="tab-content" id="financeTabsContent">
-                    <!-- Tab 1: History Pendapatan -->
-                    <div class="tab-pane fade show active" id="pills-payments" role="tabpanel" aria-labelledby="pills-payments-tab">
-                        <div class="finance-card p-3">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h6 class="fw-bold mb-1"><i class="fas fa-coins text-success me-1"></i> History Pendapatan</h6>
-                                    <small class="text-muted">Transaksi pembayaran saweran yang masuk ke saldo kafe (10 per halaman).</small>
-                                </div>
-                                <span class="finance-badge success"><i class="fas fa-check-circle me-1"></i>Midtrans</span>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="finance-table table mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Tanggal</th>
-                                            <th>Request ID</th>
-                                            <th>Lagu</th>
-                                            <th>Metode</th>
-                                            <th>Nominal</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="payments-tbody">
-                                        <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2"></i>Memuat data...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div id="payments-pagination"></div>
-                        </div>
-                    </div>
-                    <!-- Tab 2: History Lagu / Request -->
-                    <div class="tab-pane fade" id="pills-requests" role="tabpanel" aria-labelledby="pills-requests-tab">
-                        <div class="finance-card p-3">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h6 class="fw-bold mb-1"><i class="fas fa-music text-danger me-1"></i> History Lagu / Request</h6>
-                                    <small class="text-muted">Riwayat request lagu masuk beserta antrean & nominal (10 per halaman).</small>
-                                </div>
-                                <span class="finance-badge waiting"><i class="fas fa-list me-1"></i>Queue log</span>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="finance-table table mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Tanggal</th>
-                                            <th>Peminta</th>
-                                            <th>Lagu</th>
-                                            <th>Antrean</th>
-                                            <th>Nominal</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="requests-tbody">
-                                        <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2"></i>Memuat data...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div id="requests-pagination"></div>
-                        </div>
-                    </div>
-                    <!-- Tab 3: History Withdrawal -->
-                    <div class="tab-pane fade" id="pills-withdrawals" role="tabpanel" aria-labelledby="pills-withdrawals-tab">
-                        <div class="finance-card p-3">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h6 class="fw-bold mb-1"><i class="fas fa-wallet text-warning me-1"></i> History Withdrawal</h6>
-                                    <small class="text-muted">Status pengajuan penarikan dana kafe (10 per halaman).</small>
-                                </div>
-                                <span class="finance-badge approved"><i class="fas fa-university me-1"></i>Pencairan</span>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="finance-table table mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Tanggal</th>
-                                            <th>Jumlah</th>
-                                            <th>Tujuan</th>
-                                            <th>Bank / Provider</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="withdrawals-tbody">
-                                        <tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2"></i>Memuat data...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div id="withdrawals-pagination"></div>
-                        </div>
+                <div class="tab-pane fade" id="pills-withdrawals" role="tabpanel" aria-labelledby="pills-withdrawals-tab">
+                    <div class="finance-card">
+                        <div class="table-responsive"><table class="finance-table"><thead><tr><th>Tanggal</th><th>Jumlah</th><th>Tujuan</th><th>Bank / provider</th><th>Status</th></tr></thead><tbody id="withdrawals-tbody"><tr><td colspan="5" class="table-message">Memuat data</td></tr></tbody></table></div>
+                        <div id="withdrawals-pagination"></div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </article>
+    </section>
 </div>
 <script>
 const defaultAlbumImage = <?= json_encode(base_url('assets/images/default-album.svg'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
@@ -408,6 +192,9 @@ document.addEventListener('DOMContentLoaded', function() {
     if (clearSameSongSwitch) clearSameSongSwitch.checked = clearSameSongValue;
 });
 let currentTrack = null;
+let currentTicketNumber = 0;
+let upcomingTrack = null;
+let upcomingTicketNumber = 0;
 let autoPlayEnabled = true;
 let pollingInterval = null;
 let hasPlayedOnce = false;
@@ -417,6 +204,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('withdrawalRequestForm');
     if (form) {
         form.addEventListener('submit', submitWithdrawalRequest);
+    }
+    const amountInput = document.getElementById('withdrawalAmountInput');
+    if (amountInput) {
+        amountInput.addEventListener('input', () => {
+            const digits = amountInput.value.replace(/\D/g, '');
+            amountInput.value = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        });
     }
     toggleWithdrawalDestination();
 });
@@ -441,9 +235,9 @@ async function toggleAggregateSwitch(checked) {
             if (typeof data.aggregate_enabled !== 'undefined') {
                 cb.checked = !!data.aggregate_enabled;
             }
-            showAlert(data.message || 'Pengaturan aggregate berhasil disimpan', 'success');
+            showAlert(data.message || 'Pengaturan agregat berhasil disimpan', 'success');
         } else {
-            showAlert((data && data.message) ? data.message : 'Gagal menyimpan pengaturan aggregate', 'danger');
+            showAlert((data && data.message) ? data.message : 'Gagal menyimpan pengaturan agregat', 'danger');
             // revert to server state if provided
             if (data && typeof data.aggregate_enabled !== 'undefined') {
                 cb.checked = !!data.aggregate_enabled;
@@ -501,22 +295,12 @@ async function toggleAggregateClearSameSong(event) {
 let durationTimer = null;
 let durationStartTime = null;
 let durationTotal = 0;
-function resetDurationTimer(event) {
-    if (event) event.stopPropagation();
-    if (currentTrack && currentTrack.duration) {
-        startDurationTimer(currentTrack.duration, currentTrack.duration);
-        showAlert('Timer direset ke durasi penuh lagu', 'success');
-    }
-}
 document.getElementById('autoPlaySwitch').addEventListener('change', function() {
     autoPlayEnabled = this.checked;
     if (!autoPlayEnabled) {
         stopDurationTimer();
-    } else {
-        // If toggled back on, recalculate and start timer if a track is currently playing
-        if (currentTrack && currentTrack.duration) {
-            fetchDashboardUpdates();
-        }
+    } else if (currentTrack && currentTrack.duration) {
+        fetchDashboardUpdates();
     }
 });
 // =====================
@@ -524,17 +308,15 @@ document.getElementById('autoPlaySwitch').addEventListener('change', function() 
 // =====================
 function showSpotifyEmbed(trackId) {
     const iframe = document.getElementById('spotifyEmbed');
-    const placeholder = document.getElementById('spotifyPlaceholder');
+    const wrapper = document.getElementById('spotifyEmbedWrapper');
     iframe.src = `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0&autoplay=1`;
-    iframe.style.display = 'block';
-    placeholder.style.display = 'none';
+    wrapper.style.display = 'block';
 }
 function hideSpotifyEmbed() {
     const iframe = document.getElementById('spotifyEmbed');
-    const placeholder = document.getElementById('spotifyPlaceholder');
+    const wrapper = document.getElementById('spotifyEmbedWrapper');
     iframe.src = '';
-    iframe.style.display = 'none';
-    placeholder.style.display = 'flex';
+    wrapper.style.display = 'none';
 }
 // =====================
 // Duration Timer (auto-play trigger)
@@ -545,16 +327,11 @@ function startDurationTimer(remainingSeconds, totalDuration) {
     durationStartTime = Date.now() - (totalDuration - remainingSeconds) * 1000;
     const timerDisplay = document.getElementById('autoplayTimerDisplay');
     const timeLeftEl = document.getElementById('autoplayTimeLeft');
-    const timerBar = document.getElementById('autoplayTimerBar');
-    if (autoPlayEnabled) {
-        timerDisplay.style.display = 'flex';
-    }
+    timerDisplay.style.display = 'flex';
     durationTimer = setInterval(() => {
         const elapsed = Math.floor((Date.now() - durationStartTime) / 1000);
         const remaining = Math.max(0, durationTotal - elapsed);
-        const pct = Math.max(0, (remaining / durationTotal) * 100);
         timeLeftEl.textContent = formatDuration(remaining);
-        timerBar.style.width = pct + '%';
         if (remaining <= 0) {
             stopDurationTimer();
             hasPlayedOnce = true;
@@ -586,7 +363,7 @@ function formatDuration(s) {
 function formatCurrency(a) {
     if (a === null || typeof a === 'undefined' || a === '') return '-';
     const num = Number(a) || 0;
-    return 'Rp ' + num.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return 'Rp ' + num.toLocaleString('id-ID', { maximumFractionDigits: 0 });
 }
 function escapeHtml(value) {
     if (value === null || typeof value === 'undefined') return '';
@@ -628,18 +405,24 @@ function financeStatusClass(status) {
             return 'pending';
     }
 }
-function wdStatusLabel(status) {
+function financeStatusLabel(status) {
     const labels = {
-        pending: 'Pending',
-        approved: 'Disetujui',
-        processing: 'Diproses',
-        completed: 'Selesai',
+        success: 'Berhasil',
+        paid: 'Berhasil',
+        approved: 'Berhasil',
+        done: 'Berhasil',
+        completed: 'Berhasil',
+        pending: 'Menunggu',
+        waiting: 'Menunggu',
+        processing: 'Menunggu',
         failed: 'Gagal',
-        rejected: 'Ditolak',
-        cancelled: 'Dibatalkan',
-        paid: 'Selesai (Paid)'
+        rejected: 'Gagal',
+        cancelled: 'Gagal'
     };
-    return labels[String(status || '').toLowerCase()] || (status ? String(status).toUpperCase() : '-');
+    return labels[String(status || '').toLowerCase()] || 'Menunggu';
+}
+function wdStatusLabel(status) {
+    return financeStatusLabel(status);
 }
 function toggleWithdrawalDestination() {
     const type = document.getElementById('withdrawalDestinationType');
@@ -681,7 +464,7 @@ async function loadFinanceSummary() {
 async function loadPayments(page = 1) {
     currentPaymentsPage = page;
     const tbody = document.getElementById('payments-tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2 text-danger"></i>Memuat halaman ' + page + '...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="table-message">Memuat halaman ' + page + '</td></tr>';
     try {
         const res = await fetch(`/admin/payments?page=${page}&limit=10`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
         const json = await res.json().catch(() => ({ data: [], total: 0, total_pages: 1 }));
@@ -700,7 +483,7 @@ async function loadPayments(page = 1) {
 async function loadRequests(page = 1) {
     currentRequestsPage = page;
     const tbody = document.getElementById('requests-tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2 text-danger"></i>Memuat halaman ' + page + '...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="table-message">Memuat halaman ' + page + '</td></tr>';
     try {
         const res = await fetch(`/admin/requests?page=${page}&limit=10`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
         const json = await res.json().catch(() => ({ data: [], total: 0, total_pages: 1 }));
@@ -719,7 +502,7 @@ async function loadRequests(page = 1) {
 async function loadWithdrawals(page = 1) {
     currentWithdrawalsPage = page;
     const tbody = document.getElementById('withdrawals-tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2 text-danger"></i>Memuat halaman ' + page + '...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="table-message">Memuat halaman ' + page + '</td></tr>';
     try {
         const res = await fetch(`/admin/withdrawals?page=${page}&limit=10`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
         const json = await res.json().catch(() => ({ data: [], total: 0, total_pages: 1 }));
@@ -732,7 +515,7 @@ async function loadWithdrawals(page = 1) {
         renderPaginationControls('withdrawals-pagination', page, totalPages, total, 'loadWithdrawals');
     } catch(e) {
         console.error(e);
-        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">Gagal memuat riwayat withdrawal</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="table-message">Gagal memuat riwayat penarikan</td></tr>';
     }
 }
 function loadFinanceData() {
@@ -777,9 +560,9 @@ function renderPaginationControls(containerId, currentPage, totalPages, totalIte
     `;
     // Prev button
     if (currentPage > 1) {
-        html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${currentPage - 1})"><i class="fas fa-chevron-left me-1"></i>Prev</button></li>`;
+        html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${currentPage - 1})">Sebelumnya</button></li>`;
     } else {
-        html += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left me-1"></i>Prev</span></li>`;
+        html += `<li class="page-item disabled"><span class="page-link">Sebelumnya</span></li>`;
     }
     // Numbered pages
     let startPage = Math.max(1, currentPage - 2);
@@ -805,9 +588,9 @@ function renderPaginationControls(containerId, currentPage, totalPages, totalIte
     }
     // Next button
     if (currentPage < totalPages) {
-        html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${currentPage + 1})">Next<i class="fas fa-chevron-right ms-1"></i></button></li>`;
+        html += `<li class="page-item"><button type="button" class="page-link" onclick="${onPageClickFnName}(${currentPage + 1})">Berikutnya</button></li>`;
     } else {
-        html += `<li class="page-item disabled"><span class="page-link">Next<i class="fas fa-chevron-right ms-1"></i></span></li>`;
+        html += `<li class="page-item disabled"><span class="page-link">Berikutnya</span></li>`;
     }
     html += `
             </ul>
@@ -819,17 +602,17 @@ function renderPaymentHistory(rows) {
     const tbody = document.getElementById('payments-tbody');
     if (!tbody) return;
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pendapatan</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="table-message">Belum ada pendapatan</td></tr>';
         return;
     }
     tbody.innerHTML = rows.map((row) => `
         <tr>
-            <td>${formatDateTime(row.created_at)}</td>
-            <td>${escapeHtml(row.request_id || '-')}</td>
-            <td>${escapeHtml(row.title || '-')}<br><small class="text-muted">${escapeHtml(row.artist || '')}</small></td>
-            <td>${escapeHtml(row.payment_method || '-')}</td>
-            <td><strong>${formatCurrency(row.amount || 0)}</strong></td>
-            <td><span class="finance-badge ${financeStatusClass(row.payment_status)}">${escapeHtml(row.payment_status || '-')}</span></td>
+            <td class="mono-cell">${formatDateTime(row.created_at)}</td>
+            <td class="mono-cell muted-cell">${escapeHtml(row.request_id || row.song_request_id || '-')}</td>
+            <td>${escapeHtml(row.title || '-')}<br><small>${escapeHtml(row.artist || '')}</small></td>
+            <td>${String(row.payment_method || '').toLowerCase() === 'midtrans_snap' ? 'Midtrans' : escapeHtml(row.payment_method || '-')}</td>
+            <td class="mono-cell amount-cell">${formatCurrency(row.amount || 0)}</td>
+            <td><span class="status-text ${financeStatusClass(row.payment_status)}"><i></i>${financeStatusLabel(row.payment_status)}</span></td>
         </tr>
     `).join('');
 }
@@ -837,17 +620,17 @@ function renderRequestHistory(rows) {
     const tbody = document.getElementById('requests-tbody');
     if (!tbody) return;
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada request</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="table-message">Belum ada request</td></tr>';
         return;
     }
     tbody.innerHTML = rows.map((row) => `
         <tr>
-            <td>${formatDateTime(row.requested_at)}</td>
+            <td class="mono-cell">${formatDateTime(row.requested_at)}</td>
             <td>${escapeHtml(row.guest_name || 'Anonim')}</td>
             <td>${escapeHtml(row.title || '-')}<br><small class="text-muted">${escapeHtml(row.artist || '')}</small></td>
-            <td>${escapeHtml(row.queue_type || '-')}</td>
-            <td>${row.nominal ? formatCurrency(row.nominal) : '-'}</td>
-            <td><span class="finance-badge ${financeStatusClass(row.status)}">${escapeHtml(row.status || '-')}</span></td>
+            <td>${row.queue_type === 'priority' ? 'Antrean prioritas' : (row.queue_type === 'fifo' ? 'Antrean reguler (FIFO)' : '-')}</td>
+            <td class="mono-cell amount-cell">${row.nominal ? formatCurrency(row.nominal) : '-'}</td>
+            <td><span class="status-text ${financeStatusClass(row.status)}"><i></i>${financeStatusLabel(row.status)}</span></td>
         </tr>
     `).join('');
 }
@@ -855,7 +638,7 @@ function renderWithdrawalHistory(rows) {
     const tbody = document.getElementById('withdrawals-tbody');
     if (!tbody) return;
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Belum ada withdrawal</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="table-message">Belum ada penarikan</td></tr>';
         return;
     }
     tbody.innerHTML = rows.map((row) => {
@@ -864,20 +647,20 @@ function renderWithdrawalHistory(rows) {
         const accInfo = accountNum ? `<br><small class="text-muted">${escapeHtml(accountNum)}${row.account_holder ? ' (' + escapeHtml(row.account_holder) + ')' : ''}</small>` : '';
         let extraMeta = '';
         if (row.status === 'completed' && row.transfer_reference) {
-            extraMeta = `<div class="text-muted mt-1" style="font-size:0.72rem"><i class="fas fa-check-circle text-success me-1"></i>Ref: ${escapeHtml(row.transfer_reference)}</div>`;
+            extraMeta = `<div class="withdrawal-meta">Referensi: ${escapeHtml(row.transfer_reference)}</div>`;
         } else if (row.status === 'processing') {
-            extraMeta = `<div class="text-muted mt-1" style="font-size:0.72rem"><i class="fas fa-spinner fa-spin text-primary me-1"></i>Sedang diproses admin</div>`;
+            extraMeta = `<div class="withdrawal-meta">Sedang diproses admin</div>`;
         } else if ((row.status === 'failed' || row.status === 'rejected') && (row.failure_reason || row.notes)) {
-            extraMeta = `<div class="text-danger mt-1" style="font-size:0.72rem"><i class="fas fa-exclamation-circle me-1"></i>${escapeHtml(row.failure_reason || row.notes)}</div>`;
+            extraMeta = `<div class="withdrawal-meta is-error">${escapeHtml(row.failure_reason || row.notes)}</div>`;
         }
         return `
         <tr>
-            <td>${formatDateTime(row.created_at)}</td>
-            <td><strong>${formatCurrency(row.amount || 0)}</strong></td>
+            <td class="mono-cell">${formatDateTime(row.created_at)}</td>
+            <td class="mono-cell amount-cell">${formatCurrency(row.amount || 0)}</td>
             <td>${destType}</td>
             <td>${escapeHtml(row.bank_name || '-')}${accInfo}</td>
             <td>
-                <span class="finance-badge ${financeStatusClass(row.status)}">${escapeHtml(wdStatusLabel(row.status))}</span>
+                <span class="status-text ${financeStatusClass(row.status)}"><i></i>${escapeHtml(wdStatusLabel(row.status))}</span>
                 ${extraMeta}
             </td>
         </tr>`;
@@ -888,9 +671,11 @@ async function submitWithdrawalRequest(event) {
     const form = event.target;
     const btn = document.getElementById('withdrawalSubmitBtn');
     const formData = new FormData(form);
+    const amountInput = document.getElementById('withdrawalAmountInput');
+    if (amountInput) formData.set('amount', amountInput.value.replace(/\D/g, ''));
     formData.append(csrfName, csrfToken);
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Mengajukan...';
+    btn.textContent = 'Mengajukan';
     try {
         const res = await fetch('/admin/withdrawals/request', {
             method: 'POST',
@@ -899,7 +684,7 @@ async function submitWithdrawalRequest(event) {
         });
         const json = await res.json().catch(() => ({ success: false, message: 'Respon tidak valid' }));
         if (res.ok && json.success) {
-            showAlert(json.message || 'Withdrawal berhasil diajukan', 'success');
+            showAlert(json.message || 'Penarikan saldo berhasil diajukan', 'success');
             form.reset();
             toggleWithdrawalDestination();
             await loadFinanceData();
@@ -908,10 +693,10 @@ async function submitWithdrawalRequest(event) {
             showAlert(message, 'danger');
         }
     } catch (e) {
-        showAlert('Error: ' + e.message, 'danger');
+        showAlert('Terjadi kesalahan: ' + e.message, 'danger');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Ajukan';
+        btn.textContent = 'Ajukan';
     }
 }
 // =====================
@@ -936,8 +721,8 @@ async function fetchDashboardUpdates() {
         if (!result.success) return;
         // Stats
         document.getElementById('statTodayRequests').textContent = result.stats.today_requests;
-        document.getElementById('statDailyIncome').textContent = formatCurrency(result.stats.daily_income);
-        document.getElementById('statBalance').textContent = formatCurrency(result.stats.available_balance);
+        document.getElementById('financeTodayIncome').textContent = formatCurrency(result.stats.daily_income);
+        document.getElementById('financeBalance').textContent = formatCurrency(result.stats.available_balance);
         document.getElementById('statTotalWaiting').textContent = result.stats.total_waiting;
         renderQueueLists(result.queue);
         // Now Playing
@@ -945,9 +730,16 @@ async function fetchDashboardUpdates() {
         if (newTrack) {
             const trackChanged = !currentTrack || currentTrack.id !== newTrack.id;
             if (trackChanged) {
+                currentTicketNumber = upcomingTrack && String(upcomingTrack.id) === String(newTrack.id)
+                    ? upcomingTicketNumber
+                    : (currentTicketNumber ? currentTicketNumber + 1 : (upcomingTicketNumber || 1));
                 currentTrack = newTrack;
                 hasPlayedOnce = true;
-                if (newTrack.api_song_id) showSpotifyEmbed(newTrack.api_song_id);
+                if (newTrack.api_song_id) {
+                    showSpotifyEmbed(newTrack.api_song_id);
+                } else {
+                    hideSpotifyEmbed();
+                }
             }
             // Start or maintain duration timer for auto-play
             if (autoPlayEnabled && newTrack.duration) {
@@ -958,6 +750,8 @@ async function fetchDashboardUpdates() {
                     const remainingSeconds = Math.max(0, newTrack.duration - elapsedSeconds);
                     startDurationTimer(remainingSeconds, newTrack.duration);
                 }
+            } else if (!autoPlayEnabled && durationTimer) {
+                stopDurationTimer();
             }
         } else {
             if (currentTrack) {
@@ -975,55 +769,48 @@ async function fetchDashboardUpdates() {
             }
         }
         updateTrackDetail();
+        upcomingTicketNumber = currentTicketNumber + 1;
+        renderNextTrackReceipt();
     } catch (e) {
         console.error("Dashboard update failed:", e);
     }
 }
 // =====================
-// Track Detail UI
+// Now Playing Status
 // =====================
 function updateTrackDetail() {
-    const section = document.getElementById('trackDetailSection');
-    const card = document.getElementById('trackDetailCard');
     if (!currentTrack) {
-        section.style.display = 'none';
-        // Show placeholder play button
-        document.getElementById('spotifyPlaceholder').querySelector('.btn-play-first')?.removeAttribute('disabled');
+        document.getElementById('spotifyPlaceholder').style.display = 'flex';
+        document.getElementById('recordIcon').classList.remove('is-playing');
+        document.getElementById('currentTrackNumber').textContent = '—';
+        document.getElementById('currentQueueSource').textContent = 'Belum ada lagu';
+        document.getElementById('currentQueueSource').classList.remove('is-priority');
+        document.getElementById('markDoneButton').disabled = true;
+        document.getElementById('openSpotifyLink').hidden = true;
         return;
     }
-    section.style.display = 'block';
-    const qBadge = currentTrack.queue_type === 'priority'
-        ? '<span class="badge badge-priority px-3 py-2 me-2"><i class="fas fa-star me-1"></i>PRIORITAS</span>'
-        : '<span class="badge badge-fifo px-3 py-2 me-2"><i class="fas fa-list-ol me-1"></i>FIFO</span>';
-    card.innerHTML = `
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-            <img src="${currentTrack.thumbnail || defaultAlbumImage}" alt="" width="64" height="64" style="object-fit:cover;" onerror="this.onerror=null;this.src='<?= esc(base_url('assets/images/default-album.svg'), 'attr') ?>'">
-            <div class="flex-grow-1" style="min-width: 180px;">
-                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                    ${qBadge}
-                    ${currentTrack.nominal > 0 ? `<span class="badge bg-success bg-opacity-75 px-2 py-1" style="font-size:0.75rem;">${formatCurrency(currentTrack.nominal)}</span>` : ''}
-                </div>
-                <div class="track-title">${currentTrack.title}</div>
-                <div class="track-artist">${currentTrack.artist}</div>
-                <div class="track-meta mt-1">
-                    <i class="fas fa-user me-1"></i> ${currentTrack.guest_name || 'Anonim'}
-                    &nbsp;•&nbsp; <i class="fas fa-clock me-1"></i> ${formatDuration(currentTrack.duration || 0)}
-                </div>
-            </div>
-            <div class="d-flex gap-2 flex-wrap">
-                <button class="btn btn-action btn-done" onclick="markDone(${currentTrack.id})">
-                    <i class="fas fa-check me-1"></i> Selesai
-                </button>
-                <button class="btn btn-action btn-skip" onclick="playNext()">
-                    <i class="fas fa-forward me-1"></i> Skip
-                </button>
-                ${currentTrack.spotify_url ? `
-                <a href="${currentTrack.spotify_url}" target="spotify_web" class="btn btn-action btn-spotify-open">
-                    <i class="fab fa-spotify me-1"></i> Buka Spotify
-                </a>` : ''}
-            </div>
-        </div>
-    `;
+    document.getElementById('spotifyPlaceholder').style.display = 'none';
+    if (currentTrack.api_song_id) {
+        document.getElementById('spotifyEmbedWrapper').style.display = 'block';
+    }
+    const queueLabel = currentTrack.queue_type === 'priority' ? 'Antrean prioritas' : 'Antrean reguler (FIFO)';
+    const number = String(currentTicketNumber || 1).padStart(2, '0');
+    const source = document.getElementById('currentQueueSource');
+    document.getElementById('recordIcon').classList.add('is-playing');
+    document.getElementById('currentTrackNumber').textContent = `#${number}`;
+    source.textContent = queueLabel;
+    source.classList.toggle('is-priority', currentTrack.queue_type === 'priority');
+    document.getElementById('spotifyEmbed').title = `Pemutar Spotify: ${currentTrack.title || 'Lagu'} oleh ${currentTrack.artist || 'artis tidak diketahui'}`;
+    const markDoneButton = document.getElementById('markDoneButton');
+    markDoneButton.disabled = false;
+    markDoneButton.onclick = () => markDone(Number(currentTrack.id));
+    const spotifyLink = document.getElementById('openSpotifyLink');
+    if (currentTrack.spotify_url) {
+        spotifyLink.href = currentTrack.spotify_url;
+        spotifyLink.hidden = false;
+    } else {
+        spotifyLink.hidden = true;
+    }
 }
 // =====================
 // Queue Lists
@@ -1035,62 +822,136 @@ function renderQueueLists(queue) {
     const pItems = queue.priority || [];
     document.getElementById('priorityQueueBadge').textContent = pItems.length;
     pList.innerHTML = pItems.length === 0
-        ? '<div class="text-center py-4 text-muted small">Antrean kosong</div>'
+        ? '<div class="queue-empty">Antrean kosong</div>'
         : pItems.map((item, i) => queueItemHTML(item, i, 'priority')).join('');
     const fItems = queue.fifo || [];
     document.getElementById('fifoQueueBadge').textContent = fItems.length;
     fList.innerHTML = fItems.length === 0
-        ? '<div class="text-center py-4 text-muted small">Antrean kosong</div>'
+        ? '<div class="queue-empty">Antrean kosong</div>'
         : fItems.map((item, i) => queueItemHTML(item, i, 'fifo')).join('');
     const pendingItems = queue.pending_payments || [];
     document.getElementById('pendingPaymentBadge').textContent = pendingItems.length;
     pendingList.innerHTML = pendingItems.length === 0
-        ? '<div class="text-center py-3 text-muted small">Tidak ada request yang menunggu pembayaran</div>'
+        ? '<div class="queue-empty">Tidak ada request yang menunggu pembayaran</div>'
         : pendingItems.map((item, i) => queueItemHTML(item, i, 'pending')).join('');
     const aggregateSection = document.getElementById('aggregateQueueSection');
     const aggregateEnabled = queue.aggregate_enabled === true || queue.aggregate_enabled === 1 || queue.aggregate_enabled === '1';
     if (aggregateSection) aggregateSection.hidden = !aggregateEnabled;
     if (aggregateEnabled) renderAggregateQueue(queue.aggregates || []);
+    upcomingTrack = getNextQueuedTrack(queue, aggregateEnabled);
+    upcomingTicketNumber = currentTicketNumber + 1;
+    renderNextTrackReceipt();
+}
+function getNextQueuedTrack(queue, aggregateEnabled) {
+    if (aggregateEnabled && queue.aggregates && queue.aggregates.length) {
+        const topAggregate = queue.aggregates[0];
+        const candidates = [...(queue.priority || []), ...(queue.fifo || [])]
+            .filter((item) => String(item.song_id) === String(topAggregate.song_id))
+            .sort((left, right) => {
+                const timeOrder = String(left.requested_at || '').localeCompare(String(right.requested_at || ''));
+                return timeOrder || Number(left.id) - Number(right.id);
+            });
+        if (candidates.length) {
+            const topDonor = [...candidates].sort((left, right) => {
+                const amountOrder = Number(right.nominal || 0) - Number(left.nominal || 0);
+                if (amountOrder) return amountOrder;
+                const timeOrder = String(left.requested_at || '').localeCompare(String(right.requested_at || ''));
+                return timeOrder || Number(left.id) - Number(right.id);
+            })[0];
+            return {
+                ...candidates[0],
+                receipt_nominal: topAggregate.total_nominal,
+                receipt_request_count: topAggregate.request_count,
+                receipt_is_aggregate: true,
+                receipt_donor_name: topDonor.guest_name,
+                receipt_donor_nominal: topDonor.nominal
+            };
+        }
+        return {
+            ...topAggregate,
+            queue_type: Number(topAggregate.total_nominal) > 0 ? 'priority' : 'fifo',
+            nominal: topAggregate.total_nominal,
+            receipt_nominal: topAggregate.total_nominal,
+            receipt_request_count: topAggregate.request_count,
+            receipt_is_aggregate: true,
+            receipt_donor_name: topAggregate.guest_name,
+            receipt_donor_nominal: topAggregate.nominal,
+            requested_at: topAggregate.first_requested_at
+        };
+    }
+    const nextTrack = (queue.priority && queue.priority[0]) || (queue.fifo && queue.fifo[0]) || null;
+    return nextTrack ? {
+        ...nextTrack,
+        receipt_nominal: nextTrack.nominal,
+        receipt_is_aggregate: false,
+        receipt_donor_name: nextTrack.guest_name
+    } : null;
+}
+function renderNextTrackReceipt() {
+    const receipt = document.getElementById('nextTrackReceipt');
+    const playButton = document.getElementById('playNextButton');
+    playButton.disabled = !upcomingTrack;
+    if (!upcomingTrack) {
+        receipt.innerHTML = '<span class="receipt-empty">Antrean kosong</span>';
+        return;
+    }
+    const number = String(upcomingTicketNumber || 1).padStart(2, '0');
+    const requestedAt = upcomingTrack.requested_at ? new Date(String(upcomingTrack.requested_at).replace(' ', 'T')) : null;
+    const requestedTime = requestedAt && !Number.isNaN(requestedAt.getTime())
+        ? requestedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false })
+        : '—';
+    const priority = upcomingTrack.queue_type === 'priority';
+    const isAggregate = upcomingTrack.receipt_is_aggregate === true;
+    const receiptNominal = Number(upcomingTrack.receipt_nominal ?? upcomingTrack.nominal ?? 0);
+    const receiptAmountLabel = isAggregate
+        ? `Total saweran · ${Number(upcomingTrack.receipt_request_count) || 0} request`
+        : (priority ? 'Saweran prioritas' : '');
+    const donorName = String(upcomingTrack.receipt_donor_name || '').trim() || 'Anonim';
+    const donorLabel = isAggregate ? 'Saweran terbesar dari' : 'Disawer oleh';
+    const donorAmount = isAggregate && Number(upcomingTrack.receipt_donor_nominal) > 0
+        ? ` · ${formatCurrency(upcomingTrack.receipt_donor_nominal)}`
+        : '';
+    const queueLabel = isAggregate ? 'Pilihan agregat' : (priority ? 'Antrean prioritas' : 'Reguler (FIFO)');
+    receipt.innerHTML = `
+        <div class="receipt-topline"><span class="receipt-number">#${number}</span><span class="receipt-time">${requestedTime}</span></div>
+        <strong class="receipt-title">${escapeHtml(upcomingTrack.title || 'Judul tidak tersedia')}</strong>
+        <span class="receipt-artist">${escapeHtml(upcomingTrack.artist || 'Artis tidak tersedia')}</span>
+        ${receiptAmountLabel ? `<span class="receipt-amount-label">${escapeHtml(receiptAmountLabel)}</span><strong class="receipt-amount">${formatCurrency(receiptNominal)}</strong>` : ''}
+        <span class="receipt-donor"><span>${donorLabel}</span> <strong>${escapeHtml(donorName)}</strong>${donorAmount ? `<span>${donorAmount}</span>` : ''}</span>
+        <span class="receipt-divider"></span>
+        <span class="receipt-source${priority || isAggregate ? ' is-priority' : ''}">${escapeHtml(queueLabel)}</span>
+    `;
 }
 function renderAggregateQueue(aggregates) {
     const list = document.getElementById('aggregateQueueList');
     if (!list) return;
     if (!aggregates.length) {
-        list.innerHTML = '<div class="text-center py-4 text-muted small"><i class="fas fa-music d-block mb-2"></i>Belum ada lagu yang sedang menunggu.</div>';
+        list.innerHTML = '<div class="queue-empty">Belum ada lagu yang menunggu</div>';
         return;
     }
     list.innerHTML = aggregates.map((item, index) => `
-        <div class="aggregate-item d-flex align-items-center gap-3 p-3 mb-2">
-            <span class="aggregate-rank badge ${index === 0 ? 'bg-success' : 'bg-light text-dark'} rounded-circle d-flex align-items-center justify-content-center">${index + 1}</span>
-            ${item.thumbnail ? `<img src="${escapeHtml(item.thumbnail)}" alt="" width="44" height="44" class="rounded" style="object-fit:cover;">` : ''}
-            <div class="flex-grow-1 min-width-0">
-                <div class="fw-bold text-truncate">${escapeHtml(item.title || 'Judul tidak tersedia')}</div>
-                <small class="text-muted text-truncate d-block">${escapeHtml(item.artist || 'Artis tidak tersedia')}</small>
-                <small class="text-muted">${Number(item.request_count) || 0} request</small>
-            </div>
-            <div class="aggregate-total text-end">${formatCurrency(item.total_nominal)}</div>
+        <div class="queue-row">
+            <span class="queue-number">#${String(index + 1).padStart(2, '0')}</span>
+            <img src="${escapeHtml(item.thumbnail || defaultAlbumImage)}" alt="" width="40" height="40" onerror="this.onerror=null;this.src='${escapeHtml(defaultAlbumImage)}'">
+            <div class="queue-song"><strong>${escapeHtml(item.title || 'Judul tidak tersedia')}</strong><span>${escapeHtml(item.artist || 'Artis tidak tersedia')} · ${Number(item.request_count) || 0} request</span></div>
+            <span class="queue-amount">${formatCurrency(item.total_nominal)}</span>
         </div>
     `).join('');
 }
 function queueItemHTML(item, idx, type) {
-    const badgeClass = type === 'priority' ? 'bg-danger' : (type === 'fifo' ? 'bg-warning text-dark' : 'bg-secondary text-dark');
-    const nominalBadge = (item.nominal && item.nominal > 0) ? `<span class="badge bg-success bg-opacity-10 text-success border-0" style="font-size:0.7rem;">${formatCurrency(item.nominal)}</span>` : '';
-    const pendingLabel = (type === 'pending') ? `<div class="small text-muted">Menunggu pembayaran</div>` : '';
+    const queueNumber = String(idx + 1).padStart(2, '0');
+    const rowClass = type === 'priority' && idx === 0 ? ' queue-row-priority' : '';
+    const imageUrl = escapeHtml(item.thumbnail || defaultAlbumImage);
+    const amount = (type === 'priority' && item.nominal > 0) ? `<span class="queue-amount">${formatCurrency(item.nominal)}</span>` : '';
+    const meta = type === 'pending'
+        ? `<span class="queue-pending"><span class="queue-amount">${formatCurrency(item.nominal || 0)}</span><span class="queue-duration">Menunggu</span></span>`
+        : `<span class="queue-duration">${formatDuration(item.duration)}</span>`;
     return `
-        <div class="queue-item list-group-item border-0 px-3 py-3">
-            <div class="d-flex align-items-center gap-3">
-                <span class="badge ${badgeClass} rounded-circle" style="width:28px;height:28px;line-height:28px;padding:0;text-align:center;">${idx+1}</span>
-                ${item.thumbnail ? `<img src="${item.thumbnail}" width="40" height="40" class="rounded" style="object-fit:cover;">` : ''}
-                <div class="flex-grow-1 min-width-0">
-                    <h6 class="fw-bold mb-0 text-truncate" style="font-size:0.9rem;">${item.title}</h6>
-                    <small class="text-muted text-truncate d-block">${item.artist}</small>
-                    ${pendingLabel}
-                </div>
-                <div class="text-end" style="min-width: 70px;">
-                    ${nominalBadge}
-                    <small class="text-muted d-block">${formatDuration(item.duration)}</small>
-                </div>
-            </div>
+        <div class="queue-row${rowClass}">
+            <span class="queue-number">#${queueNumber}</span>
+            <img src="${imageUrl}" alt="" width="40" height="40" onerror="this.onerror=null;this.src='${escapeHtml(defaultAlbumImage)}'">
+            <div class="queue-song"><strong>${escapeHtml(item.title || 'Judul tidak tersedia')}</strong><span>${escapeHtml(item.artist || 'Artis tidak tersedia')}</span></div>
+            ${type === 'pending' ? meta : (amount || meta)}
         </div>
     `;
 }
@@ -1127,7 +988,7 @@ async function playNext() {
                     showAlert(result.spotify_playback.message, 'warning');
                 }
             } else {
-                showAlert('Racikan lagu berikutnya siap dinikmati!', 'success');
+                showAlert('Lagu berikutnya siap diputar', 'success');
             }
             if (result.song?.api_song_id) showSpotifyEmbed(result.song.api_song_id);
             await fetchDashboardUpdates();
@@ -1177,7 +1038,7 @@ async function markDone(requestId) {
             showAlert(result.message, 'warning');
         }
     } catch (e) {
-        showAlert('Error: ' + e.message, 'danger');
+        showAlert('Terjadi kesalahan: ' + e.message, 'danger');
     }
 }
 // =====================

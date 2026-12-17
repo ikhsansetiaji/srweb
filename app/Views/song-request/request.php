@@ -413,8 +413,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('success') === '1') {
         showAlert('Berhasil! Lagu Anda telah masuk ke dalam antrean Reguler (FIFO).', 'success');
-        const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?cafe_id=" + urlParams.get('cafe_id');
-        window.history.replaceState({path: cleanUrl}, '', cleanUrl);
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('success');
+        window.history.replaceState({path: cleanUrl.href}, '', cleanUrl.href);
     }
 });
 // Request Form Submit Handler

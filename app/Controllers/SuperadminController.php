@@ -232,13 +232,7 @@ class SuperadminController extends BaseController
             $logoPath = 'uploads/cafe-logos/' . $filename;
         }
         $namaKafe = $this->request->getPost('nama_kafe');
-        $slug     = url_title($namaKafe, '-', true);
-        $originalSlug = $slug;
-        $count = 1;
-        while ($this->cafeModel->where('slug', $slug)->first()) {
-            $slug = $originalSlug . '-' . $count;
-            $count++;
-        }
+        $slug     = $this->cafeModel->generateUniqueSlug($namaKafe);
         $isActiveNow = $this->request->getPost('is_active_now');
         $approved    = ($isActiveNow === '1' || $isActiveNow === 'on');
         $db = \Config\Database::connect();

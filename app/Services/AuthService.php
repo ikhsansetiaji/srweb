@@ -123,24 +123,11 @@ class AuthService
         $data['status'] = 'pending';
         $data['is_active'] = false;
         $data['created_at'] = date('Y-m-d H:i:s');
-        // Generate slug
-        $data['slug'] = $this->generateSlug($data['nama_kafe']);
+        $data['slug'] = $this->cafeModel->generateUniqueSlug($data['nama_kafe']);
         if ($this->cafeModel->insert($data)) {
             return ['success' => true, 'message' => 'Registrasi cafe berhasil, menunggu verifikasi', 'cafe_id' => $this->cafeModel->insertID];
         }
         return ['success' => false, 'message' => 'Registrasi cafe gagal'];
-    }
-    /**
-     * Generate URL slug dari nama
-     *
-     * @param string $name
-     * @return string
-     */
-    private function generateSlug(string $name): string
-    {
-        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
-        $slug = substr($slug, 0, 120);
-        return $slug;
     }
     /**
      * Verify user role
