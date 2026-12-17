@@ -4,16 +4,22 @@
 <link href="<?= base_url('assets/css/pages/admin-dashboard.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
+<?php
+$cafeRequestUrl = !empty($cafe['slug'])
+    ? base_url(rawurlencode($cafe['slug']))
+    : base_url('song-request/request?cafe_id=' . (int) $cafe['id']);
+$cafeQrOptions = new \chillerlan\QRCode\QROptions([
+    'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_MARKUP_SVG,
+    'scale' => 4,
+    'outputBase64' => true,
+]);
+$cafeQrCode = (new \chillerlan\QRCode\QRCode($cafeQrOptions))->render($cafeRequestUrl);
+?>
 <div class="container-lg dashboard-shell">
     <header class="dashboard-header">
         <div>
             <h1><?= esc($cafe['nama_kafe']) ?></h1>
             <p>Kelola antrean dan putar lagu</p>
-            <?php if (!empty($cafe['slug'])): ?>
-                <a class="cafe-request-url" href="<?= esc(base_url($cafe['slug']), 'attr') ?>" target="_blank" rel="noopener noreferrer">
-                    URL request: <?= esc(base_url($cafe['slug'])) ?>
-                </a>
-            <?php endif; ?>
         </div>
         <div class="dashboard-header-actions">
             <span class="queue-total"><strong id="statTotalWaiting"><?= esc($queue_stats['waiting_requests'] ?? 0) ?></strong> di antrean</span>
@@ -56,18 +62,25 @@
         </div>
         <div class="player-content">
             <div class="player-media">
-                <div id="spotifyPlaceholder" class="empty-player" style="display:none;">
-                    <svg class="empty-record" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <circle cx="12" cy="12" r="2"></circle>
-                        <path d="M12 5a7 7 0 0 1 7 7M5 12a7 7 0 0 0 7 7"></path>
-                    </svg>
-                    <div><p>Belum ada lagu yang diputar</p><span>Tekan Putar lagu berikutnya untuk memulai antrean</span></div>
+                <div id="spotifyPlaceholder" class="empty-player">
+                    <div class="empty-note-stage" aria-hidden="true">
+                        <svg class="empty-note" viewBox="0 0 64 72">
+                            <path d="M39 10v42.5a11 11 0 1 1-5-9.2V22l24-6v31.5a11 11 0 1 1-5-9.2V9l-14 3.5Z"></path>
+                        </svg>
+                    </div>
+                    <div class="empty-player-copy"><p>Belum ada lagu yang diputar</p><span>Tekan Putar lagu berikutnya untuk memulai antrean</span></div>
                 </div>
                 <div id="spotifyEmbedWrapper" class="np-embed" style="display:none;">
                     <iframe id="spotifyEmbed" src="" title="Pemutar Spotify" width="100%" height="152" frameborder="0"
                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                         loading="lazy"></iframe>
+                </div>
+                <div class="cafe-qr-card">
+                    <img class="cafe-qr-image" src="<?= esc($cafeQrCode, 'attr') ?>" alt="QR code untuk request lagu di <?= esc($cafe['nama_kafe'], 'attr') ?>">
+                    <div class="cafe-qr-copy">
+                        <strong>Request lagu di <?= esc($cafe['nama_kafe']) ?></strong>
+                        <span>Scan QR ini untuk membuka halaman request kafe.</span>
+                    </div>
                 </div>
             </div>
             <aside class="player-actions" aria-label="Kontrol pemutar">

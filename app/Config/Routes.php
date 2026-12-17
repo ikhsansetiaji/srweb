@@ -94,6 +94,7 @@ $routes->group('admin', static function ($routes) {
     $routes->get('dashboard-stats', 'AdminController::getDashboardStats');
     $routes->get('finance/summary', 'AdminController::getFinanceSummary');
 });
+$routes->get('(:segment)/admin', 'AdminController::dashboard/$1');
 // ==========================================
 // Superadmin Device Verification (no device-trust filter needed)
 // Hanya butuh session login superadmin, bukan device trust

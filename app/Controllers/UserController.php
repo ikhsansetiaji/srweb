@@ -32,7 +32,7 @@ class UserController extends BaseController
         $cafes = $this->cafeModel->getActiveCafes();
         // Get 5 recent requests
         $recentRequests = $this->requestModel
-            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe, payments.payment_status')
+            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe, cafes.slug AS cafe_slug, payments.payment_status')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
             ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
             ->join('payments', 'payments.request_id = song_requests.id', 'left')

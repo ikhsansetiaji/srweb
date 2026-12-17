@@ -93,7 +93,7 @@ function renderCafes(cafes) {
                         ` : ''}
                     </div>
                     <div class="cafe-card-footer">
-                        <a href="/song-request/request?cafe_id=${encodeURIComponent(String(cafe.id))}" class="btn-select-cafe">
+                        <a href="${cafe.slug ? `/${encodeURIComponent(String(cafe.slug))}` : `/song-request/request?cafe_id=${encodeURIComponent(String(cafe.id))}`}" class="btn-select-cafe">
                             <i class="fas fa-music me-2"></i>Pilih Kafe
                         </a>
                     </div>

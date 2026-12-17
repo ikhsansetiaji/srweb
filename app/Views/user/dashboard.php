@@ -80,7 +80,7 @@
                                 : base_url(ltrim($cafeLogo, '/'));
                         ?>
                         <div class="col-sm-6">
-                            <a href="/song-request/request?cafe_id=<?= $cafe['id'] ?>" class="text-decoration-none">
+                            <a href="<?= !empty($cafe['slug']) ? base_url(rawurlencode($cafe['slug'])) : '/song-request/request?cafe_id=' . (int) $cafe['id'] ?>" class="text-decoration-none">
                                 <div class="cafe-card-sr">
                                     <?php if (!empty($cafe['logo'])): ?>
                                         <img src="<?= esc($cafeLogoSrc, 'attr') ?>" alt="Logo <?= esc($cafe['nama_kafe'], 'attr') ?>" style="width:48px;height:48px;object-fit:cover;border-radius:10px;margin-bottom:10px;">

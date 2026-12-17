@@ -46,7 +46,7 @@ class AdminController extends BaseController
     /**
      * Admin cafe dashboard
      */
-    public function dashboard()
+    public function dashboard(?string $cafeSlug = null)
     {
         if (!$this->requireAdmin()) {
             return redirect()->to('/auth/login');
@@ -56,11 +56,17 @@ class AdminController extends BaseController
         if (!$cafe) {
             return view('admin/no-cafe', ['status' => 'no_registered']);
         }
+        if ($cafeSlug !== null && $cafeSlug !== ($cafe['slug'] ?? null)) {
+            return $this->response->setStatusCode(404)->setBody('Kafe tidak ditemukan.');
+        }
         if ($cafe['status'] === 'pending') {
             return view('admin/no-cafe', ['status' => 'pending', 'cafe' => $cafe]);
         }
         if ($cafe['status'] === 'rejected') {
             return view('admin/no-cafe', ['status' => 'rejected', 'cafe' => $cafe]);
+        }
+        if ($cafeSlug === null && !empty($cafe['slug'])) {
+            return redirect()->to(base_url($cafe['slug'] . '/admin'));
         }
         $balance    = $this->balanceModel->getBalance($cafe['id']);
         $todayRequests = $this->queueService->getTodayRequestCount($cafe['id']);

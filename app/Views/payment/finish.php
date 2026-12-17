@@ -82,7 +82,7 @@ $cfg = [
             </a>
             <p class="small text-muted mb-3">Jika popup Snap tertutup atau transaksi dibatalkan, buka kembali pembayaran dari sini. Tidak perlu membuat request lagu baru.</p>
             <?php endif; ?>
-            <a href="<?= $cafeId ? '/song-request/request?cafe_id=' . $cafeId : '/' ?>"
+            <a href="<?= !empty($cafe_slug) ? base_url(rawurlencode($cafe_slug)) : ($cafeId ? '/song-request/request?cafe_id=' . $cafeId : '/') ?>"
                class="btn btn-coral w-100 py-3 mb-2">
                 <i class="fas fa-music me-2"></i><?= $cfg['btnText'] ?>
             </a>

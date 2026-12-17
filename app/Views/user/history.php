@@ -102,7 +102,7 @@
                                             <i class="fas fa-credit-card me-1"></i>Lanjut Bayar
                                         </a>
                                     <?php else: ?>
-                                        <a href="/song-request/request?cafe_id=<?= $req['cafe_id'] ?>" class="btn-action-view">
+                                        <a href="<?= !empty($req['cafe_slug']) ? base_url(rawurlencode($req['cafe_slug'])) : '/song-request/request?cafe_id=' . (int) $req['cafe_id'] ?>" class="btn-action-view">
                                             <i class="fas fa-play me-1"></i>Request Lagi
                                         </a>
                                     <?php endif; ?>
