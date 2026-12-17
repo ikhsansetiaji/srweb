@@ -107,19 +107,45 @@ class PaymentController extends BaseController
      */
     public function finish()
     {
-        $orderId = $this->request->getGet('order_id') ?? '';
-        $status  = $this->request->getGet('transaction_status') ?? $this->request->getGet('status') ?? '';
+        if ($this->request->getMethod(true) === 'POST') {
+            $orderId = (string) ($this->request->getPost('order_id') ?? '');
+            $status = (string) ($this->request->getPost('status') ?? '');
+            return $this->redirectToCleanFinish($orderId, $status);
+        }
+
+        $orderId = (string) ($this->request->getGet('order_id') ?? '');
+        $status = (string) ($this->request->getGet('transaction_status') ?? $this->request->getGet('status') ?? '');
+        if ($orderId !== '') {
+            return $this->redirectToCleanFinish($orderId, $status);
+        }
+
+        $finishData = session()->getTempdata('payment_finish') ?? [];
+        $orderId = (string) ($finishData['order_id'] ?? '');
+        $status = (string) ($finishData['status'] ?? '');
         return $this->renderFinishPage($orderId, $status);
     }
     public function pending()
     {
-        $orderId = $this->request->getGet('order_id') ?? '';
-        return $this->renderFinishPage($orderId, 'pending');
+        $orderId = (string) ($this->request->getGet('order_id') ?? '');
+        return $this->redirectToCleanFinish($orderId, 'pending');
     }
     public function error()
     {
-        $orderId = $this->request->getGet('order_id') ?? '';
-        return $this->renderFinishPage($orderId, 'failed');
+        $orderId = (string) ($this->request->getGet('order_id') ?? '');
+        return $this->redirectToCleanFinish($orderId, 'failed');
+    }
+    private function redirectToCleanFinish(string $orderId, string $status)
+    {
+        if ($orderId === '' || strlen($orderId) > 100) {
+            return $this->response->setStatusCode(400)->setBody('Informasi transaksi tidak valid.');
+        }
+
+        session()->setTempdata('payment_finish', [
+            'order_id' => $orderId,
+            'status' => $status,
+        ], 1800);
+
+        return redirect()->to(base_url('payment/finish'));
     }
     private function renderFinishPage(string $orderId, string $fallbackStatus)
     {
