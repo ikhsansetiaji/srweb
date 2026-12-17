@@ -137,6 +137,9 @@ class PaymentController extends BaseController
             'order_id'=> $orderId,
             'payment' => $payment,
             'cafe_id' => $payment['cafe_id'] ?? 0,
+            'cafe_slug' => !empty($payment['cafe_id'])
+                ? (new \App\Models\CafeModel())->find((int) $payment['cafe_id'])['slug'] ?? null
+                : null,
             'request_id' => $payment['request_id'] ?? null,
             'can_retry' => !empty($request) && PaymentService::canRetryPayment($request, $payment),
         ]);
@@ -168,11 +171,16 @@ class PaymentController extends BaseController
         // Pastikan song_request status = waiting (masuk antrean)
         $this->requestModel->update($requestId, ['status' => 'waiting']);
         // Update cafe balance juga
-        $this->paymentService->addDemoBalance($cafeId ?: $songRequest['cafe_id'], $songRequest['nominal']);
+        $targetCafeId = $cafeId ?: (int) $songRequest['cafe_id'];
+        $this->paymentService->addDemoBalance($targetCafeId, $songRequest['nominal']);
+        $cafe = (new \App\Models\CafeModel())->find($targetCafeId);
+        $cafeRequestUrl = !empty($cafe['slug'])
+            ? '/' . rawurlencode($cafe['slug'])
+            : '/song-request/request?cafe_id=' . $targetCafeId;
         return $this->response->setJSON([
             'success'  => true,
             'message'  => 'Demo payment berhasil',
-            'redirect' => '/song-request/request?cafe_id=' . ($cafeId ?: $songRequest['cafe_id']) . '&success=1'
+            'redirect' => $cafeRequestUrl . '?success=1'
         ]);
     }
     public function webhook()

@@ -43,11 +43,11 @@ class SongRequestController extends BaseController
             ? $this->cafeModel->where('slug', $cafeSlug)->first()
             : $this->cafeModel->find($cafeId);
         if (!$cafe || $cafe['status'] !== 'approved') {
-            return $this->response->setStatusCode(404)->setJSON([
-                'success' => false,
-                'message' => 'Cafe tidak ditemukan'
-            ]);
+            return $this->response
+                ->setStatusCode(404)
+                ->setBody(view('song-request/cafe-not-found'));
         }
+        $cafeId = (int) $cafe['id'];
         $queueStats = $this->queueService->getQueueStats($cafeId);
         $currentlyPlaying = $this->requestModel->getCurrentlyPlaying($cafeId);
         $userId = session()->get('user_id');
@@ -203,8 +203,11 @@ class SongRequestController extends BaseController
                     log_message('error', 'WA notification error (non-critical) createRequest: ' . $waEx->getMessage());
                 }
             }
+            $cafeRequestUrl = !empty($cafe['slug'])
+                ? '/' . rawurlencode($cafe['slug'])
+                : "/song-request/request?cafe_id=$cafeId";
             $redirectUrl = ($queueType === 'fifo')
-                ? "/song-request/request?cafe_id=$cafeId&success=1"
+                ? $cafeRequestUrl . '?success=1'
                 : "/payment/checkout?request_id=$requestId";
             return $this->response->setJSON([
                 'success'    => true,
