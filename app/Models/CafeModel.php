@@ -8,6 +8,7 @@ class CafeModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType = 'array';
     protected $useSoftDeletes = false;
+    protected $beforeInsert = ['ensureCafeSlug'];
     protected $allowedFields = [
         'admin_id', 'nama_kafe', 'slug', 'alamat', 'deskripsi', 'logo',
         'phone_number', 'status', 'is_active', 'verified_by', 'verified_at',
@@ -25,6 +26,41 @@ class CafeModel extends Model
         'payment_receiver' => 'required|string|max_length[100]',
         'payment_method' => 'required|string|max_length[50]',
     ];
+    protected function ensureCafeSlug(array $data): array
+    {
+        if (empty($data['data']['slug'])) {
+            $data['data']['slug'] = $this->generateUniqueSlug((string) ($data['data']['nama_kafe'] ?? ''));
+        }
+        return $data;
+    }
+    public function generateUniqueSlug(string $name): string
+    {
+        helper('text');
+        $baseSlug = trim(url_title($name, '-', true), '-');
+        if ($baseSlug === '') {
+            $baseSlug = 'cafe';
+        }
+        $reservedSlugs = [
+            'admin', 'api', 'assets', 'auth', 'cafe', 'payment',
+            'song-request', 'spotify', 'superadmin', 'user',
+        ];
+        if (in_array($baseSlug, $reservedSlugs, true)) {
+            $baseSlug .= '-cafe';
+        }
+
+        $db = \Config\Database::connect();
+        $attempt = 1;
+        do {
+            $suffix = $attempt === 1 ? '' : '-' . $attempt;
+            $slug = substr($baseSlug, 0, 120 - strlen($suffix)) . $suffix;
+            $exists = $db->table($this->table)
+                ->where('slug', $slug)
+                ->countAllResults() > 0;
+            $attempt++;
+        } while ($exists);
+
+        return $slug;
+    }
     /**
      * Get cafe dengan owner info
      *

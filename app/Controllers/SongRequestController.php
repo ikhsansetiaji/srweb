@@ -31,15 +31,17 @@ class SongRequestController extends BaseController
     /**
      * Show request lagu page untuk guest
      */
-    public function requestPage()
+    public function requestPage(?string $cafeSlug = null)
     {
         $cafeId = $this->request->getGet('cafe_id');
-        if (!$cafeId) {
+        if (!$cafeId && $cafeSlug === null) {
             return view('song-request/select-cafe', [
                 'cafes' => $this->cafeModel->getActiveCafes()
             ]);
         }
-        $cafe = $this->cafeModel->find($cafeId);
+        $cafe = $cafeSlug !== null
+            ? $this->cafeModel->where('slug', $cafeSlug)->first()
+            : $this->cafeModel->find($cafeId);
         if (!$cafe || $cafe['status'] !== 'approved') {
             return $this->response->setStatusCode(404)->setJSON([
                 'success' => false,

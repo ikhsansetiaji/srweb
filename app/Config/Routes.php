@@ -159,3 +159,4 @@ $routes->group('api', static function ($routes) {
         $routes->get('cafes', 'API\CafeController::listCafes');
     });
 });
+$routes->get('(:segment)', 'SongRequestController::requestPage/$1');

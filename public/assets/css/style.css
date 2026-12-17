@@ -1,104 +1,47 @@
-/* ============================================
-   SONG REQUEST KAFE SMALL SPACE — DESIGN SYSTEM
-   Theme: Warm Sand (#EFE4D2), Espresso (#2B1B13) & Leaf Green (#2F9B45)
-   ============================================ */
 :root {
-    --bs-primary: #2F9B45;
-    --bs-primary-rgb: 47, 155, 69;
-    --bs-success: #2F9B45;
-    --bs-success-rgb: 47, 155, 69;
-    --bs-body-color: #2B1B13;
-    --bs-body-bg: #EFE4D2;
-    --bs-link-color: #247B37;
-    --bs-link-hover-color: #1D642D;
-    /* Primary Color Tokens */
-    --bg-cream: #EFE4D2;
-    --bg-cream-light: #F8F3EA;
-    --bg-cream-dark: #E3D6C3;
-    --accent-green: #2F9B45;
-    --accent-green-hover: #247B37;
-    --accent-green-active: #1D642D;
-    --accent-green-light: rgba(47, 155, 69, 0.08);
-    --accent-green-border: rgba(47, 155, 69, 0.16);
-    --accent-green-shadow: rgba(47, 155, 69, 0.18);
-    /* Text & Neutral Tokens */
-    --text-dark: #2B1B13;
-    --text-secondary: #5D5148;
-    --text-muted: #766B62;
-    --card-bg: #FFFDFA;
-    --border-color: rgba(43, 27, 19, 0.12);
-    --border-subtle: #E8DECF;
-    /* Semantic Status Tokens */
-    --status-success: #2F9B45;
-    --status-success-bg: #EAF5EB;
-    --status-warning: #F59E0B;
-    --status-warning-bg: #FFFBEB;
-    --status-danger: #EF4444;
-    --status-danger-bg: #FEF2F2;
-    --status-info: #3B82F6;
-    --status-info-bg: #EFF6FF;
-    /* Elevation & Radii */
-    --radius-sm: 8px;
-    --radius-md: 12px;
+    --bs-primary: #1f7a3d;
+    --bs-primary-rgb: 31, 122, 61;
+    --bs-success: #1f7a3d;
+    --bs-success-rgb: 31, 122, 61;
+    --bs-body-color: #1f1b16;
+    --bs-body-bg: #f7f4ee;
+    --bs-link-color: #1f7a3d;
+    --bs-link-hover-color: #196633;
+    --bg-cream: #f7f4ee;
+    --bg-cream-light: #fdfbf7;
+    --bg-cream-dark: #efe9df;
+    --accent-green: #1f7a3d;
+    --accent-green-hover: #196633;
+    --accent-green-active: #196633;
+    --accent-green-light: #e3eedf;
+    --accent-green-border: rgba(31, 27, 22, .09);
+    --accent-green-shadow: rgba(0, 0, 0, .05);
+    --text-dark: #1f1b16;
+    --text-secondary: #5e554a;
+    --text-muted: #7b7266;
+    --card-bg: #fdfbf7;
+    --border-color: rgba(31, 27, 22, .09);
+    --border-subtle: rgba(31, 27, 22, .09);
+    --status-success: #16a34a;
+    --status-success-bg: #e3eedf;
+    --status-warning: #7b7266;
+    --status-warning-bg: #f0eee9;
+    --status-danger: #dc2626;
+    --status-danger-bg: #f0eee9;
+    --status-info: #7b7266;
+    --status-info-bg: #f0eee9;
+    --radius-sm: 4px;
+    --radius-md: 10px;
     --radius-lg: 16px;
-    --radius-pill: 50px;
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.03);
-    --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.04);
-    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.06);
-    --shadow-green: 0 8px 24px var(--accent-green-shadow);
+    --radius-pill: 10px;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, .06);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, .06);
+    --shadow-green: none;
 }
 /* ============================================
    Global Reset & Base
    ============================================ */
-@font-face {
-    font-family: 'Inter';
-    src: url('../fonts/inter-400.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('../fonts/inter-500.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('../fonts/inter-600.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('../fonts/inter-700.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Poppins';
-    src: url('../fonts/poppins-500.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Poppins';
-    src: url('../fonts/poppins-600.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Poppins';
-    src: url('../fonts/poppins-700.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-}
 * {
     margin: 0;
     padding: 0;
@@ -112,7 +55,7 @@ html {
 body {
     background-color: var(--bg-cream);
     color: var(--text-dark);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     line-height: 1.6;
     overflow-x: hidden;
     min-height: 100vh;
@@ -121,10 +64,10 @@ body {
    Typography
    ============================================ */
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 700;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 500;
     color: var(--text-dark);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
 }
 button, input, select, textarea {
     font: inherit;
@@ -136,7 +79,7 @@ p {
 a {
     color: var(--accent-green);
     text-decoration: none;
-    transition: all 0.25s ease;
+    transition: color 150ms ease, background-color 150ms ease;
 }
 a:hover {
     color: var(--accent-green-hover);
@@ -149,7 +92,7 @@ a:hover {
     border-bottom: 1px solid var(--border-color);
     box-shadow: 0 2px 14px rgba(0, 0, 0, 0.03);
     padding: 14px 0;
-    transition: all 0.3s ease;
+    transition: background-color 150ms ease, border-color 150ms ease;
 }
 .navbar-sr .navbar-brand {
     font-weight: 700;
@@ -179,7 +122,7 @@ a:hover {
     font-size: 0.92rem;
     padding: 8px 14px !important;
     border-radius: var(--radius-sm);
-    transition: all 0.2s ease;
+    transition: color 150ms ease, background-color 150ms ease;
 }
 .navbar-sr .nav-link:hover {
     color: var(--accent-green) !important;
@@ -202,7 +145,7 @@ a:hover {
     color: var(--text-dark);
     padding: 8px 14px;
     border-radius: 6px;
-    transition: all 0.2s;
+    transition: color 150ms ease, background-color 150ms ease;
 }
 .navbar-sr .dropdown-item:hover {
     background: var(--accent-green-light);
@@ -263,7 +206,7 @@ a:hover {
     font-weight: 600;
     font-size: 0.92rem;
     padding: 10px 22px;
-    transition: all 0.25s ease;
+    transition: color 150ms ease, background-color 150ms ease;
     border: none;
     display: inline-flex;
     align-items: center;
@@ -344,7 +287,7 @@ a:hover {
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: background-color 150ms ease, border-color 150ms ease;
     overflow: hidden;
 }
 .card:hover {
@@ -365,7 +308,7 @@ a:hover {
     padding: 10px 16px;
     font-size: 0.95rem;
     color: var(--text-dark);
-    transition: all 0.2s ease;
+    transition: color 150ms ease, background-color 150ms ease;
 }
 .form-control:focus, .form-select:focus {
     background-color: #FFFFFF;
@@ -424,24 +367,22 @@ a:hover {
     height: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: var(--bg-cream);
+    background: var(--bg-cream-light);
 }
 ::-webkit-scrollbar-thumb {
-    background: #D9CFC7;
+    background: #c9c3b9;
     border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-green);
+    background: var(--text-muted);
 }
 /* ============================================
    Utility Styles
    ============================================ */
-.text-danger, .text-coral {
-    color: var(--accent-green) !important;
-}
-.bg-danger, .bg-coral {
-    background-color: var(--accent-green) !important;
-}
+.text-danger { color: #dc2626 !important; }
+.text-coral { color: var(--accent-green) !important; }
+.bg-danger { background-color: #dc2626 !important; }
+.bg-coral { background-color: var(--accent-green) !important; }
 .bg-cream {
     background-color: var(--bg-cream) !important;
 }
