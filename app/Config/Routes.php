@@ -64,6 +64,7 @@ $routes->group('payment', static function ($routes) {
     $routes->get('checkout', 'PaymentController::paymentPage');
     $routes->post('create', 'PaymentController::createPayment');
     $routes->get('finish', 'PaymentController::finish');
+    $routes->post('finish', 'PaymentController::finish', ['filter' => 'csrf']);
     $routes->get('pending', 'PaymentController::pending');
     $routes->get('error', 'PaymentController::error');
     $routes->post('webhook', 'PaymentController::webhook');

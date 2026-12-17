@@ -34,7 +34,7 @@ $isSandbox = !env('MIDTRANS_IS_PRODUCTION', false);
         <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="badge badge-coral">Konfirmasi Pembayaran</span>
-                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1">
+                <span class="badge px-2 py-1" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;">
                     <i class="fas fa-star me-1"></i> Prioritas
                 </span>
             </div>
@@ -87,10 +87,21 @@ $isSandbox = !env('MIDTRANS_IS_PRODUCTION', false);
         </a>
     </div>
 </div>
+<form id="paymentFinishForm" action="<?= esc(base_url('payment/finish'), 'attr') ?>" method="post" hidden>
+    <?= csrf_field() ?>
+    <input type="hidden" name="order_id" value="">
+    <input type="hidden" name="status" value="">
+</form>
 <script>
 const _REQ_ID  = <?= $requestId ?>;
 const _CAFE_ID = <?= $cafeId ?>;
 const _HAS_KEY = <?= $clientKey ? 'true' : 'false' ?>;
+function submitPaymentFinish(orderId, status) {
+    const form = document.getElementById('paymentFinishForm');
+    form.elements.order_id.value = orderId;
+    form.elements.status.value = status;
+    form.submit();
+}
 async function startPayment() {
     var btn = document.getElementById('payBtn');
     btn.disabled = true;
@@ -115,10 +126,10 @@ async function startPayment() {
         // Buka popup Midtrans Snap
         window.snap.pay(data.snap_token, {
             onSuccess: function(r) {
-                window.location.href = '/payment/finish?order_id=' + r.order_id + '&status=success';
+                submitPaymentFinish(r.order_id, 'success');
             },
             onPending: function(r) {
-                window.location.href = '/payment/finish?order_id=' + r.order_id + '&status=pending';
+                submitPaymentFinish(r.order_id, 'pending');
             },
             onError: function() {
                 alert('Pembayaran gagal. Silakan coba lagi.');
