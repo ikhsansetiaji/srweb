@@ -111,21 +111,47 @@ class SuperadminController extends BaseController
     {
         try {
             $db = \Config\Database::connect();
-            $admins = $db->query(
-                "SELECT u.id, u.name, u.email, u.role::text AS role
-                 FROM users u
-                 WHERE u.role::text IN ('user', 'admin')
-                   AND u.is_active = TRUE
-                   AND NOT EXISTS (SELECT 1 FROM cafe_admins ca WHERE ca.user_id = u.id)
-                   AND NOT EXISTS (SELECT 1 FROM cafes c WHERE c.admin_id = u.id)
-                 ORDER BY CASE WHEN u.role::text = 'user' THEN 0 ELSE 1 END, u.name ASC"
-            )->getResultArray();
+            // ID pengguna yang sudah terhubung ke kafe (tabel pivot dan kolom lama cafes.admin_id)
+            $assignedIds = [];
+            foreach ($db->table('cafe_admins')->select('user_id')->get()->getResultArray() as $row) {
+                $assignedIds[(int) $row['user_id']] = true;
+            }
+            foreach ($db->table('cafes')->select('admin_id')->where('admin_id IS NOT NULL')->get()->getResultArray() as $row) {
+                $assignedIds[(int) $row['admin_id']] = true;
+            }
+            $candidates = $db->table('users')
+                ->select('id, name, email, role')
+                ->whereIn('role', ['user', 'admin'])
+                ->where('is_active', true)
+                ->orderBy('name', 'ASC')
+                ->get()
+                ->getResultArray();
+            $admins = [];
+            foreach ($candidates as $user) {
+                if (isset($assignedIds[(int) $user['id']])) {
+                    continue;
+                }
+                $admins[] = [
+                    'id'    => (int) $user['id'],
+                    'name'  => $user['name'],
+                    'email' => $user['email'],
+                    'role'  => (string) $user['role'],
+                ];
+            }
+            // Pengguna biasa ditampilkan lebih dulu, lalu admin tanpa kafe
+            usort($admins, static fn (array $x, array $y): int =>
+                [$x['role'] === 'admin', strtolower((string) $x['name'])]
+                <=> [$y['role'] === 'admin', strtolower((string) $y['name'])]);
         } catch (\Throwable $e) {
             log_message('error', 'SuperadminController::getAvailableAdmins error: ' . $e->getMessage());
-            return $this->response->setStatusCode(500)->setJSON([
+            $payload = [
                 'success' => false,
                 'message' => 'Gagal memuat daftar akun pengguna.',
-            ]);
+            ];
+            if (ENVIRONMENT !== 'production') {
+                $payload['detail'] = $e->getMessage();
+            }
+            return $this->response->setStatusCode(500)->setJSON($payload);
         }
         return $this->response->setJSON(['success' => true, 'data' => $admins]);
     }
