@@ -126,6 +126,16 @@ $routes->group('superadmin', ['filter' => 'superadmin'], static function ($route
     $routes->get('available-admins', 'SuperadminController::getAvailableAdmins');
     $routes->post('cafe-create', 'SuperadminController::createCafe');
     $routes->post('cafe-toggle-active', 'SuperadminController::toggleCafeActive');
+    // Edit & hapus kafe
+    $routes->get('cafes/(:num)', 'SuperadminController::getCafeDetail/$1');
+    $routes->post('cafe-update/(:num)', 'SuperadminController::updateCafe/$1');
+    $routes->post('cafe-delete', 'SuperadminController::deleteCafe');
+    // Kelola User & Kelola Superadmin (khusus Grant Superadmin ID 1, dicek di controller)
+    $routes->get('users', 'SuperadminUserController::index');
+    $routes->post('user-delete', 'SuperadminUserController::delete');
+    $routes->get('superadmins', 'SuperadminUserController::superadmins');
+    $routes->post('superadmin-create', 'SuperadminUserController::createSuperadmin');
+    $routes->post('superadmin-delete', 'SuperadminUserController::deleteSuperadmin');
 });
 // ==========================================
 // API Routes (untuk mobile app, future)

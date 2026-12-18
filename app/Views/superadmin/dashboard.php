@@ -39,6 +39,15 @@
         <a href="#" class="sa-nav-item" onclick="showSection('transactions', this); closeSidebar(); return false;">
             <i class="fas fa-receipt"></i> Transaksi
         </a>
+        <?php if (!empty($is_grant_superadmin)): ?>
+        <div class="sa-nav-section">Grant Superadmin</div>
+        <a href="#" class="sa-nav-item" onclick="showSection('users', this); closeSidebar(); return false;">
+            <i class="fas fa-users"></i> Kelola User
+        </a>
+        <a href="#" class="sa-nav-item" onclick="showSection('superadmins', this); closeSidebar(); return false;">
+            <i class="fas fa-user-shield"></i> Kelola Superadmin
+        </a>
+        <?php endif; ?>
         <div class="sa-nav-section">Keamanan</div>
         <a href="#" class="sa-nav-item" onclick="revokeDevices(); return false;" title="Keluar dari semua perangkat">
             <i class="fas fa-shield-alt"></i> Cabut Perangkat
@@ -264,6 +273,113 @@
                 </div>
             </div>
         </section>
+        <?php if (!empty($is_grant_superadmin)): ?>
+        <!-- ===== SECTION: KELOLA USER (Grant Superadmin) ===== -->
+        <section id="section-users" style="display:none">
+            <div class="sa-page-header">
+                <div>
+                    <h1><i class="fas fa-users me-2" style="color:#e53935;font-size:1.2rem"></i>Kelola User</h1>
+                    <p>Daftar akun pengguna dan admin kafe (tidak termasuk superadmin)</p>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                    <div class="sa-card" style="padding:16px">
+                        <div class="text-muted small">Total User Terdaftar</div>
+                        <div class="fw-bold" style="font-size:1.6rem" id="users-total-all">-</div>
+                        <div class="text-muted" style="font-size:0.72rem">Tidak termasuk superadmin</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="sa-card" style="padding:16px">
+                        <div class="text-muted small">Pengguna (role user)</div>
+                        <div class="fw-bold" style="font-size:1.6rem" id="users-total-user">-</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="sa-card" style="padding:16px">
+                        <div class="text-muted small">Admin Kafe (role admin)</div>
+                        <div class="fw-bold" style="font-size:1.6rem" id="users-total-admin">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <input type="search" id="users-search" class="form-control form-control-sm" style="max-width:280px" placeholder="Cari nama, email, atau nomor HP...">
+                <select id="users-role-filter" class="form-select form-select-sm" style="max-width:180px">
+                    <option value="">Semua role</option>
+                    <option value="user">User</option>
+                    <option value="admin">Admin kafe</option>
+                </select>
+            </div>
+            <div class="sa-card">
+                <div style="overflow-x:auto">
+                    <table class="sa-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>No. HP</th>
+                                <th>Role</th>
+                                <th>Kafe</th>
+                                <th>Status</th>
+                                <th>Terdaftar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr><td colspan="9" style="text-align:center;padding:28px;color:#9ca3af">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-2 small text-muted">
+                    <span id="users-page-info"></span>
+                    <span>
+                        <button class="btn-sa-approve px-2 py-1" id="users-prev" onclick="changeUsersPage(-1)">&laquo; Sebelumnya</button>
+                        <button class="btn-sa-approve px-2 py-1" id="users-next" onclick="changeUsersPage(1)">Berikutnya &raquo;</button>
+                    </span>
+                </div>
+            </div>
+        </section>
+        <!-- ===== SECTION: KELOLA SUPERADMIN (Grant Superadmin) ===== -->
+        <section id="section-superadmins" style="display:none">
+            <div class="sa-page-header">
+                <div>
+                    <h1><i class="fas fa-user-shield me-2" style="color:#e53935;font-size:1.2rem"></i>Kelola Superadmin</h1>
+                    <p>Hanya Grant Superadmin (ID 1) yang dapat menambah dan menghapus superadmin</p>
+                </div>
+                <button class="btn-sa-approve px-3 py-2 fw-bold" onclick="openSuperadminModal()">
+                    <i class="fas fa-plus-circle me-1"></i> Tambah Superadmin
+                </button>
+            </div>
+            <div class="sa-card">
+                <div style="overflow-x:auto">
+                    <table class="sa-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>No. HP</th>
+                                <th>Verified</th>
+                                <th>Aktif</th>
+                                <th>Login Terakhir</th>
+                                <th>Dibuat</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="superadmins-tbody">
+                            <tr><td colspan="10" style="text-align:center;padding:28px;color:#9ca3af">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="alert alert-light small mt-3 mb-0">
+                Superadmin selain ID 1 hanya dapat mengakses Dashboard, Kelola Cafe, Withdrawal, dan Transaksi, serta tidak dapat menambah superadmin lain.
+            </div>
+        </section>
+        <?php endif; ?>
     </main>
 </div>
 <!-- Reject Modal -->
@@ -458,6 +574,186 @@
         </form>
     </div>
 </div>
+<!-- Danger Confirm Modal (hapus kafe / user / superadmin) -->
+<div class="sa-modal-overlay" id="danger-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9100;display:none;align-items:center;justify-content:center;">
+    <div class="sa-modal" style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:480px;">
+        <h5 class="fw-bold mb-2" style="color:#b91c1c"><i class="fas fa-exclamation-triangle me-2"></i><span id="danger-title">Konfirmasi Hapus</span></h5>
+        <div class="small mb-3" id="danger-message" style="color:#374151"></div>
+        <label for="danger-input" class="form-label small fw-bold mb-1">Ketik <code id="danger-expected"></code> untuk melanjutkan</label>
+        <input type="text" id="danger-input" class="form-control form-control-sm" autocomplete="off">
+        <div class="sa-modal-actions mt-3">
+            <button type="button" class="btn-sa-approve" onclick="closeDangerModal()">Batal</button>
+            <button type="button" class="btn-sa-reject" id="danger-submit" disabled>Hapus Permanen</button>
+        </div>
+    </div>
+</div>
+<!-- Edit Cafe Modal -->
+<div class="sa-modal-overlay" id="edit-cafe-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:none;align-items:center;justify-content:center;overflow-y:auto;">
+    <div class="sa-modal" style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;">
+        <h5 class="fw-bold mb-1" style="color:#1a1a2e"><i class="fas fa-edit text-danger me-2"></i>Edit Kafe</h5>
+        <p class="text-muted small mb-4">Ubah profil, admin, status, pembayaran, dan pengaturan antrean kafe.</p>
+        <form id="editCafeForm">
+            <input type="hidden" id="edit_cafe_id">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="edit_cafe_admins" class="form-label fw-bold small mb-1">Akun Admin Kafe</label>
+                    <select class="form-select form-select-sm" id="edit_cafe_admins" name="admin_ids[]" multiple size="4" required></select>
+                    <div class="form-text small">Ctrl/Command + klik untuk memilih beberapa. Admin yang dilepas otomatis kembali menjadi user biasa bila tidak mengelola kafe lain.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit_cafe_name" class="form-label fw-bold small mb-1">Nama Kafe</label>
+                    <input type="text" class="form-control form-control-sm" id="edit_cafe_name" name="nama_kafe" maxlength="100" required>
+                    <label for="edit_cafe_slug" class="form-label fw-bold small mb-1 mt-2">Slug URL</label>
+                    <input type="text" class="form-control form-control-sm" id="edit_cafe_slug" name="slug" maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit_cafe_phone" class="form-label fw-bold small mb-1">Nomor Telepon / WA</label>
+                    <input type="text" class="form-control form-control-sm" id="edit_cafe_phone" name="phone_number" maxlength="20">
+                </div>
+                <div class="col-md-6">
+                    <label for="edit_cafe_logo" class="form-label fw-bold small mb-1">Ganti Logo (Opsional)</label>
+                    <input type="file" class="form-control form-control-sm" id="edit_cafe_logo" name="logo" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <div class="col-12">
+                    <label for="edit_cafe_address" class="form-label fw-bold small mb-1">Alamat Kafe</label>
+                    <textarea class="form-control form-control-sm" id="edit_cafe_address" name="alamat" rows="2" required></textarea>
+                </div>
+                <div class="col-12">
+                    <label for="edit_cafe_desc" class="form-label fw-bold small mb-1">Deskripsi</label>
+                    <textarea class="form-control form-control-sm" id="edit_cafe_desc" name="deskripsi" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit_cafe_status" class="form-label fw-bold small mb-1">Status Kafe</label>
+                    <select class="form-select form-select-sm" id="edit_cafe_status" name="status" required onchange="toggleEditCafeFields()">
+                        <option value="pending">Menunggu persetujuan</option>
+                        <option value="approved">Disetujui</option>
+                        <option value="rejected">Ditolak</option>
+                    </select>
+                </div>
+                <div class="col-md-6" id="edit_active_group">
+                    <label class="d-flex align-items-center gap-2 fw-bold text-success small mt-4" for="edit_cafe_active" style="cursor:pointer">
+                        <input type="checkbox" id="edit_cafe_active" style="width:18px;height:18px;"> Kafe aktif
+                    </label>
+                </div>
+                <div class="col-12" id="edit_rejection_group" style="display:none">
+                    <label for="edit_cafe_rejection_reason" class="form-label fw-bold small mb-1">Alasan Penolakan</label>
+                    <textarea class="form-control form-control-sm" id="edit_cafe_rejection_reason" name="rejection_reason" rows="2" maxlength="2000"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit_cafe_method" class="form-label fw-bold small mb-1">Metode Pencairan</label>
+                    <select class="form-select form-select-sm" id="edit_cafe_method" name="payment_method" required onchange="toggleEditCafeFields()">
+                        <option value="bank_transfer">Transfer Bank</option>
+                        <option value="e_wallet">E-Wallet</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit_cafe_receiver" class="form-label fw-bold small mb-1">Nama Pemilik Rekening / Akun</label>
+                    <input type="text" class="form-control form-control-sm" id="edit_cafe_receiver" name="payment_receiver" maxlength="100" required>
+                </div>
+                <div class="col-md-6 edit-bank-field">
+                    <label for="edit_cafe_bank" class="form-label fw-bold small mb-1">Nama Bank</label>
+                    <input type="text" class="form-control form-control-sm" id="edit_cafe_bank" name="bank_name" maxlength="100">
+                </div>
+                <div class="col-md-6 edit-bank-field">
+                    <label for="edit_cafe_account" class="form-label fw-bold small mb-1">Nomor Rekening</label>
+                    <input type="text" class="form-control form-control-sm" id="edit_cafe_account" name="account_number" maxlength="50">
+                </div>
+                <div class="col-12 edit-ewallet-field" style="display:none">
+                    <label for="edit_cafe_ewallet" class="form-label fw-bold small mb-1">Nomor E-Wallet</label>
+                    <input type="text" class="form-control form-control-sm" id="edit_cafe_ewallet" name="ewallet_number" maxlength="20">
+                </div>
+                <div class="col-md-6">
+                    <label class="d-flex align-items-center gap-2 fw-bold small" for="edit_cafe_aggregate" style="cursor:pointer">
+                        <input type="checkbox" id="edit_cafe_aggregate" style="width:18px;height:18px;" onchange="toggleEditCafeFields()"> Aktifkan antrean agregat
+                    </label>
+                </div>
+                <div class="col-md-6" id="edit_aggregate_clear_group">
+                    <label class="d-flex align-items-center gap-2 small" for="edit_cafe_aggregate_clear" style="cursor:pointer">
+                        <input type="checkbox" id="edit_cafe_aggregate_clear" style="width:18px;height:18px;"> Selesaikan semua request lagu yang sama saat diputar
+                    </label>
+                </div>
+            </div>
+            <div class="sa-modal-actions">
+                <button type="button" class="btn-sa-reject" onclick="closeEditCafeModal()">Batal</button>
+                <button type="submit" class="btn-sa-approve" id="submitEditCafeBtn">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php if (!empty($is_grant_superadmin)): ?>
+<!-- Tambah Superadmin Modal -->
+<div class="sa-modal-overlay" id="superadmin-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:none;align-items:center;justify-content:center;overflow-y:auto;">
+    <div class="sa-modal" style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;">
+        <h5 class="fw-bold mb-1" style="color:#1a1a2e"><i class="fas fa-user-shield text-danger me-2"></i>Tambah Superadmin</h5>
+        <p class="text-muted small mb-4">Kolom bertanda * wajib diisi. ID, created_at, dan updated_at dibuat otomatis bila dikosongkan.</p>
+        <form id="superadminForm">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="sa_id" class="form-label fw-bold small mb-1">id</label>
+                    <input type="number" min="1" class="form-control form-control-sm" id="sa_id" name="id" placeholder="Otomatis">
+                </div>
+                <div class="col-md-8">
+                    <label for="sa_name" class="form-label fw-bold small mb-1">name *</label>
+                    <input type="text" class="form-control form-control-sm" id="sa_name" name="name" maxlength="100" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="sa_username" class="form-label fw-bold small mb-1">username</label>
+                    <input type="text" class="form-control form-control-sm" id="sa_username" name="username" maxlength="50" pattern="[A-Za-z0-9_\-]+">
+                </div>
+                <div class="col-md-6">
+                    <label for="sa_email" class="form-label fw-bold small mb-1">email *</label>
+                    <input type="email" class="form-control form-control-sm" id="sa_email" name="email" maxlength="100" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="sa_password" class="form-label fw-bold small mb-1">password *</label>
+                    <input type="password" class="form-control form-control-sm" id="sa_password" name="password" minlength="8" required autocomplete="new-password">
+                    <div class="form-text small">Minimal 8 karakter dengan huruf besar, huruf kecil, dan angka.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="sa_phone" class="form-label fw-bold small mb-1">phone</label>
+                    <input type="tel" class="form-control form-control-sm" id="sa_phone" name="phone" maxlength="20">
+                </div>
+                <div class="col-md-4">
+                    <label for="sa_role" class="form-label fw-bold small mb-1">role *</label>
+                    <select class="form-select form-select-sm" id="sa_role" name="role" required>
+                        <option value="superadmin" selected>superadmin</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="sa_is_verified" class="form-label fw-bold small mb-1">is_verified</label>
+                    <select class="form-select form-select-sm" id="sa_is_verified" name="is_verified">
+                        <option value="1" selected>true</option>
+                        <option value="0">false</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="sa_is_active" class="form-label fw-bold small mb-1">is_active</label>
+                    <select class="form-select form-select-sm" id="sa_is_active" name="is_active">
+                        <option value="1" selected>true</option>
+                        <option value="0">false</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="sa_last_login" class="form-label fw-bold small mb-1">last_login</label>
+                    <input type="datetime-local" class="form-control form-control-sm" id="sa_last_login" name="last_login">
+                </div>
+                <div class="col-md-4">
+                    <label for="sa_created_at" class="form-label fw-bold small mb-1">created_at</label>
+                    <input type="datetime-local" class="form-control form-control-sm" id="sa_created_at" name="created_at">
+                </div>
+                <div class="col-md-4">
+                    <label for="sa_updated_at" class="form-label fw-bold small mb-1">updated_at</label>
+                    <input type="datetime-local" class="form-control form-control-sm" id="sa_updated_at" name="updated_at">
+                </div>
+            </div>
+            <div class="sa-modal-actions">
+                <button type="button" class="btn-sa-reject" onclick="closeSuperadminModal()">Batal</button>
+                <button type="submit" class="btn-sa-approve" id="submitSuperadminBtn">Simpan Superadmin</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
 <!-- Toast Container -->
 <div class="sa-toast-wrap" id="toast-wrap"></div>
 <?= $this->endSection() ?>
@@ -502,6 +798,8 @@ function showSection(name, navEl, tab) {
     }
     if (name === 'withdrawals') loadWithdrawals();
     if (name === 'transactions') { trxPage = 1; loadTransactions(true); }
+    if (name === 'users' && typeof loadUsers === 'function') { usersPage = 1; loadUsers(); }
+    if (name === 'superadmins' && typeof loadSuperadmins === 'function') loadSuperadmins();
 }
 // ===== DASHBOARD =====
 async function loadDashboard() {
@@ -585,7 +883,7 @@ async function loadPendingCafes() {
 async function loadAllCafes() {
     const tbody = document.getElementById('all-cafe-tbody');
     try {
-        const res = await fetch(BASE + 'superadmin/cafes');
+        const res = await fetch(BASE + 'superadmin/cafes', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
         const json = await res.json();
         const cafes = json.data || [];
         if (!cafes.length) {
@@ -593,8 +891,10 @@ async function loadAllCafes() {
                 '<tr><td colspan="7" style="text-align:center">Belum ada cafe</td></tr>';
             return;
         }
+        cafeCache = {};
         tbody.innerHTML = cafes.map((c, i) => {
-            const isActive = c.is_active === 't';
+            cafeCache[c.id] = c;
+            const isActive = isTrue(c.is_active);
             return `
                 <tr>
                     <td>${i + 1}</td>
@@ -619,6 +919,12 @@ async function loadAllCafes() {
                             style="font-size:0.75rem"
                         >
                             ${isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                        </button>
+                        <button onclick="openEditCafeModal(${c.id})" class="btn-sa-detail px-2 py-1" style="font-size:0.75rem" title="Edit kafe">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button onclick="confirmDeleteCafe(${c.id})" class="btn-sa-reject px-2 py-1" style="font-size:0.75rem" title="Hapus kafe">
+                            <i class="fas fa-trash"></i> Hapus
                         </button>
                     </td>
                 </tr>
@@ -1214,6 +1520,343 @@ document.getElementById('new_cafe_aggregate').addEventListener('change', toggleC
 document.getElementById('create-cafe-modal').addEventListener('click', function(e) {
     if (e.target === this) closeCreateCafeModal();
 });
+// ===== HELPER UMUM =====
+const IS_GRANT_SUPERADMIN = <?= !empty($is_grant_superadmin) ? 'true' : 'false' ?>;
+function isTrue(v) {
+    return v === true || v === 1 || v === '1' || v === 't' || v === 'true';
+}
+async function readJson(res) {
+    try { return await res.json(); }
+    catch (e) { return { success: false, message: 'Respons server tidak valid (HTTP ' + res.status + ')' }; }
+}
+function errorText(json, fallback) {
+    if (json && json.errors) return Object.values(json.errors).join(' ');
+    return (json && json.message) || fallback;
+}
+
+// ===== DANGER CONFIRM MODAL =====
+let dangerAction = null;
+function openDangerModal({ title, message, expected, onConfirm }) {
+    document.getElementById('danger-title').textContent = title;
+    document.getElementById('danger-message').innerHTML = message;
+    document.getElementById('danger-expected').textContent = expected;
+    const input = document.getElementById('danger-input');
+    const btn = document.getElementById('danger-submit');
+    input.value = '';
+    btn.disabled = true;
+    btn.textContent = 'Hapus Permanen';
+    input.oninput = () => { btn.disabled = input.value.trim() !== expected.trim(); };
+    dangerAction = onConfirm;
+    document.getElementById('danger-modal').style.display = 'flex';
+    setTimeout(() => input.focus(), 50);
+}
+function closeDangerModal() {
+    document.getElementById('danger-modal').style.display = 'none';
+    dangerAction = null;
+}
+document.getElementById('danger-submit').addEventListener('click', async function() {
+    if (!dangerAction) return;
+    this.disabled = true;
+    this.textContent = 'Menghapus...';
+    const typed = document.getElementById('danger-input').value.trim();
+    try {
+        await dangerAction(typed);
+    } finally {
+        closeDangerModal();
+    }
+});
+
+// ===== HAPUS KAFE =====
+let cafeCache = {};
+function confirmDeleteCafe(id) {
+    const c = cafeCache[id];
+    if (!c) return;
+    openDangerModal({
+        title: 'Hapus Kafe',
+        message: `Kafe <strong>${esc(c.nama_kafe)}</strong> beserta seluruh request lagu, pembayaran, riwayat withdrawal, ledger keuangan, dan saldonya akan dihapus permanen. Admin kafe akan dikembalikan menjadi user biasa. Tindakan ini tidak dapat dibatalkan.`,
+        expected: c.nama_kafe,
+        onConfirm: async (typed) => {
+            const res = await postData('superadmin/cafe-delete', { cafe_id: id, confirm_name: typed });
+            const json = await readJson(res);
+            if (!json.success) {
+                toast(errorText(json, 'Gagal menghapus kafe'), true);
+                return;
+            }
+            // Double check dari sisi klien: muat ulang daftar dan pastikan kafe sudah tidak ada
+            await loadAllCafes();
+            loadPendingCafes();
+            const check = await fetch(BASE + 'superadmin/cafes/' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+            if (check.status === 404 && json.verified) {
+                toast(json.message);
+            } else {
+                toast('Peringatan: kafe tampaknya masih ada di database. Periksa log server.', true);
+            }
+        }
+    });
+}
+
+// ===== EDIT KAFE =====
+function toggleEditCafeFields() {
+    const status = document.getElementById('edit_cafe_status').value;
+    const method = document.getElementById('edit_cafe_method').value;
+    const aggregate = document.getElementById('edit_cafe_aggregate').checked;
+    document.getElementById('edit_rejection_group').style.display = status === 'rejected' ? 'block' : 'none';
+    document.getElementById('edit_active_group').style.display = status === 'approved' ? 'block' : 'none';
+    document.querySelectorAll('.edit-bank-field').forEach(el => el.style.display = method === 'bank_transfer' ? 'block' : 'none');
+    document.querySelectorAll('.edit-ewallet-field').forEach(el => el.style.display = method === 'e_wallet' ? 'block' : 'none');
+    document.getElementById('edit_aggregate_clear_group').style.display = aggregate ? 'block' : 'none';
+    if (!aggregate) document.getElementById('edit_cafe_aggregate_clear').checked = false;
+}
+async function openEditCafeModal(id) {
+    try {
+        const [detailRes, availRes] = await Promise.all([
+            fetch(BASE + 'superadmin/cafes/' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' }),
+            fetch(BASE + 'superadmin/available-admins', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' })
+        ]);
+        const detail = await readJson(detailRes);
+        const avail = await readJson(availRes);
+        if (!detail.success) { toast(errorText(detail, 'Gagal memuat data kafe'), true); return; }
+        const c = detail.data.cafe;
+        const form = document.getElementById('editCafeForm');
+        form.reset();
+        document.getElementById('edit_cafe_id').value = c.id;
+        document.getElementById('edit_cafe_name').value = c.nama_kafe || '';
+        document.getElementById('edit_cafe_slug').value = c.slug || '';
+        document.getElementById('edit_cafe_phone').value = c.phone_number || '';
+        document.getElementById('edit_cafe_address').value = c.alamat || '';
+        document.getElementById('edit_cafe_desc').value = c.deskripsi || '';
+        document.getElementById('edit_cafe_status').value = c.status || 'pending';
+        document.getElementById('edit_cafe_active').checked = isTrue(c.is_active);
+        document.getElementById('edit_cafe_rejection_reason').value = c.rejection_reason || '';
+        document.getElementById('edit_cafe_method').value = c.payment_method === 'e_wallet' ? 'e_wallet' : 'bank_transfer';
+        document.getElementById('edit_cafe_receiver').value = c.payment_receiver || '';
+        document.getElementById('edit_cafe_bank').value = c.bank_name || '';
+        document.getElementById('edit_cafe_account').value = c.account_number || '';
+        document.getElementById('edit_cafe_ewallet').value = c.ewallet_number || '';
+        document.getElementById('edit_cafe_aggregate').checked = isTrue(c.aggregate_enabled);
+        document.getElementById('edit_cafe_aggregate_clear').checked = isTrue(c.aggregate_clear_same_song);
+        const opt = (a, selected) => `<option value="${a.id}" ${selected ? 'selected' : ''}>${esc(a.name)} (${esc(a.email)})</option>`;
+        const current = detail.data.admins || [];
+        const others = (avail.success ? avail.data : []).filter(a => !current.some(x => String(x.id) === String(a.id)));
+        let html = '';
+        if (current.length) html += `<optgroup label="Admin kafe saat ini">${current.map(a => opt(a, true)).join('')}</optgroup>`;
+        if (others.length) html += `<optgroup label="Pengguna yang dapat ditambahkan">${others.map(a => opt(a, false)).join('')}</optgroup>`;
+        document.getElementById('edit_cafe_admins').innerHTML = html || '<option value="" disabled>Tidak ada akun</option>';
+        toggleEditCafeFields();
+        document.getElementById('edit-cafe-modal').style.display = 'flex';
+    } catch (e) {
+        console.error(e);
+        toast('Gagal membuka form edit: ' + e.message, true);
+    }
+}
+function closeEditCafeModal() {
+    document.getElementById('edit-cafe-modal').style.display = 'none';
+}
+document.getElementById('editCafeForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit_cafe_id').value;
+    const btn = document.getElementById('submitEditCafeBtn');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+    const formData = new FormData(this);
+    formData.append(csrfName, csrfToken);
+    formData.set('is_active', document.getElementById('edit_cafe_active').checked ? '1' : '0');
+    formData.set('aggregate_enabled', document.getElementById('edit_cafe_aggregate').checked ? '1' : '0');
+    formData.set('aggregate_clear_same_song', document.getElementById('edit_cafe_aggregate_clear').checked ? '1' : '0');
+    try {
+        const res = await fetch(BASE + 'superadmin/cafe-update/' + id, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: formData
+        });
+        const json = await readJson(res);
+        if (json.success) {
+            toast(json.message);
+            closeEditCafeModal();
+            loadAllCafes();
+            loadPendingCafes();
+        } else {
+            toast(errorText(json, 'Gagal menyimpan perubahan'), true);
+        }
+    } catch (err) {
+        toast('Error: ' + err.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Perubahan';
+    }
+});
+document.getElementById('edit-cafe-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditCafeModal();
+});
+
+<?php if (!empty($is_grant_superadmin)): ?>
+// ===== KELOLA USER =====
+let usersPage = 1;
+let usersSearchTimer = null;
+const userCache = {};
+async function loadUsers() {
+    const tbody = document.getElementById('users-tbody');
+    const q = document.getElementById('users-search').value.trim();
+    const role = document.getElementById('users-role-filter').value;
+    const params = new URLSearchParams({ q, role, page: usersPage });
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:#9ca3af">Memuat data...</td></tr>';
+    try {
+        const res = await fetch(BASE + 'superadmin/users?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+        const json = await readJson(res);
+        if (!json.success) throw new Error(json.message || 'Gagal memuat user');
+        document.getElementById('users-total-all').textContent = json.totals.all;
+        document.getElementById('users-total-user').textContent = json.totals.user;
+        document.getElementById('users-total-admin').textContent = json.totals.admin;
+        const users = json.data || [];
+        const from = users.length ? (json.page - 1) * json.limit + 1 : 0;
+        document.getElementById('users-page-info').textContent = `Menampilkan ${from}-${from + users.length - (users.length ? 1 : 0)} dari ${json.filtered_total} user`;
+        document.getElementById('users-prev').disabled = json.page <= 1;
+        document.getElementById('users-next').disabled = json.page * json.limit >= json.filtered_total;
+        if (!users.length) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:#9ca3af">Tidak ada user</td></tr>';
+            return;
+        }
+        tbody.innerHTML = users.map(u => {
+            userCache[u.id] = u;
+            return `
+                <tr>
+                    <td>${u.id}</td>
+                    <td><strong>${esc(u.name)}</strong>${u.username ? `<div class="text-muted small">@${esc(u.username)}</div>` : ''}</td>
+                    <td>${esc(u.email)}</td>
+                    <td>${esc(u.phone || '-')}</td>
+                    <td><span class="s-badge ${u.role === 'admin' ? 'approved' : 'pending'}">${u.role === 'admin' ? 'Admin kafe' : 'User'}</span></td>
+                    <td>${esc(u.cafe_names || '-')}</td>
+                    <td>${isTrue(u.is_active) ? '<span class="s-badge active">Aktif</span>' : '<span class="s-badge rejected">Nonaktif</span>'}</td>
+                    <td>${formatDate(u.created_at)}</td>
+                    <td><button class="btn-sa-reject px-2 py-1" style="font-size:0.75rem" onclick="confirmDeleteUser(${u.id})"><i class="fas fa-trash"></i> Hapus</button></td>
+                </tr>`;
+        }).join('');
+    } catch (e) {
+        console.error(e);
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:28px;color:#b91c1c">${esc(e.message)}</td></tr>`;
+    }
+}
+function changeUsersPage(delta) {
+    usersPage = Math.max(1, usersPage + delta);
+    loadUsers();
+}
+document.getElementById('users-search').addEventListener('input', () => {
+    clearTimeout(usersSearchTimer);
+    usersSearchTimer = setTimeout(() => { usersPage = 1; loadUsers(); }, 350);
+});
+document.getElementById('users-role-filter').addEventListener('change', () => { usersPage = 1; loadUsers(); });
+function confirmDeleteUser(id) {
+    const u = userCache[id];
+    if (!u) return;
+    openDangerModal({
+        title: 'Hapus User',
+        message: `Akun <strong>${esc(u.name)}</strong> (${esc(u.email)}) akan dihapus permanen. Riwayat request lagunya tetap tersimpan tanpa nama pemilik.` +
+            (u.role === 'admin' ? ` Akun ini adalah admin kafe <strong>${esc(u.cafe_names || '-')}</strong>; akses adminnya akan dicabut.` : ''),
+        expected: u.email,
+        onConfirm: async () => {
+            const res = await postData('superadmin/user-delete', { user_id: id });
+            const json = await readJson(res);
+            if (json.success && json.verified) {
+                toast(json.message);
+            } else {
+                toast(errorText(json, 'Gagal menghapus user'), true);
+            }
+            loadUsers();
+        }
+    });
+}
+
+// ===== KELOLA SUPERADMIN =====
+const superadminCache = {};
+async function loadSuperadmins() {
+    const tbody = document.getElementById('superadmins-tbody');
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:#9ca3af">Memuat data...</td></tr>';
+    try {
+        const res = await fetch(BASE + 'superadmin/superadmins', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+        const json = await readJson(res);
+        if (!json.success) throw new Error(json.message || 'Gagal memuat superadmin');
+        const rows = json.data || [];
+        tbody.innerHTML = rows.map(s => {
+            superadminCache[s.id] = s;
+            const isGrant = Number(s.id) === Number(json.grant_id);
+            return `
+                <tr>
+                    <td>${s.id}</td>
+                    <td><strong>${esc(s.name)}</strong>${isGrant ? ' <span class="s-badge approved">Grant</span>' : ''}</td>
+                    <td>${esc(s.username || '-')}</td>
+                    <td>${esc(s.email)}</td>
+                    <td>${esc(s.phone || '-')}</td>
+                    <td>${isTrue(s.is_verified) ? 'Ya' : 'Tidak'}</td>
+                    <td>${isTrue(s.is_active) ? '<span class="s-badge active">Aktif</span>' : '<span class="s-badge rejected">Nonaktif</span>'}</td>
+                    <td>${formatDate(s.last_login)}</td>
+                    <td>${formatDate(s.created_at)}</td>
+                    <td>${isGrant ? '<span class="text-muted small">Tidak dapat dihapus</span>' :
+                        `<button class="btn-sa-reject px-2 py-1" style="font-size:0.75rem" onclick="confirmDeleteSuperadmin(${s.id})"><i class="fas fa-trash"></i> Hapus</button>`}</td>
+                </tr>`;
+        }).join('') || '<tr><td colspan="10" style="text-align:center">Belum ada superadmin</td></tr>';
+    } catch (e) {
+        console.error(e);
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:28px;color:#b91c1c">${esc(e.message)}</td></tr>`;
+    }
+}
+function confirmDeleteSuperadmin(id) {
+    const s = superadminCache[id];
+    if (!s) return;
+    openDangerModal({
+        title: 'Hapus Superadmin',
+        message: `Akun superadmin <strong>${esc(s.name)}</strong> (${esc(s.email)}) beserta perangkat terpercayanya akan dihapus permanen.`,
+        expected: s.email,
+        onConfirm: async () => {
+            const res = await postData('superadmin/superadmin-delete', { user_id: id });
+            const json = await readJson(res);
+            if (json.success && json.verified) {
+                toast(json.message);
+            } else {
+                toast(errorText(json, 'Gagal menghapus superadmin'), true);
+            }
+            loadSuperadmins();
+        }
+    });
+}
+function openSuperadminModal() {
+    document.getElementById('superadminForm').reset();
+    document.getElementById('superadmin-modal').style.display = 'flex';
+}
+function closeSuperadminModal() {
+    document.getElementById('superadmin-modal').style.display = 'none';
+}
+document.getElementById('superadminForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitSuperadminBtn');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+    const formData = new FormData(this);
+    formData.append(csrfName, csrfToken);
+    try {
+        const res = await fetch(BASE + 'superadmin/superadmin-create', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: formData
+        });
+        const json = await readJson(res);
+        if (json.success) {
+            toast(json.message);
+            closeSuperadminModal();
+            loadSuperadmins();
+        } else {
+            toast(errorText(json, 'Gagal menambah superadmin'), true);
+        }
+    } catch (err) {
+        toast('Error: ' + err.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Superadmin';
+    }
+});
+document.getElementById('superadmin-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeSuperadminModal();
+});
+<?php endif; ?>
 // ===== MOBILE SIDEBAR DRAWER =====
 function openSidebar() {
     document.getElementById('saSidebar').classList.add('open');
