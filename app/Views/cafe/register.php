@@ -30,7 +30,7 @@
                             <textarea class="form-control form-control-lg" id="deskripsi" name="deskripsi" rows="3"></textarea>
                         </div>
                         <hr>
-                        <h5 class="fw-bold mb-3">Metode Pembayaran</h5>
+                        <h5 class="fw-bold mb-3">Informasi Pencairan</h5>
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="payment_receiver" class="form-label fw-600">Nama Penerima</label>
@@ -38,19 +38,14 @@
                                 <div class="invalid-feedback"></div>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label for="payment_method" class="form-label fw-600">Tipe Pembayaran</label>
+                                <label for="payment_method" class="form-label fw-600">Metode Pencairan</label>
                                 <select class="form-select form-select-lg" id="payment_method" name="payment_method" required>
                                     <option value="">Pilih metode</option>
-                                    <option value="QRIS">QRIS</option>
                                     <option value="bank_transfer">Transfer Bank</option>
                                     <option value="e_wallet">E-Wallet</option>
                                 </select>
                                 <div class="invalid-feedback"></div>
                             </div>
-                        </div>
-                        <div class="mb-4">
-                            <label for="payment_qris" class="form-label fw-600">QRIS/Detail Pembayaran</label>
-                            <textarea class="form-control form-control-lg" id="payment_qris" name="payment_qris" rows="2" placeholder="Masukkan detail QRIS atau nomor rekening"></textarea>
                         </div>
                         <button type="submit" class="btn btn-danger btn-lg w-100 mb-3">
                             <i class="fas fa-store"></i> Daftar Cafe

@@ -338,10 +338,8 @@ class PaymentController extends BaseController
     {
         // Verify ownership
         if (session()->get('user_role') === 'admin') {
-            $userModel = new \App\Models\UserModel();
             $cafeModel = new \App\Models\CafeModel();
-            $cafe = $cafeModel->find($cafeId);
-            if (!$cafe || $cafe['admin_id'] !== session()->get('user_id')) {
+            if (!$cafeModel->getCafeByAdmin($cafeId, (int) session()->get('user_id'))) {
                 return $this->response->setStatusCode(403)->setJSON([
                     'success' => false,
                     'message' => 'Unauthorized'
@@ -367,8 +365,7 @@ class PaymentController extends BaseController
         // Verify ownership
         if (session()->get('user_role') === 'admin') {
             $cafeModel = new \App\Models\CafeModel();
-            $cafe = $cafeModel->find($cafeId);
-            if (!$cafe || $cafe['admin_id'] !== session()->get('user_id')) {
+            if (!$cafeModel->getCafeByAdmin($cafeId, (int) session()->get('user_id'))) {
                 return $this->response->setStatusCode(403)->setJSON([
                     'success' => false,
                     'message' => 'Unauthorized'

@@ -160,7 +160,7 @@ class CafeController extends ResourceController
         }
         $userModel = new \App\Models\UserModel();
         $user = $userModel->find($userId);
-        if (!$user || ($user["role"] !== "superadmin" && (int)$cafe["admin_id"] !== $userId)) {
+        if (!$user || ($user["role"] !== "superadmin" && !$this->cafeModel->getCafeByAdmin((int) $cafeId, $userId))) {
             return $this->failForbidden("Unauthorized to modify this cafe");
         }
         $json = $this->request->getJSON(true) ?: [];

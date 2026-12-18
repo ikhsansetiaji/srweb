@@ -12,8 +12,8 @@ class CafeModel extends Model
     protected $allowedFields = [
         'admin_id', 'nama_kafe', 'slug', 'alamat', 'deskripsi', 'logo',
         'phone_number', 'status', 'is_active', 'verified_by', 'verified_at',
-        'rejection_reason', 'payment_receiver', 'payment_method', 'payment_qris',
-        'payment_gate_token', 'bank_name', 'account_number', 'ewallet_number',
+        'rejection_reason', 'payment_receiver', 'payment_method',
+        'bank_name', 'account_number', 'ewallet_number',
         'aggregate_enabled', 'aggregate_clear_same_song', 'updated_at'
     ];
     protected $useTimestamps = false;
@@ -166,8 +166,31 @@ class CafeModel extends Model
      */
     public function getCafeByAdmin(int $cafeId, int $adminId): ?array
     {
-        return $this->where('id', $cafeId)
-            ->where('admin_id', $adminId)
-            ->first();
+        return \Config\Database::connect()->table('cafes c')
+            ->distinct()
+            ->select('c.*')
+            ->join('cafe_admins ca', 'ca.cafe_id = c.id', 'left')
+            ->where('c.id', $cafeId)
+            ->groupStart()
+                ->where('ca.user_id', $adminId)
+                ->orWhere('c.admin_id', $adminId)
+            ->groupEnd()
+            ->get()
+            ->getRowArray() ?: null;
+    }
+
+    public function getCafesByAdmin(int $adminId): array
+    {
+        return \Config\Database::connect()->table('cafes c')
+            ->distinct()
+            ->select('c.*')
+            ->join('cafe_admins ca', 'ca.cafe_id = c.id', 'left')
+            ->groupStart()
+                ->where('ca.user_id', $adminId)
+                ->orWhere('c.admin_id', $adminId)
+            ->groupEnd()
+            ->orderBy('c.created_at', 'ASC')
+            ->get()
+            ->getResultArray();
     }
 }

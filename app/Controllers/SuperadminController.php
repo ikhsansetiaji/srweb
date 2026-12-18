@@ -87,59 +87,6 @@ class SuperadminController extends BaseController
         }
         return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Rejection failed']);
     }
-    public function getPendingAdmins()
-    {
-        $admins = $this->userModel
-            ->where('role', 'admin')
-            ->where('is_active', false)
-            ->where('is_verified', false)
-            ->orderBy('created_at', 'ASC')
-            ->findAll();
-        return $this->response->setJSON(['success' => true, 'data' => $admins]);
-    }
-    public function approveAdmin()
-    {
-        $userId = (int)$this->request->getPost('user_id');
-        if (!$userId) {
-            return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'user_id wajib diisi']);
-        }
-        $user = $this->userModel->find($userId);
-        if (!$user || $user['role'] !== 'admin') {
-            return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'User tidak ditemukan']);
-        }
-        $this->userModel->update($userId, [
-            'is_active'   => true,
-            'is_verified' => true,
-            'updated_at'  => date('Y-m-d H:i:s'),
-        ]);
-        try {
-            $email = service('notificationEmail');
-            $email->onAdminApproved($userId);
-        } catch (\Throwable $e) {
-            log_message('error', 'Email onAdminApproved error (non-critical): ' . $e->getMessage());
-        }
-        return $this->response->setJSON(['success' => true, 'message' => 'Admin kafe berhasil diaktifkan']);
-    }
-    public function rejectAdmin()
-    {
-        $userId = (int)$this->request->getPost('user_id');
-        $reason = trim((string)($this->request->getPost('reason') ?? ''));
-        if (!$userId) {
-            return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'user_id wajib diisi']);
-        }
-        $user = $this->userModel->find($userId);
-        if (!$user || $user['role'] !== 'admin') {
-            return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'User tidak ditemukan']);
-        }
-        try {
-            $email = service('notificationEmail');
-            $email->onAdminRejected($userId, $reason);
-        } catch (\Throwable $e) {
-            log_message('error', 'Email onAdminRejected error (non-critical): ' . $e->getMessage());
-        }
-        $this->userModel->delete($userId);
-        return $this->response->setJSON(['success' => true, 'message' => 'Pendaftaran admin ditolak dan dihapus']);
-    }
     public function getAllCafes()
     {
         $page   = $this->request->getGet('page') ?? 1;
@@ -154,13 +101,15 @@ class SuperadminController extends BaseController
     public function getAvailableAdmins()
     {
         $db = \Config\Database::connect();
-        $admins = $db->table('users')
-            ->select('users.id, users.name, users.email')
-            ->join('cafes', 'users.id = cafes.admin_id', 'left')
-            ->where('users.role', 'admin')
-            ->where('cafes.id', null)
-            ->orderBy('users.name', 'ASC')
-            ->get()
+        $admins = $db->query(
+            "SELECT u.id, u.name, u.email
+             FROM users u
+             WHERE u.role IN ('user', 'admin')
+               AND u.is_active = TRUE
+               AND NOT EXISTS (SELECT 1 FROM cafe_admins ca WHERE ca.user_id = u.id)
+               AND NOT EXISTS (SELECT 1 FROM cafes c WHERE c.admin_id = u.id)
+             ORDER BY u.name ASC"
+        )
             ->getResultArray();
         return $this->response->setJSON(['success' => true, 'data' => $admins]);
     }
@@ -169,7 +118,6 @@ class SuperadminController extends BaseController
         $logoFile = $this->request->getFile('logo');
         $hasLogo = $logoFile && $logoFile->getError() !== UPLOAD_ERR_NO_FILE;
         $rules = [
-            'admin_id'          => 'required|integer',
             'nama_kafe'         => 'required|string|max_length[100]',
             'slug'              => 'permit_empty|string|max_length[120]',
             'alamat'            => 'required|string',
@@ -177,11 +125,9 @@ class SuperadminController extends BaseController
             'phone_number'      => 'permit_empty|string|max_length[20]',
             'payment_receiver'  => 'required|string|max_length[100]',
             'payment_method'    => 'required|in_list[bank_transfer,e_wallet]',
-            'payment_qris'      => 'permit_empty|string',
             'bank_name'         => 'permit_empty|string|max_length[100]',
             'account_number'    => 'permit_empty|string|max_length[50]',
             'ewallet_number'    => 'permit_empty|string|max_length[20]',
-            'payment_gate_token'=> 'permit_empty|string',
             'status'            => 'required|in_list[pending,approved,rejected]',
             'is_active'         => 'permit_empty|in_list[0,1,on]',
             'rejection_reason'  => 'permit_empty|string|max_length[2000]',
@@ -193,6 +139,12 @@ class SuperadminController extends BaseController
         }
         if ($hasLogo) {
             $rules['logo'] = 'uploaded[logo]|is_image[logo]|mime_in[logo,image/jpeg,image/png,image/webp]|max_size[logo,2048]';
+        }
+        if ($this->request->getPost('payment_method') === 'bank_transfer') {
+            $rules['bank_name'] = 'required|string|max_length[100]';
+            $rules['account_number'] = 'required|string|max_length[50]';
+        } elseif ($this->request->getPost('payment_method') === 'e_wallet') {
+            $rules['ewallet_number'] = 'required|string|max_length[20]';
         }
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
@@ -213,15 +165,54 @@ class SuperadminController extends BaseController
                 'errors' => ['slug' => 'Slug tersebut digunakan oleh halaman sistem.'],
             ]);
         }
-        $adminId   = (int)$this->request->getPost('admin_id');
-        $adminUser = $this->userModel->find($adminId);
-        if (!$adminUser || $adminUser['role'] !== 'admin') {
-            return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'User Admin tidak ditemukan']);
+        $postedAdminIds = $this->request->getPost('admin_ids');
+        if (!is_array($postedAdminIds) || !$postedAdminIds) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'errors' => ['admin_ids' => 'Pilih minimal satu akun pengguna untuk dijadikan admin kafe.'],
+            ]);
         }
-        $existingCafe = $this->cafeModel->where('admin_id', $adminId)->first();
-        if ($existingCafe) {
-            return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Admin ini sudah memiliki kafe terdaftar']);
+        $adminIds = [];
+        foreach ($postedAdminIds as $postedAdminId) {
+            if (!is_scalar($postedAdminId) || !ctype_digit((string) $postedAdminId) || (int) $postedAdminId < 1) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'success' => false,
+                    'errors' => ['admin_ids' => 'Pilihan akun admin kafe tidak valid.'],
+                ]);
+            }
+            $adminIds[] = (int) $postedAdminId;
         }
+        $adminIds = array_values(array_unique($adminIds));
+        if (!$adminIds) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'errors' => ['admin_ids' => 'Pilihan akun admin kafe tidak valid.'],
+            ]);
+        }
+        $selectedUsers = $this->userModel->whereIn('id', $adminIds)
+            ->whereIn('role', ['user', 'admin'])
+            ->where('is_active', true)
+            ->findAll();
+        if (count($selectedUsers) !== count($adminIds)) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'errors' => ['admin_ids' => 'Satu atau lebih akun tidak tersedia untuk dijadikan admin kafe.'],
+            ]);
+        }
+        $db = \Config\Database::connect();
+        $alreadyAssigned = $db->table('cafe_admins')
+            ->whereIn('user_id', $adminIds)
+            ->countAllResults() > 0
+            || $db->table('cafes')
+                ->whereIn('admin_id', $adminIds)
+                ->countAllResults() > 0;
+        if ($alreadyAssigned) {
+            return $this->response->setStatusCode(409)->setJSON([
+                'success' => false,
+                'errors' => ['admin_ids' => 'Salah satu akun sudah ditugaskan ke kafe lain. Muat ulang pilihan akun.'],
+            ]);
+        }
+        $adminId = $adminIds[0];
         $logoPath = null;
         if ($hasLogo) {
             $extension = [
@@ -265,7 +256,6 @@ class SuperadminController extends BaseController
         $aggregateEnabled = in_array((string) $this->request->getPost('aggregate_enabled'), ['1', 'on'], true);
         $aggregateClearSameSong = $aggregateEnabled
             && in_array((string) $this->request->getPost('aggregate_clear_same_song'), ['1', 'on'], true);
-        $db = \Config\Database::connect();
         $db->transStart();
         try {
             $cafeData = [
@@ -278,11 +268,15 @@ class SuperadminController extends BaseController
                 'phone_number'       => $this->request->getPost('phone_number'),
                 'payment_receiver'   => $this->request->getPost('payment_receiver'),
                 'payment_method'     => $this->request->getPost('payment_method'),
-                'payment_qris'       => $this->request->getPost('payment_qris'),
-                'bank_name'          => $this->request->getPost('bank_name'),
-                'account_number'     => $this->request->getPost('account_number'),
-                'ewallet_number'     => $this->request->getPost('ewallet_number'),
-                'payment_gate_token' => $this->request->getPost('payment_gate_token'),
+                'bank_name'          => $this->request->getPost('payment_method') === 'bank_transfer'
+                    ? $this->request->getPost('bank_name')
+                    : null,
+                'account_number'     => $this->request->getPost('payment_method') === 'bank_transfer'
+                    ? $this->request->getPost('account_number')
+                    : null,
+                'ewallet_number'     => $this->request->getPost('payment_method') === 'e_wallet'
+                    ? $this->request->getPost('ewallet_number')
+                    : null,
                 'status'             => $status,
                 'is_active'          => $isActive,
                 'verified_by'        => $verifiedBy,
@@ -306,6 +300,21 @@ class SuperadminController extends BaseController
                     'success' => false,
                     'message' => 'Gagal menyimpan data kafe.',
                 ]);
+            }
+            $adminAssignments = array_map(
+                static fn (int $userId): array => ['cafe_id' => $cafeId, 'user_id' => $userId],
+                $adminIds
+            );
+            if (!$db->table('cafe_admins')->insertBatch($adminAssignments)) {
+                throw new \RuntimeException('Failed assigning cafe administrators');
+            }
+            if (!$db->table('users')->whereIn('id', $adminIds)->update([
+                'role' => 'admin',
+                'is_active' => true,
+                'is_verified' => true,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ])) {
+                throw new \RuntimeException('Failed promoting selected users to cafe administrators');
             }
             if ($approved && $cafeId) {
                 $balanceCreated = $this->balanceModel->insert([
@@ -341,12 +350,7 @@ class SuperadminController extends BaseController
             throw new \RuntimeException('Database transaction failed while creating cafe');
         } catch (\Throwable $e) {
             $db->transRollback();
-            $errorMessage = $e->getMessage();
-            $paymentGateToken = (string) $this->request->getPost('payment_gate_token');
-            if ($paymentGateToken !== '') {
-                $errorMessage = str_replace($paymentGateToken, '[REDACTED]', $errorMessage);
-            }
-            log_message('error', 'Manual Cafe creation error: ' . get_class($e) . ' - ' . $errorMessage);
+            log_message('error', 'Manual Cafe creation error: ' . get_class($e) . ' - ' . $e->getMessage());
         }
         if ($logoPath && is_file(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath))) {
             unlink(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath));

@@ -1,13 +1,17 @@
 <?php
 namespace App\Database\Migrations;
 use CodeIgniter\Database\Migration;
-use CodeIgniter\Database\RawSql;
 class CreateUserRoleEnum extends Migration
 {
     public function up()
     {
-        // Create ENUM type for user_role
-        $this->db->query("CREATE TYPE user_role AS ENUM ('user', 'admin', 'superadmin')");
+        $this->db->query(
+            "DO \$\$ BEGIN
+                CREATE TYPE user_role AS ENUM ('user', 'admin', 'superadmin');
+            EXCEPTION
+                WHEN duplicate_object THEN NULL;
+            END \$\$"
+        );
     }
     public function down()
     {

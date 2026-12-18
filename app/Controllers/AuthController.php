@@ -275,7 +275,6 @@ class AuthController extends BaseController
             'email'            => 'required|valid_email|is_unique[users.email]',
             'password'         => 'required|min_length[8]',
             'password_confirm' => 'required|matches[password]',
-            'role'             => 'required|in_list[user,admin]',
             'phone'            => 'required|string|min_length[9]|max_length[20]',
             'phone_wa'         => 'permit_empty|string|max_length[20]',
             'is_wa_same'       => 'permit_empty',
@@ -290,17 +289,15 @@ class AuthController extends BaseController
         $name           = $this->request->getPost('name');
         $email          = $this->request->getPost('email');
         $password       = $this->request->getPost('password');
-        $role           = $this->request->getPost('role');
         $phone          = $this->request->getPost('phone');
         $phoneWa        = $this->request->getPost('phone_wa');
         $isWaSame       = $this->request->getPost('is_wa_same');
         $waNotifEnabled = $this->request->getPost('wa_notif_enabled');
-        if (!$name || !$email || !$password || !$role) {
+        if (!$name || !$email || !$password) {
             $json           = $this->request->getJSON(true);
             $name           = $json['name']             ?? $name;
             $email          = $json['email']            ?? $email;
             $password       = $json['password']         ?? $password;
-            $role           = $json['role']             ?? $role;
             $phone          = $json['phone']            ?? $phone;
             $phoneWa        = $json['phone_wa']         ?? $phoneWa;
             $isWaSame       = $json['is_wa_same']       ?? $isWaSame;
@@ -315,7 +312,7 @@ class AuthController extends BaseController
             'name'             => $name,
             'email'            => $email,
             'password'         => $password,
-            'role'             => $role,
+            'role'             => 'user',
             'phone'            => $phone,
             'phone_wa'         => $normalizedPhoneWa,
             'wa_notif_enabled' => \App\Services\WhatsAppNotificationService::parseBoolean($waNotifEnabled ?? true),
