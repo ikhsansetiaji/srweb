@@ -32,10 +32,6 @@
         <a href="#" class="sa-nav-item" onclick="showSection('cafes', this); closeSidebar(); return false;">
             <i class="fas fa-store"></i> Kelola Cafe
         </a>
-        <a href="#" class="sa-nav-item" onclick="showSection('pending-admins', this); closeSidebar(); return false;">
-            <i class="fas fa-user-clock"></i> Verifikasi Admin
-            <span class="ms-auto badge-count" id="sidebar-admin-count" style="display:none"></span>
-        </a>
         <a href="#" class="sa-nav-item" onclick="showSection('withdrawals', this); closeSidebar(); return false;">
             <i class="fas fa-wallet"></i> Withdrawal
             <span class="ms-auto badge-count" id="sidebar-wd-count" style="display:none"></span>
@@ -97,14 +93,6 @@
                         <div class="sa-stat-sub"><a href="#" onclick="showSection('withdrawals'); return false;" style="color:#e53935;font-size:0.72rem">Review →</a></div>
                     </div>
                 </div>
-                <div class="col-sm-6 col-xl-3">
-                    <div class="sa-stat-card">
-                        <div class="sa-stat-icon" style="background:#faf5ff;color:#7c3aed"><i class="fas fa-user-clock"></i></div>
-                        <div class="sa-stat-value" id="stat-admin-pending">-</div>
-                        <div class="sa-stat-label">Admin Pending</div>
-                        <div class="sa-stat-sub"><a href="#" onclick="showSection('pending-admins'); return false;" style="color:#e53935;font-size:0.72rem">Verifikasi →</a></div>
-                    </div>
-                </div>
             </div>
             <!-- Quick Tables -->
             <div class="row g-3">
@@ -137,47 +125,6 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <!-- Pending Admin Kafe -->
-                <div class="col-lg-6 mt-3">
-                    <div class="sa-card">
-                        <div class="sa-card-header">
-                            <h5><i class="fas fa-user-clock" style="color:#7c3aed"></i> Pendaftaran Admin Kafe <span class="badge-count" id="quick-admin-pending-count">0</span></h5>
-                            <a href="#" onclick="showSection('pending-admins'); return false;" style="font-size:0.78rem;color:#e53935;text-decoration:none">Lihat semua →</a>
-                        </div>
-                        <div id="quick-pending-admins">
-                            <div style="padding:20px 22px;text-align:center;color:#9ca3af;font-size:0.83rem">
-                                <span class="sk d-block mb-2" style="height:48px"></span>
-                                <span class="sk d-block" style="height:48px"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <!-- ===== SECTION: PENDING ADMINS ===== -->
-        <section id="section-pending-admins" style="display:none">
-            <div class="sa-page-header">
-                <div>
-                    <h1><i class="fas fa-user-clock me-2" style="color:#7c3aed;font-size:1.2rem"></i>Verifikasi Admin Kafe</h1>
-                    <p>Aktivasi akun admin kafe yang baru mendaftar</p>
-                </div>
-            </div>
-            <div class="sa-card">
-                <div style="overflow-x:auto">
-                    <table class="sa-table">
-                        <thead>
-                            <tr>
-                                <th>Nama</th>
-                                <th>Email</th>
-                                <th>Daftar</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="pending-admins-tbody">
-                            <tr><td colspan="4" style="text-align:center;padding:28px;color:#9ca3af">Memuat data...</td></tr>
-                        </tbody>
-                    </table>
                 </div>
             </div>
         </section>
@@ -387,11 +334,11 @@
         <form id="createCafeForm">
             <div class="row g-3">
             <div class="col-md-6 mb-1">
-                <label for="new_cafe_admin" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Pilih User Admin Kafe</label>
-                <select class="form-select form-select-sm" id="new_cafe_admin" name="admin_id" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" required>
-                    <option value="">Memuat admin...</option>
+                <label for="new_cafe_admins" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Pilih Akun Admin Kafe</label>
+                <select class="form-select form-select-sm" id="new_cafe_admins" name="admin_ids[]" multiple size="4" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" required>
+                    <option value="">Memuat akun pengguna...</option>
                 </select>
-                <div class="form-text text-muted small" style="font-size:0.75rem;margin-top:4px;">Hanya menampilkan akun Admin yang belum memiliki kafe.</div>
+                <div class="form-text text-muted small" style="font-size:0.75rem;margin-top:4px;">Pilih satu atau beberapa akun pengguna yang akan diberi akses admin kafe. Gunakan Ctrl (Windows) atau Command (Mac) untuk memilih beberapa.</div>
             </div>
             <div class="col-md-6 mb-1">
                 <label for="new_cafe_name" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nama Kafe</label>
@@ -430,7 +377,7 @@
             </div>
             <!-- Metode Pembayaran -->
             <div class="col-md-6 mb-1">
-                <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Metode Pembayaran</label>
+                <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Metode Pencairan</label>
                 <select class="form-select form-select-sm" id="new_cafe_method" name="payment_method"
                         style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                         required onchange="togglePaymentFields()">
@@ -443,10 +390,6 @@
                 <input type="text" class="form-control form-control-sm" id="new_cafe_receiver" name="payment_receiver"
                        style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                        placeholder="Contoh: Ahmad Ikhsan" required>
-            </div>
-            <div class="col-12 mb-1">
-                <label for="new_cafe_qris" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Data / URL QRIS (Opsional)</label>
-                <textarea class="form-control form-control-sm" id="new_cafe_qris" name="payment_qris" rows="2" placeholder="Masukkan URL atau data QRIS kafe jika tersedia"></textarea>
             </div>
             <!-- Field Transfer Bank -->
             <div class="col-12 mb-1" id="new_bank_group" style="display:none">
@@ -472,17 +415,8 @@
                        style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                        placeholder="Contoh: 0812xxxxxxxx">
             </div>
-            <!-- Payment Gate Token (Midtrans dsb) -->
-            <div class="col-12 mb-1">
-                <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">
-                    Payment Gate Token <span class="text-muted fw-normal">(Midtrans / opsional)</span>
-                </label>
-                <input type="password" class="form-control form-control-sm" name="payment_gate_token" autocomplete="new-password"
-                       style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
-                       placeholder="SB-Mid-server-xxxxxxx atau kosongkan">
-                <div class="form-text" style="font-size:0.72rem;color:#9ca3af;margin-top:3px;">
-                    Isi jika kafe ini menggunakan Midtrans sendiri. Kosongkan jika pakai gateway utama sistem.
-                </div>
+            <div class="col-12">
+                <div class="form-text">Pembayaran pelanggan menggunakan gateway utama Song Request. Data di atas hanya untuk tujuan pencairan saldo kafe.</div>
             </div>
             <div class="col-12 mb-1" id="new_rejection_group" style="display:none">
                 <label for="new_cafe_rejection_reason" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Alasan Penolakan</label>
@@ -540,7 +474,6 @@ const csrfName  = '<?= csrf_token() ?>';
 document.addEventListener('DOMContentLoaded', () => {
     loadDashboard();
     loadPendingCafes();
-    loadPendingAdmins();
 });
 // ===== SECTION SWITCH =====
 function showSection(name, navEl, tab) {
@@ -561,7 +494,6 @@ function showSection(name, navEl, tab) {
         });
     }
     // Lazy load per section
-    if (name === 'pending-admins') loadPendingAdmins();
     if (name === 'cafes') {
         loadPendingCafes();
         if (tab === 'pending') {
@@ -878,69 +810,6 @@ async function loadTransactions(reset = false) {
     }
 }
 // ===== PENDING ADMINS =====
-async function loadPendingAdmins() {
-    try {
-        const res  = await fetch(BASE + 'superadmin/pending-admins');
-        const json = await res.json();
-        const admins = json.data || [];
-        // Stat card & sidebar badge
-        document.getElementById('stat-admin-pending').textContent = admins.length;
-        const sideEl = document.getElementById('sidebar-admin-count');
-        const quickCount = document.getElementById('quick-admin-pending-count');
-        if (admins.length > 0) { sideEl.textContent = admins.length; sideEl.style.display = 'inline'; }
-        if (quickCount) quickCount.textContent = admins.length;
-        // Quick widget
-        const quickEl = document.getElementById('quick-pending-admins');
-        if (admins.length === 0) {
-            if (quickEl) quickEl.innerHTML = '<div style="padding:24px;text-align:center;color:#9ca3af;font-size:0.83rem"><i class="fas fa-check-circle text-success me-2"></i>Tidak ada pendaftaran admin baru</div>';
-        } else if (quickEl) {
-            quickEl.innerHTML = '<div class="list-group list-group-flush">' + admins.slice(0, 4).map(a => `
-                <div class="list-group-item px-4 py-3">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <div style="font-weight:700;font-size:0.85rem;color:#1a1a2e">${esc(a.name)}</div>
-                            <div style="font-size:0.75rem;color:#6b7280">${esc(a.email)}</div>
-                        </div>
-                        <div style="display:flex;gap:6px;flex-shrink:0">
-                            <button class="btn-sa-approve" onclick="approveAdmin(${a.id}, '${esc(a.name)}')">Aktifkan</button>
-                            <button class="btn-sa-reject" onclick="openRejectModal('admin', ${a.id}, '${esc(a.name)}')">Tolak</button>
-                        </div>
-                    </div>
-                </div>`).join('') + '</div>';
-        }
-        // Full table
-        const tbody = document.getElementById('pending-admins-tbody');
-        if (!tbody) return;
-        if (admins.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:28px;color:#9ca3af"><i class="fas fa-check-circle text-success me-2"></i>Tidak ada pendaftaran admin baru</td></tr>';
-            return;
-        }
-        tbody.innerHTML = admins.map(a => `
-            <tr id="admin-row-${a.id}">
-                <td><strong>${esc(a.name)}</strong></td>
-                <td>${esc(a.email)}</td>
-                <td>${formatDate(a.created_at)}</td>
-                <td>
-                    <div style="display:flex;gap:6px">
-                        <button class="btn-sa-approve" onclick="approveAdmin(${a.id}, '${esc(a.name)}')">Aktifkan</button>
-                        <button class="btn-sa-reject" onclick="openRejectModal('admin', ${a.id}, '${esc(a.name)}')">Tolak</button>
-                    </div>
-                </td>
-            </tr>`).join('');
-    } catch(e) { console.error(e); }
-}
-async function approveAdmin(id, name) {
-    if (!confirm('Aktifkan akun admin "' + name + '"?')) return;
-    try {
-        const res  = await postData('superadmin/admin-approve', { user_id: id });
-        const json = await res.json();
-        if (json.success) {
-            removeRow('admin-row-' + id);
-            toast('Admin "' + name + '" berhasil diaktifkan ✓');
-            loadPendingAdmins();
-        } else { toast(json.message || 'Gagal', true); }
-    } catch(e) { toast('Error: ' + e.message, true); }
-}
 // ===== ACTIONS =====
 async function approveCafe(id, name) {
     if (!confirm('Approve cafe "' + name + '"?')) return;
@@ -1144,8 +1013,6 @@ async function submitReject() {
     let endpoint, payload;
     if (rejectTarget.type === 'cafe') {
         endpoint = 'superadmin/cafe-reject'; payload = { cafe_id: rejectTarget.id, reason };
-    } else if (rejectTarget.type === 'admin') {
-        endpoint = 'superadmin/admin-reject'; payload = { user_id: rejectTarget.id, reason };
     } else {
         endpoint = 'superadmin/withdrawal-reject'; payload = { withdrawal_id: rejectTarget.id, reason };
     }
@@ -1158,7 +1025,6 @@ async function submitReject() {
             toast('Ditolak: ' + rejectTarget.name);
             closeRejectModal();
             if (rejectTarget.type === 'cafe') loadPendingCafes();
-            else if (rejectTarget.type === 'admin') loadPendingAdmins();
             else loadWithdrawals();
         } else {
             toast(json.message || 'Gagal menolak', true);
@@ -1246,20 +1112,21 @@ function closeCreateCafeModal() {
     document.getElementById('create-cafe-modal').style.display = 'none';
 }
 async function loadAvailableAdmins() {
-    const select = document.getElementById('new_cafe_admin');
-    select.innerHTML = '<option value="">Memuat admin...</option>';
+    const select = document.getElementById('new_cafe_admins');
+    select.innerHTML = '<option value="">Memuat akun pengguna...</option>';
     try {
         const res = await fetch(BASE + 'superadmin/available-admins');
         const json = await res.json();
         const admins = json.data || [];
         if (admins.length === 0) {
-            select.innerHTML = '<option value="">(Tidak ada admin kosong)</option>';
+            select.innerHTML = '<option value="" disabled>(Tidak ada akun pengguna yang tersedia)</option>';
             return;
         }
-        select.innerHTML = '<option value="">-- Pilih Akun Admin --</option>' + 
-            admins.map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.email)})</option>`).join('');
+        select.innerHTML = admins
+            .map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.email)})</option>`)
+            .join('');
     } catch(e) {
-        select.innerHTML = '<option value="">Gagal memuat admin</option>';
+        select.innerHTML = '<option value="" disabled>Gagal memuat akun pengguna</option>';
     }
 }
 async function toggleCafeActive(cafeId, currentActive) {

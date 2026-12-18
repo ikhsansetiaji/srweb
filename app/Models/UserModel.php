@@ -47,15 +47,9 @@ class UserModel extends Model
     public function register(array $data)
     {
         $data['password'] = SecurityHelper::hashPassword($data['password']);
-        $data['role'] = $data['role'] ?? 'user';
-        // Admin kafe: pending verifikasi superadmin. User biasa: langsung aktif.
-        if ($data['role'] === 'admin') {
-            $data['is_active']   = false;  // override default DB
-            $data['is_verified'] = false;
-        } else {
-            $data['is_active']   = true;
-            $data['is_verified'] = true;   // override default DB
-        }
+        $data['role'] = 'user';
+        $data['is_active'] = true;
+        $data['is_verified'] = true;
         $data['created_at'] = date('Y-m-d H:i:s');
         if ($this->insert($data)) {
             return ['success' => true, 'id' => $this->insertID];

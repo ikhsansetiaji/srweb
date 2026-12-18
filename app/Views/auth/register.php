@@ -71,15 +71,7 @@
                             </div>
                             <div class="invalid-feedback"></div>
                         </div>
-                        <div class="mb-4">
-                            <label for="role" class="form-label fw-600">Tipe Akun</label>
-                            <select class="form-select form-select-lg" id="role" name="role" required>
-                                <option value="">Pilih tipe akun</option>
-                                <option value="user">Pengguna (Request Lagu)</option>
-                                <option value="admin">Admin Cafe</option>
-                            </select>
-                            <div class="invalid-feedback"></div>
-                        </div>
+                        <p class="text-muted small mb-4">Akun baru terdaftar sebagai pengguna. Akses admin kafe hanya dapat diberikan oleh superadmin.</p>
                         <button type="submit" class="btn btn-danger btn-lg w-100 mb-3">
                             <i class="fas fa-user-plus"></i> Daftar
                         </button>

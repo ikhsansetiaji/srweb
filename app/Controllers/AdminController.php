@@ -32,9 +32,8 @@ class AdminController extends BaseController
     // =========================================================================
     private function getAdminCafe(): ?array
     {
-        $adminId = session()->get('user_id');
-        $cafe    = $this->cafeModel->where('admin_id', $adminId)->first();
-        return $cafe ?: null;
+        $cafes = $this->cafeModel->getCafesByAdmin((int) session()->get('user_id'));
+        return $cafes[0] ?? null;
     }
     private function requireAdmin(): bool
     {
@@ -51,13 +50,18 @@ class AdminController extends BaseController
         if (!$this->requireAdmin()) {
             return redirect()->to('/auth/login');
         }
-        $adminId = session()->get('user_id');
-        $cafe    = $this->cafeModel->where('admin_id', $adminId)->first();
+        $adminId = (int) session()->get('user_id');
+        if ($cafeSlug !== null) {
+            $candidate = $this->cafeModel->where('slug', $cafeSlug)->first();
+            $cafe = $candidate
+                ? $this->cafeModel->getCafeByAdmin((int) $candidate['id'], $adminId)
+                : null;
+        } else {
+            $cafes = $this->cafeModel->getCafesByAdmin($adminId);
+            $cafe = $cafes[0] ?? null;
+        }
         if (!$cafe) {
             return view('admin/no-cafe', ['status' => 'no_registered']);
-        }
-        if ($cafeSlug !== null && $cafeSlug !== ($cafe['slug'] ?? null)) {
-            return $this->response->setStatusCode(404)->setBody('Kafe tidak ditemukan.');
         }
         if ($cafe['status'] === 'pending') {
             return view('admin/no-cafe', ['status' => 'pending', 'cafe' => $cafe]);

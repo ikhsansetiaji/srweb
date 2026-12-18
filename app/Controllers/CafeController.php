@@ -61,7 +61,7 @@ class CafeController extends BaseController
             ]);
         }
         // Check ownership (admin or superadmin can view)
-        if ($userRole === 'admin' && $cafe['admin_id'] !== $userId) {
+        if ($userRole === 'admin' && !$this->cafeModel->getCafeByAdmin($cafeId, (int) $userId)) {
             return $this->response->setStatusCode(403)->setJSON([
                 'success' => false,
                 'message' => 'Unauthorized'

@@ -1,15 +1,12 @@
 <?php
 namespace App\Services;
 use App\Models\UserModel;
-use App\Models\CafeModel;
 class AuthService
 {
     protected $userModel;
-    protected $cafeModel;
     public function __construct()
     {
         $this->userModel = new UserModel();
-        $this->cafeModel = new CafeModel();
     }
     /**
      * Register user dengan validation
@@ -19,6 +16,7 @@ class AuthService
      */
     public function register(array $data): array
     {
+        $data['role'] = 'user';
         // Validate email format
         if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             return ['success' => false, 'message' => 'Email tidak valid'];
@@ -39,16 +37,12 @@ class AuthService
         if ($result) {
             try {
                 $notificationEmailService = service('notificationEmail');
-                if (($data['role'] ?? 'user') === 'admin') {
-                    $notificationEmailService->onAdminRegistered((int) $result['id']);
-                } else {
-                    $notificationEmailService->sendRegistrationEmail([
-                        'id'    => $result['id'],
-                        'name'  => $data['name'],
-                        'email' => $data['email'],
-                        'role'  => $data['role'] ?? 'user',
-                    ]);
-                }
+                $notificationEmailService->sendRegistrationEmail([
+                    'id'    => $result['id'],
+                    'name'  => $data['name'],
+                    'email' => $data['email'],
+                    'role'  => 'user',
+                ]);
             } catch (\Throwable $e) {
                 log_message('error', 'AuthService registration email error (non-critical): ' . $e->getMessage());
             }
@@ -109,25 +103,6 @@ class AuthService
         return preg_match('/[A-Z]/', $password) &&
                preg_match('/[a-z]/', $password) &&
                preg_match('/[0-9]/', $password);
-    }
-    /**
-     * Register cafe dengan verification pending
-     *
-     * @param int $adminId
-     * @param array $data
-     * @return array
-     */
-    public function registerCafe(int $adminId, array $data): array
-    {
-        $data['admin_id'] = $adminId;
-        $data['status'] = 'pending';
-        $data['is_active'] = false;
-        $data['created_at'] = date('Y-m-d H:i:s');
-        $data['slug'] = $this->cafeModel->generateUniqueSlug($data['nama_kafe']);
-        if ($this->cafeModel->insert($data)) {
-            return ['success' => true, 'message' => 'Registrasi cafe berhasil, menunggu verifikasi', 'cafe_id' => $this->cafeModel->insertID];
-        }
-        return ['success' => false, 'message' => 'Registrasi cafe gagal'];
     }
     /**
      * Verify user role
