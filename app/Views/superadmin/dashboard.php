@@ -1121,7 +1121,7 @@ async function loadAvailableAdmins() {
         });
         const json = await res.json();
         if (!res.ok || !json.success) {
-            throw new Error(json.message || ('HTTP ' + res.status));
+            throw new Error((json.message || ('HTTP ' + res.status)) + (json.detail ? ' - ' + json.detail : ''));
         }
         const admins = json.data || [];
         if (admins.length === 0) {
@@ -1141,7 +1141,7 @@ async function loadAvailableAdmins() {
         select.innerHTML = html;
     } catch(e) {
         console.error('loadAvailableAdmins:', e);
-        select.innerHTML = '<option value="" disabled>Gagal memuat akun pengguna</option>';
+        select.innerHTML = `<option value="" disabled>Gagal memuat akun pengguna: ${esc(e.message)}</option>`;
     }
 }
 async function toggleCafeActive(cafeId, currentActive) {
