@@ -336,7 +336,7 @@
             <div class="col-md-6 mb-1">
                 <label for="new_cafe_admins" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Pilih Akun Admin Kafe</label>
                 <select class="form-select form-select-sm" id="new_cafe_admins" name="admin_ids[]" multiple size="4" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" required>
-                    <option value="">Memuat akun pengguna...</option>
+                    <option value="" disabled>Memuat akun pengguna...</option>
                 </select>
                 <div class="form-text text-muted small" style="font-size:0.75rem;margin-top:4px;">Pilih satu atau beberapa akun pengguna yang akan diberi akses admin kafe. Gunakan Ctrl (Windows) atau Command (Mac) untuk memilih beberapa.</div>
             </div>
@@ -1113,19 +1113,34 @@ function closeCreateCafeModal() {
 }
 async function loadAvailableAdmins() {
     const select = document.getElementById('new_cafe_admins');
-    select.innerHTML = '<option value="">Memuat akun pengguna...</option>';
+    select.innerHTML = '<option value="" disabled>Memuat akun pengguna...</option>';
     try {
-        const res = await fetch(BASE + 'superadmin/available-admins');
+        const res = await fetch(BASE + 'superadmin/available-admins', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            cache: 'no-store'
+        });
         const json = await res.json();
+        if (!res.ok || !json.success) {
+            throw new Error(json.message || ('HTTP ' + res.status));
+        }
         const admins = json.data || [];
         if (admins.length === 0) {
-            select.innerHTML = '<option value="" disabled>(Tidak ada akun pengguna yang tersedia)</option>';
+            select.innerHTML = '<option value="" disabled>(Belum ada pengguna terdaftar yang dapat dijadikan admin kafe)</option>';
             return;
         }
-        select.innerHTML = admins
-            .map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.email)})</option>`)
-            .join('');
+        const toOption = a => `<option value="${a.id}">${esc(a.name)} (${esc(a.email)})</option>`;
+        const users = admins.filter(a => a.role !== 'admin');
+        const orphanAdmins = admins.filter(a => a.role === 'admin');
+        let html = '';
+        if (users.length) {
+            html += `<optgroup label="Pengguna terdaftar (belum admin kafe)">${users.map(toOption).join('')}</optgroup>`;
+        }
+        if (orphanAdmins.length) {
+            html += `<optgroup label="Admin tanpa kafe">${orphanAdmins.map(toOption).join('')}</optgroup>`;
+        }
+        select.innerHTML = html;
     } catch(e) {
+        console.error('loadAvailableAdmins:', e);
         select.innerHTML = '<option value="" disabled>Gagal memuat akun pengguna</option>';
     }
 }

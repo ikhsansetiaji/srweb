@@ -6,7 +6,7 @@
             <div class="card shadow-sm border-0">
                 <div class="card-body p-5">
                     <h2 class="fw-bold mb-4 text-center">Daftar Akun</h2>
-                    <form id="registerForm" method="POST" action="/auth/register">
+                    <form id="registerForm" method="POST" action="<?= site_url('auth/register') ?>">
                         <div class="mb-3">
                             <label for="name" class="form-label fw-600">Nama Lengkap</label>
                             <input type="text" class="form-control form-control-lg" id="name" name="name" required>
@@ -72,7 +72,7 @@
                             <div class="invalid-feedback"></div>
                         </div>
                         <p class="text-muted small mb-4">Akun baru terdaftar sebagai pengguna. Akses admin kafe hanya dapat diberikan oleh superadmin.</p>
-                        <button type="submit" class="btn btn-danger btn-lg w-100 mb-3">
+                        <button type="submit" id="registerSubmitBtn" class="btn btn-danger btn-lg w-100 mb-3">
                             <i class="fas fa-user-plus"></i> Daftar
                         </button>
                         <p class="text-center text-muted">
@@ -114,11 +114,23 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         phone_wa: isSame ? phoneVal : phoneWaVal,
         wa_notif_enabled: document.getElementById('wa_notif_enabled').checked,
         password: document.getElementById('password').value,
-        password_confirm: document.getElementById('password_confirm').value,
-        role: document.getElementById('role').value
+        password_confirm: document.getElementById('password_confirm').value
     };
+    // Validasi sisi klien sederhana agar pengguna mendapat umpan balik yang jelas
+    if (!formData.name || !formData.email || !formData.phone || !formData.password || !formData.password_confirm) {
+        showAlert('Semua kolom wajib diisi.', 'danger');
+        return;
+    }
+    if (formData.password !== formData.password_confirm) {
+        showAlert('Konfirmasi password tidak sama dengan password.', 'danger');
+        return;
+    }
+    const submitBtn = document.getElementById('registerSubmitBtn');
+    const originalBtnHtml = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
     try {
-        const response = await fetch('/auth/register', {
+        const response = await fetch(this.action, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -126,12 +138,18 @@ document.getElementById('registerForm').addEventListener('submit', async functio
             },
             body: JSON.stringify(formData)
         });
-        const data = await response.json();
+        let data;
+        try {
+            data = await response.json();
+        } catch (parseError) {
+            throw new Error('Respons server tidak valid (HTTP ' + response.status + ')');
+        }
         if (data.success) {
             showAlert(data.message, 'success');
             setTimeout(() => {
-                window.location.href = data.redirect;
+                window.location.href = '<?= site_url('auth/login') ?>';
             }, 1500);
+            return;
         } else {
             if (data.errors) {
                 Object.keys(data.errors).forEach(key => {
@@ -142,8 +160,10 @@ document.getElementById('registerForm').addEventListener('submit', async functio
             }
         }
     } catch (error) {
-        showAlert('Registration failed: ' + error.message, 'danger');
+        showAlert('Pendaftaran gagal: ' + error.message, 'danger');
     }
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalBtnHtml;
 });
 function togglePassword(id, btn) {
     var inp = document.getElementById(id);
@@ -156,16 +176,5 @@ function togglePassword(id, btn) {
         icon.className = 'fas fa-eye';
     }
 }
-// Auto-select role based on URL parameter
-window.addEventListener('DOMContentLoaded', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const roleParam = urlParams.get('role');
-    if (roleParam) {
-        const roleSelect = document.getElementById('role');
-        if (roleSelect) {
-            roleSelect.value = roleParam;
-        }
-    }
-});
 </script>
 <?= $this->endSection() ?>
