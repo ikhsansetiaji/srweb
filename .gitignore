@@ -135,6 +135,12 @@ AGENTS.md
 # CI4 - jangan commit key/config sensitif
 /app/Config/Encryption.php
 
+# Firebase service-account credentials and local Android Firebase config
+*firebase-adminsdk*.json
+firebase-service-account*.json
+service-account*.json
+google-services.json
+
 # Upload file dari user (lagu, gambar, dll)
 /public/uploads/*
 !/public/uploads/.gitkeep

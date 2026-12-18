@@ -138,6 +138,7 @@ $routes->group('api', static function ($routes) {
         // Auth endpoints
         $routes->post('auth/register', 'API\AuthController::register');
         $routes->post('auth/login', 'API\AuthController::login');
+        $routes->post('fcm/token', 'API\FcmDeviceController::register');
         // Public endpoints - Spotify
         $routes->get('songs/search', 'API\SongController::search');
         $routes->get('songs/popular', 'API\SongController::popular');
