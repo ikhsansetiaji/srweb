@@ -98,19 +98,35 @@ class SuperadminController extends BaseController
             ->findAll();
         return $this->response->setJSON(['success' => true, 'data' => $cafes, 'page' => $page]);
     }
+    /**
+     * Daftar akun yang dapat dipilih sebagai admin kafe.
+     *
+     * Yang ditampilkan adalah pengguna terdaftar (role "user") yang aktif dan
+     * belum terhubung ke kafe mana pun, baik melalui tabel cafe_admins maupun
+     * kolom cafes.admin_id. Akun ber-role "admin" yang kafenya sudah tidak ada
+     * (admin tanpa kafe) ikut ditampilkan agar dapat ditugaskan kembali.
+     * Superadmin tidak pernah ditampilkan.
+     */
     public function getAvailableAdmins()
     {
-        $db = \Config\Database::connect();
-        $admins = $db->query(
-            "SELECT u.id, u.name, u.email
-             FROM users u
-             WHERE u.role IN ('user', 'admin')
-               AND u.is_active = TRUE
-               AND NOT EXISTS (SELECT 1 FROM cafe_admins ca WHERE ca.user_id = u.id)
-               AND NOT EXISTS (SELECT 1 FROM cafes c WHERE c.admin_id = u.id)
-             ORDER BY u.name ASC"
-        )
-            ->getResultArray();
+        try {
+            $db = \Config\Database::connect();
+            $admins = $db->query(
+                "SELECT u.id, u.name, u.email, u.role::text AS role
+                 FROM users u
+                 WHERE u.role::text IN ('user', 'admin')
+                   AND u.is_active = TRUE
+                   AND NOT EXISTS (SELECT 1 FROM cafe_admins ca WHERE ca.user_id = u.id)
+                   AND NOT EXISTS (SELECT 1 FROM cafes c WHERE c.admin_id = u.id)
+                 ORDER BY CASE WHEN u.role::text = 'user' THEN 0 ELSE 1 END, u.name ASC"
+            )->getResultArray();
+        } catch (\Throwable $e) {
+            log_message('error', 'SuperadminController::getAvailableAdmins error: ' . $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON([
+                'success' => false,
+                'message' => 'Gagal memuat daftar akun pengguna.',
+            ]);
+        }
         return $this->response->setJSON(['success' => true, 'data' => $admins]);
     }
     public function createCafe()
