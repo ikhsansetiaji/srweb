@@ -381,41 +381,55 @@
 </div>
 <!-- Create Cafe Modal -->
 <div class="sa-modal-overlay" id="create-cafe-modal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9000; display: none; align-items: center; justify-content: center; overflow-y: auto;">
-    <div class="sa-modal" style="background: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+    <div class="sa-modal" style="background: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;">
         <h5 class="fw-bold mb-1" style="color:#1a1a2e"><i class="fas fa-plus-circle text-danger me-2"></i>Tambah Kafe Baru</h5>
-        <p class="text-muted small mb-4">Input data kafe partner baru dari pengajuan kemitraan email.</p>
+        <p class="text-muted small mb-4">Lengkapi profil, status, pembayaran, dan pengaturan antrean kafe. ID dan waktu pembuatan diisi otomatis oleh sistem.</p>
         <form id="createCafeForm">
-            <div class="mb-3">
+            <div class="row g-3">
+            <div class="col-md-6 mb-1">
                 <label for="new_cafe_admin" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Pilih User Admin Kafe</label>
                 <select class="form-select form-select-sm" id="new_cafe_admin" name="admin_id" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" required>
                     <option value="">Memuat admin...</option>
                 </select>
                 <div class="form-text text-muted small" style="font-size:0.75rem;margin-top:4px;">Hanya menampilkan akun Admin yang belum memiliki kafe.</div>
             </div>
-            <div class="mb-3">
+            <div class="col-md-6 mb-1">
                 <label for="new_cafe_name" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nama Kafe</label>
                 <input type="text" class="form-control form-control-sm" id="new_cafe_name" name="nama_kafe" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" placeholder="Contoh: Kopi Sederhana" required>
             </div>
-            <div class="mb-3">
+            <div class="col-md-6 mb-1">
+                <label for="new_cafe_slug" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Slug URL (Opsional)</label>
+                <input type="text" class="form-control form-control-sm" id="new_cafe_slug" name="slug" maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" placeholder="Otomatis dari nama kafe jika dikosongkan">
+                <div class="form-text">Alamat publik kafe, mis. small-space-cafe.</div>
+            </div>
+            <div class="col-md-6 mb-1">
+                <label for="new_cafe_phone" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nomor Telepon / WA</label>
+                <input type="text" class="form-control form-control-sm" id="new_cafe_phone" name="phone_number" maxlength="20" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" placeholder="Contoh: 08123456789">
+            </div>
+            <div class="col-12 mb-1">
                 <label for="new_cafe_address" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Alamat Kafe</label>
                 <textarea class="form-control form-control-sm" id="new_cafe_address" name="alamat" rows="2" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;resize:vertical;" placeholder="Alamat lengkap kafe..." required></textarea>
             </div>
-            <div class="mb-3">
+            <div class="col-12 mb-1">
                 <label for="new_cafe_desc" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Deskripsi (Opsional)</label>
                 <textarea class="form-control form-control-sm" id="new_cafe_desc" name="deskripsi" rows="2" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;resize:vertical;" placeholder="Deskripsi singkat kafe..."></textarea>
             </div>
-            <div class="mb-3">
+            <div class="col-md-6 mb-1">
                 <label for="new_cafe_logo" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Logo Kafe (Opsional)</label>
                 <input type="file" class="form-control form-control-sm" id="new_cafe_logo" name="logo" accept="image/jpeg,image/png,image/webp">
                 <div class="form-text text-muted small">JPG, PNG, atau WebP; maksimal 2 MB.</div>
                 <img id="new_cafe_logo_preview" alt="Pratinjau logo kafe" class="mt-2 rounded" style="display:none;width:76px;height:76px;object-fit:cover;">
             </div>
-            <div class="mb-3">
-                <label for="new_cafe_phone" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nomor Telepon / WA</label>
-                <input type="text" class="form-control form-control-sm" id="new_cafe_phone" name="phone_number" style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;" placeholder="Contoh: 08123456789">
+            <div class="col-md-6 mb-1">
+                <label for="new_cafe_status" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Status Kafe</label>
+                <select class="form-select form-select-sm" id="new_cafe_status" name="status" required onchange="toggleCafeStatusFields()">
+                    <option value="pending">Menunggu persetujuan</option>
+                    <option value="approved" selected>Disetujui</option>
+                    <option value="rejected">Ditolak</option>
+                </select>
             </div>
             <!-- Metode Pembayaran -->
-            <div class="mb-3">
+            <div class="col-md-6 mb-1">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Metode Pembayaran</label>
                 <select class="form-select form-select-sm" id="new_cafe_method" name="payment_method"
                         style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
@@ -424,14 +438,18 @@
                     <option value="e_wallet">E-Wallet</option>
                 </select>
             </div>
-            <div class="mb-3">
+            <div class="col-md-6 mb-1">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nama Pemilik Rekening / Akun</label>
                 <input type="text" class="form-control form-control-sm" id="new_cafe_receiver" name="payment_receiver"
                        style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                        placeholder="Contoh: Ahmad Ikhsan" required>
             </div>
+            <div class="col-12 mb-1">
+                <label for="new_cafe_qris" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Data / URL QRIS (Opsional)</label>
+                <textarea class="form-control form-control-sm" id="new_cafe_qris" name="payment_qris" rows="2" placeholder="Masukkan URL atau data QRIS kafe jika tersedia"></textarea>
+            </div>
             <!-- Field Transfer Bank -->
-            <div id="new_bank_group" style="display:none">
+            <div class="col-12 mb-1" id="new_bank_group" style="display:none">
                 <div class="row g-2 mb-3">
                     <div class="col-sm-6">
                         <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nama Bank / Provider</label>
@@ -448,29 +466,56 @@
                 </div>
             </div>
             <!-- Field E-Wallet -->
-            <div class="mb-3" id="new_ewallet_group" style="display:none">
+            <div class="col-12 mb-1" id="new_ewallet_group" style="display:none">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Nomor E-Wallet <span class="text-muted fw-normal">(GoPay / OVO / Dana)</span></label>
                 <input type="text" class="form-control form-control-sm" name="ewallet_number"
                        style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                        placeholder="Contoh: 0812xxxxxxxx">
             </div>
             <!-- Payment Gate Token (Midtrans dsb) -->
-            <div class="mb-3">
+            <div class="col-12 mb-1">
                 <label class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">
                     Payment Gate Token <span class="text-muted fw-normal">(Midtrans / opsional)</span>
                 </label>
-                <input type="text" class="form-control form-control-sm" name="payment_gate_token"
+                <input type="password" class="form-control form-control-sm" name="payment_gate_token" autocomplete="new-password"
                        style="width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:0.85rem;"
                        placeholder="SB-Mid-server-xxxxxxx atau kosongkan">
                 <div class="form-text" style="font-size:0.72rem;color:#9ca3af;margin-top:3px;">
                     Isi jika kafe ini menggunakan Midtrans sendiri. Kosongkan jika pakai gateway utama sistem.
                 </div>
             </div>
-            <div style="margin-bottom: 24px; text-align: left; display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" id="new_cafe_active" name="is_active_now" style="width:18px;height:18px;" checked>
-                <label class="fw-bold text-success small" for="new_cafe_active" style="cursor:pointer;margin:0;">
-                    <i class="fas fa-power-off me-1"></i> Aktifkan Kafe Sekarang (Langsung Aktif)
+            <div class="col-12 mb-1" id="new_rejection_group" style="display:none">
+                <label for="new_cafe_rejection_reason" class="form-label fw-bold small mb-1" style="display:block;text-align:left;color:#374151">Alasan Penolakan</label>
+                <textarea class="form-control form-control-sm" id="new_cafe_rejection_reason" name="rejection_reason" rows="2" maxlength="2000" placeholder="Jelaskan alasan penolakan..."></textarea>
+            </div>
+            <div class="col-md-6 mb-1" id="new_active_group">
+                <input type="hidden" name="is_active" value="0">
+                <label class="d-flex align-items-center gap-2 fw-bold text-success small" for="new_cafe_active" style="cursor:pointer">
+                    <input type="checkbox" id="new_cafe_active" name="is_active" value="1" style="width:18px;height:18px;" checked>
+                    Aktifkan kafe setelah disetujui
                 </label>
+            </div>
+            <div class="col-md-6 mb-1">
+                <input type="hidden" name="aggregate_enabled" value="0">
+                <label class="d-flex align-items-center gap-2 fw-bold small" for="new_cafe_aggregate" style="cursor:pointer">
+                    <input type="checkbox" id="new_cafe_aggregate" name="aggregate_enabled" value="1" style="width:18px;height:18px;">
+                    Aktifkan antrean agregat
+                </label>
+            </div>
+            <div class="col-12 mb-1" id="new_aggregate_clear_group" style="display:none">
+                <input type="hidden" name="aggregate_clear_same_song" value="0">
+                <label class="d-flex align-items-center gap-2 small" for="new_cafe_aggregate_clear" style="cursor:pointer">
+                    <input type="checkbox" id="new_cafe_aggregate_clear" name="aggregate_clear_same_song" value="1" style="width:18px;height:18px;">
+                    Selesaikan semua request lagu yang sama saat lagu diputar
+                </label>
+            </div>
+            <div class="col-12">
+                <div class="alert alert-light small mb-0">
+                    <strong>ID</strong> dan <strong>created_at</strong> dibuat otomatis.
+                    <strong>verified_by</strong> dan <strong>verified_at</strong> otomatis diisi ketika status bukan menunggu persetujuan.
+                    <strong>updated_at</strong> diisi saat data disimpan.
+                </div>
+            </div>
             </div>
             <div class="sa-modal-actions">
                 <button type="button" class="btn-sa-reject" onclick="closeCreateCafeModal()">Batal</button>
@@ -1170,9 +1215,30 @@ function togglePaymentFields() {
     document.getElementById('new_bank_group').style.display   = method === 'bank_transfer' ? 'block' : 'none';
     document.getElementById('new_ewallet_group').style.display = method === 'e_wallet'     ? 'block' : 'none';
 }
+function toggleCafeStatusFields() {
+    const status = document.getElementById('new_cafe_status').value;
+    const active = document.getElementById('new_cafe_active');
+    const activeGroup = document.getElementById('new_active_group');
+    const rejectionGroup = document.getElementById('new_rejection_group');
+    const rejectionReason = document.getElementById('new_cafe_rejection_reason');
+    active.disabled = status !== 'approved';
+    activeGroup.style.opacity = status === 'approved' ? '1' : '0.55';
+    rejectionGroup.style.display = status === 'rejected' ? 'block' : 'none';
+    rejectionReason.required = status === 'rejected';
+}
+function toggleCafeAggregateFields() {
+    const enabled = document.getElementById('new_cafe_aggregate').checked;
+    const clearGroup = document.getElementById('new_aggregate_clear_group');
+    const clearSameSong = document.getElementById('new_cafe_aggregate_clear');
+    clearGroup.style.display = enabled ? 'block' : 'none';
+    clearSameSong.disabled = !enabled;
+    if (!enabled) clearSameSong.checked = false;
+}
 function openCreateCafeModal() {
     document.getElementById('createCafeForm').reset();
     togglePaymentFields();
+    toggleCafeStatusFields();
+    toggleCafeAggregateFields();
     document.getElementById('create-cafe-modal').style.display = 'flex';
     loadAvailableAdmins();
 }
@@ -1225,9 +1291,9 @@ document.getElementById('createCafeForm').addEventListener('submit', async funct
     btn.textContent = 'Menyimpan...';
     const formData = new FormData(this);
     formData.append(csrfName, csrfToken);
-    if (!formData.get('is_active_now')) {
-        formData.set('is_active_now', '0');
-    }
+    formData.set('is_active', document.getElementById('new_cafe_active').checked ? '1' : '0');
+    formData.set('aggregate_enabled', document.getElementById('new_cafe_aggregate').checked ? '1' : '0');
+    formData.set('aggregate_clear_same_song', document.getElementById('new_cafe_aggregate_clear').checked ? '1' : '0');
     try {
         const res = await fetch(BASE + 'superadmin/cafe-create', {
             method: 'POST',
@@ -1261,6 +1327,7 @@ document.getElementById('new_cafe_logo').addEventListener('change', function() {
     preview.src = URL.createObjectURL(file);
     preview.style.display = 'block';
 });
+document.getElementById('new_cafe_aggregate').addEventListener('change', toggleCafeAggregateFields);
 // Close modal on click overlay
 document.getElementById('create-cafe-modal').addEventListener('click', function(e) {
     if (e.target === this) closeCreateCafeModal();
