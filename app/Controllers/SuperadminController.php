@@ -171,6 +171,7 @@ class SuperadminController extends BaseController
         $rules = [
             'admin_id'          => 'required|integer',
             'nama_kafe'         => 'required|string|max_length[100]',
+            'slug'              => 'permit_empty|string|max_length[120]',
             'alamat'            => 'required|string',
             'deskripsi'         => 'permit_empty|string',
             'phone_number'      => 'permit_empty|string|max_length[20]',
@@ -181,13 +182,36 @@ class SuperadminController extends BaseController
             'account_number'    => 'permit_empty|string|max_length[50]',
             'ewallet_number'    => 'permit_empty|string|max_length[20]',
             'payment_gate_token'=> 'permit_empty|string',
-            'is_active_now'     => 'permit_empty|in_list[0,1,on]',
+            'status'            => 'required|in_list[pending,approved,rejected]',
+            'is_active'         => 'permit_empty|in_list[0,1,on]',
+            'rejection_reason'  => 'permit_empty|string|max_length[2000]',
+            'aggregate_enabled' => 'permit_empty|in_list[0,1,on]',
+            'aggregate_clear_same_song' => 'permit_empty|in_list[0,1,on]',
         ];
+        if ($this->request->getPost('status') === 'rejected') {
+            $rules['rejection_reason'] = 'required|string|max_length[2000]';
+        }
         if ($hasLogo) {
             $rules['logo'] = 'uploaded[logo]|is_image[logo]|mime_in[logo,image/jpeg,image/png,image/webp]|max_size[logo,2048]';
         }
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+        }
+        $slugInput = trim((string) $this->request->getPost('slug'));
+        if ($slugInput !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slugInput)) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'errors' => ['slug' => 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.'],
+            ]);
+        }
+        if (in_array($slugInput, [
+            'admin', 'api', 'assets', 'auth', 'cafe', 'payment',
+            'song-request', 'spotify', 'superadmin', 'user',
+        ], true)) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'errors' => ['slug' => 'Slug tersebut digunakan oleh halaman sistem.'],
+            ]);
         }
         $adminId   = (int)$this->request->getPost('admin_id');
         $adminUser = $this->userModel->find($adminId);
@@ -232,9 +256,15 @@ class SuperadminController extends BaseController
             $logoPath = 'uploads/cafe-logos/' . $filename;
         }
         $namaKafe = $this->request->getPost('nama_kafe');
-        $slug     = $this->cafeModel->generateUniqueSlug($namaKafe);
-        $isActiveNow = $this->request->getPost('is_active_now');
-        $approved    = ($isActiveNow === '1' || $isActiveNow === 'on');
+        $slug = $slugInput !== '' ? $slugInput : $this->cafeModel->generateUniqueSlug($namaKafe);
+        $status = (string) $this->request->getPost('status');
+        $approved = $status === 'approved';
+        $isActive = $approved && in_array((string) $this->request->getPost('is_active'), ['1', 'on'], true);
+        $verifiedBy = $status !== 'pending' ? (int) session()->get('user_id') : null;
+        $verifiedAt = $status !== 'pending' ? date('Y-m-d H:i:s') : null;
+        $aggregateEnabled = in_array((string) $this->request->getPost('aggregate_enabled'), ['1', 'on'], true);
+        $aggregateClearSameSong = $aggregateEnabled
+            && in_array((string) $this->request->getPost('aggregate_clear_same_song'), ['1', 'on'], true);
         $db = \Config\Database::connect();
         $db->transStart();
         try {
@@ -253,19 +283,19 @@ class SuperadminController extends BaseController
                 'account_number'     => $this->request->getPost('account_number'),
                 'ewallet_number'     => $this->request->getPost('ewallet_number'),
                 'payment_gate_token' => $this->request->getPost('payment_gate_token'),
-                'status'             => $approved ? 'approved' : 'pending',
-                'is_active'          => $approved,
-                'created_at'         => date('Y-m-d H:i:s'),
+                'status'             => $status,
+                'is_active'          => $isActive,
+                'verified_by'        => $verifiedBy,
+                'verified_at'        => $verifiedAt,
+                'rejection_reason'   => $status === 'rejected' ? $this->request->getPost('rejection_reason') : null,
+                'aggregate_enabled'  => $aggregateEnabled,
+                'aggregate_clear_same_song' => $aggregateClearSameSong,
                 'updated_at'         => date('Y-m-d H:i:s'),
             ];
-            if ($approved) {
-                $cafeData['verified_by'] = session()->get('user_id');
-                $cafeData['verified_at'] = date('Y-m-d H:i:s');
-            }
             $cafeId = $this->cafeModel->insert($cafeData);
             if (!$cafeId) {
                 $db->transRollback();
-                log_message('error', 'Manual cafe creation failed while inserting cafe data');
+                log_message('error', 'Manual cafe creation failed while inserting cafe data: ' . json_encode($this->cafeModel->errors()));
                 if ($logoPath) {
                     $savedLogoPath = FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath);
                     if (is_file($savedLogoPath) && !unlink($savedLogoPath)) {
@@ -278,7 +308,7 @@ class SuperadminController extends BaseController
                 ]);
             }
             if ($approved && $cafeId) {
-                $this->balanceModel->insert([
+                $balanceCreated = $this->balanceModel->insert([
                     'cafe_id'           => $cafeId,
                     'available_balance' => 0,
                     'held_balance'      => 0,
@@ -286,6 +316,9 @@ class SuperadminController extends BaseController
                     'total_withdrawn'   => 0,
                     'updated_at'        => date('Y-m-d H:i:s'),
                 ]);
+                if (!$balanceCreated) {
+                    throw new \RuntimeException('Failed creating initial cafe balance: ' . json_encode($this->balanceModel->errors()));
+                }
             }
             $db->transComplete();
             if ($db->transStatus()) {
@@ -298,17 +331,27 @@ class SuperadminController extends BaseController
                 }
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => $approved ? 'Kafe berhasil dibuat dan diaktifkan!' : 'Kafe berhasil dibuat dengan status pending.',
+                    'message' => match ($status) {
+                        'approved' => $isActive ? 'Kafe berhasil dibuat dan diaktifkan!' : 'Kafe berhasil dibuat dengan status disetujui tetapi nonaktif.',
+                        'rejected' => 'Kafe berhasil dibuat dengan status ditolak.',
+                        default => 'Kafe berhasil dibuat dengan status menunggu persetujuan.',
+                    },
                 ]);
             }
-        } catch (\Exception $e) {
+            throw new \RuntimeException('Database transaction failed while creating cafe');
+        } catch (\Throwable $e) {
             $db->transRollback();
-            log_message('error', 'Manual Cafe creation error: ' . $e->getMessage());
+            $errorMessage = $e->getMessage();
+            $paymentGateToken = (string) $this->request->getPost('payment_gate_token');
+            if ($paymentGateToken !== '') {
+                $errorMessage = str_replace($paymentGateToken, '[REDACTED]', $errorMessage);
+            }
+            log_message('error', 'Manual Cafe creation error: ' . get_class($e) . ' - ' . $errorMessage);
         }
         if ($logoPath && is_file(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath))) {
             unlink(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath));
         }
-        return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => 'Gagal membuat kafe']);
+        return $this->response->setStatusCode(500)->setJSON(['success' => false, 'message' => 'Gagal membuat kafe']);
     }
     public function toggleCafeActive()
     {

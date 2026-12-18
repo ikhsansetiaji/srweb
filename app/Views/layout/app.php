@@ -170,6 +170,10 @@
         <?php endif; ?>
     });
     </script>
+    <?php
+    $partnerEmailSubject = rawurlencode('Pendaftaran Partner Kafe - Song Request');
+    $partnerEmailBody = rawurlencode("Halo Tim Song Request,\n\nSaya tertarik untuk mendaftarkan kafe saya sebagai partner. Berikut informasi kafe kami:\n\n=== DATA KAFE ===\n- Nama Kafe:\n- Nama URL yang diminta (songreq.app/...):\n- Alamat Lengkap:\n- Deskripsi Singkat Kafe:\n- Nomor Telepon Kafe:\n- Instagram Kafe:\n\n=== DATA ADMIN KAFE ===\n- Nama Lengkap:\n- Email Admin:\n- Nomor WhatsApp:\n\n=== INFORMASI PEMBAYARAN ===\n- Nama Penerima Dana:\n- Metode Pencairan (Bank/E-Wallet):\n- Nomor Rekening / Nomor E-Wallet:\n\nMohon informasi langkah selanjutnya. Terima kasih.");
+    ?>
     <!-- Modal Partner -->
     <div class="modal fade" id="partnerModal" tabindex="-1" aria-labelledby="partnerModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -190,7 +194,7 @@
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Batal</button>
-                    <a href="mailto:ahmadikhsansetiaji@gmail.com?subject=Pendaftaran%20Partner%20Kafe%20-%20Song%20Request&body=Halo%20Tim%20Song%20Request,%0D%0A%0D%0ASaya%20tertarik%20untuk%20mendaftarkan%20kafe%20saya%20sebagai%20partner.%20Berikut%20informasi%20kafe%20kami:%0D%0A%0D%0A===%20DATA%20KAFE%20===%0D%0A-%20Nama%20Kafe:%20%0D%0A-%20Alamat%20Lengkap:%20%0D%0A-%20Deskripsi%20Singkat%20Kafe:%20%0D%0A-%20Nomor%20Telepon%20Kafe:%20%0D%0A-%20Instagram%20Kafe:%20%0D%0A%0D%0A===%20DATA%20ADMIN%20KAFE%20===%0D%0A-%20Nama%20Lengkap:%20%0D%0A-%20Email%20Admin:%20%0D%0A-%20Nomor%20WhatsApp:%20%0D%0A%0D%0A===%20INFORMASI%20PEMBAYARAN%20===%0D%0A-%20Nama%20Penerima%20Dana:%20%0D%0A-%20Metode%20Pencairan%20(Bank/E-Wallet):%20%0D%0A-%20Nomor%20Rekening%20/%20Nomor%20E-Wallet:%20%0D%0A%0D%0AMohon%20informasi%20langkah%20selanjutnya.%20Terima%20kasih." class="btn btn-coral px-4" id="confirmPartnerMailBtn">
+                    <a href="mailto:ahmadikhsansetiaji@gmail.com?subject=<?= $partnerEmailSubject ?>&amp;body=<?= $partnerEmailBody ?>" class="btn btn-coral px-4" id="confirmPartnerMailBtn">
                         Kirim email kemitraan
                     </a>
                 </div>
