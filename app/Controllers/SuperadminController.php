@@ -49,6 +49,7 @@ class SuperadminController extends BaseController
             'total_income'        => $totalIncome,
             'total_withdrawn'     => $totalWithdrawn,
             'pending_withdrawals' => $pendingWithdrawals,
+            'is_grant_superadmin' => (int) session()->get('user_id') === SuperadminUserController::GRANT_SUPERADMIN_ID,
         ];
         return view('superadmin/dashboard', $data);
     }
@@ -398,6 +399,357 @@ class SuperadminController extends BaseController
             unlink(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $logoPath));
         }
         return $this->response->setStatusCode(500)->setJSON(['success' => false, 'message' => 'Gagal membuat kafe']);
+    }
+    // =========================================================================
+    // CAFE DETAIL, EDIT & DELETE
+    // =========================================================================
+    /**
+     * Status withdrawal yang masih berjalan; kafe dengan withdrawal seperti ini
+     * tidak boleh dihapus agar dana yang sedang diproses tidak hilang jejaknya.
+     */
+    private const OPEN_WITHDRAWAL_STATUSES = ['pending', 'approved', 'processing'];
+
+    private static function toBool($value): bool
+    {
+        return in_array($value, [true, 1, '1', 't', 'true', 'on'], true);
+    }
+
+    /**
+     * Ambil ID admin kafe (gabungan tabel cafe_admins dan kolom cafes.admin_id).
+     */
+    private function getCafeAdminIds(int $cafeId, ?int $legacyAdminId = null): array
+    {
+        $db  = \Config\Database::connect();
+        $ids = array_map(
+            static fn (array $row): int => (int) $row['user_id'],
+            $db->table('cafe_admins')->select('user_id')->where('cafe_id', $cafeId)->get()->getResultArray()
+        );
+        if ($legacyAdminId) {
+            $ids[] = $legacyAdminId;
+        }
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Turunkan role akun menjadi "user" bila akun tersebut tidak lagi mengelola kafe mana pun.
+     */
+    private function demoteOrphanAdmins(array $userIds): void
+    {
+        if (!$userIds) {
+            return;
+        }
+        $db = \Config\Database::connect();
+        foreach ($userIds as $userId) {
+            $stillAdmin = $db->table('cafe_admins')->where('user_id', $userId)->countAllResults() > 0
+                || $db->table('cafes')->where('admin_id', $userId)->countAllResults() > 0;
+            if (!$stillAdmin) {
+                $db->table('users')
+                    ->where('id', $userId)
+                    ->where('role', 'admin')
+                    ->update(['role' => 'user', 'updated_at' => date('Y-m-d H:i:s')]);
+            }
+        }
+    }
+
+    /**
+     * GET /superadmin/cafes/{id} — detail kafe untuk formulir edit.
+     */
+    public function getCafeDetail(int $cafeId)
+    {
+        $cafe = $this->cafeModel->find($cafeId);
+        if (!$cafe) {
+            return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Kafe tidak ditemukan.']);
+        }
+        $adminIds = $this->getCafeAdminIds($cafeId, $cafe['admin_id'] ? (int) $cafe['admin_id'] : null);
+        $admins   = $adminIds
+            ? $this->userModel->select('id, name, email, role')->whereIn('id', $adminIds)->orderBy('name', 'ASC')->findAll()
+            : [];
+        return $this->response->setJSON([
+            'success' => true,
+            'data'    => [
+                'cafe'   => $cafe,
+                'admins' => $admins,
+            ],
+        ]);
+    }
+
+    /**
+     * POST /superadmin/cafe-update/{id} — ubah data kafe beserta daftar admin kafe.
+     */
+    public function updateCafe(int $cafeId)
+    {
+        $cafe = $this->cafeModel->find($cafeId);
+        if (!$cafe) {
+            return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Kafe tidak ditemukan.']);
+        }
+        $logoFile = $this->request->getFile('logo');
+        $hasLogo  = $logoFile && $logoFile->getError() !== UPLOAD_ERR_NO_FILE;
+        $rules = [
+            'nama_kafe'        => 'required|string|max_length[100]',
+            'slug'             => 'required|string|max_length[120]',
+            'alamat'           => 'required|string',
+            'deskripsi'        => 'permit_empty|string',
+            'phone_number'     => 'permit_empty|string|max_length[20]',
+            'payment_receiver' => 'required|string|max_length[100]',
+            'payment_method'   => 'required|in_list[bank_transfer,e_wallet]',
+            'bank_name'        => 'permit_empty|string|max_length[100]',
+            'account_number'   => 'permit_empty|string|max_length[50]',
+            'ewallet_number'   => 'permit_empty|string|max_length[20]',
+            'status'           => 'required|in_list[pending,approved,rejected]',
+            'rejection_reason' => 'permit_empty|string|max_length[2000]',
+        ];
+        if ($this->request->getPost('status') === 'rejected') {
+            $rules['rejection_reason'] = 'required|string|max_length[2000]';
+        }
+        if ($this->request->getPost('payment_method') === 'bank_transfer') {
+            $rules['bank_name']      = 'required|string|max_length[100]';
+            $rules['account_number'] = 'required|string|max_length[50]';
+        } elseif ($this->request->getPost('payment_method') === 'e_wallet') {
+            $rules['ewallet_number'] = 'required|string|max_length[20]';
+        }
+        if ($hasLogo) {
+            $rules['logo'] = 'uploaded[logo]|is_image[logo]|mime_in[logo,image/jpeg,image/png,image/webp]|max_size[logo,2048]';
+        }
+        if (!$this->validate($rules)) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+        }
+
+        $slug = trim((string) $this->request->getPost('slug'));
+        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['slug' => 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.']]);
+        }
+        if (in_array($slug, ['admin', 'api', 'assets', 'auth', 'cafe', 'payment', 'song-request', 'spotify', 'superadmin', 'user'], true)) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['slug' => 'Slug tersebut digunakan oleh halaman sistem.']]);
+        }
+        $db = \Config\Database::connect();
+        if ($db->table('cafes')->where('slug', $slug)->where('id !=', $cafeId)->countAllResults() > 0) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['slug' => 'Slug sudah dipakai kafe lain.']]);
+        }
+
+        // ----- Validasi daftar admin kafe -----
+        $postedAdminIds = $this->request->getPost('admin_ids');
+        if (!is_array($postedAdminIds) || !$postedAdminIds) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['admin_ids' => 'Pilih minimal satu akun admin kafe.']]);
+        }
+        $adminIds = [];
+        foreach ($postedAdminIds as $postedAdminId) {
+            if (!is_scalar($postedAdminId) || !ctype_digit((string) $postedAdminId) || (int) $postedAdminId < 1) {
+                return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['admin_ids' => 'Pilihan akun admin kafe tidak valid.']]);
+            }
+            $adminIds[] = (int) $postedAdminId;
+        }
+        $adminIds        = array_values(array_unique($adminIds));
+        $currentAdminIds = $this->getCafeAdminIds($cafeId, $cafe['admin_id'] ? (int) $cafe['admin_id'] : null);
+        $addedIds        = array_values(array_diff($adminIds, $currentAdminIds));
+        $removedIds      = array_values(array_diff($currentAdminIds, $adminIds));
+        if ($addedIds) {
+            $validNew = $this->userModel->whereIn('id', $addedIds)
+                ->whereIn('role', ['user', 'admin'])
+                ->where('is_active', true)
+                ->countAllResults();
+            $assignedElsewhere = $db->table('cafe_admins')->whereIn('user_id', $addedIds)->where('cafe_id !=', $cafeId)->countAllResults()
+                + $db->table('cafes')->whereIn('admin_id', $addedIds)->where('id !=', $cafeId)->countAllResults();
+            if ($validNew !== count($addedIds) || $assignedElsewhere > 0) {
+                return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['admin_ids' => 'Satu atau lebih akun tidak tersedia atau sudah menjadi admin kafe lain.']]);
+            }
+        }
+
+        // ----- Logo baru (opsional) -----
+        $newLogoPath = null;
+        if ($hasLogo) {
+            $extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$logoFile->getMimeType()] ?? null;
+            if (!$extension) {
+                return $this->response->setStatusCode(422)->setJSON(['success' => false, 'message' => 'Format logo harus JPG, PNG, atau WebP.']);
+            }
+            $uploadPath = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'cafe-logos';
+            if (!is_dir($uploadPath) && !mkdir($uploadPath, 0755, true) && !is_dir($uploadPath)) {
+                return $this->response->setStatusCode(500)->setJSON(['success' => false, 'message' => 'Folder penyimpanan logo tidak dapat dibuat.']);
+            }
+            $filename = bin2hex(random_bytes(16)) . '.' . $extension;
+            try {
+                $logoFile->move($uploadPath, $filename);
+            } catch (\Throwable $e) {
+                log_message('error', 'Cafe logo upload failed (update): ' . $e->getMessage());
+                return $this->response->setStatusCode(500)->setJSON(['success' => false, 'message' => 'Logo kafe gagal diunggah.']);
+            }
+            $newLogoPath = 'uploads/cafe-logos/' . $filename;
+        }
+
+        $status   = (string) $this->request->getPost('status');
+        $approved = $status === 'approved';
+        $method   = (string) $this->request->getPost('payment_method');
+        $aggregateEnabled = self::toBool($this->request->getPost('aggregate_enabled'));
+        $now = date('Y-m-d H:i:s');
+        $updateData = [
+            'admin_id'         => $adminIds[0],
+            'nama_kafe'        => $this->request->getPost('nama_kafe'),
+            'slug'             => $slug,
+            'alamat'           => $this->request->getPost('alamat'),
+            'deskripsi'        => $this->request->getPost('deskripsi'),
+            'phone_number'     => $this->request->getPost('phone_number'),
+            'payment_receiver' => $this->request->getPost('payment_receiver'),
+            'payment_method'   => $method,
+            'bank_name'        => $method === 'bank_transfer' ? $this->request->getPost('bank_name') : null,
+            'account_number'   => $method === 'bank_transfer' ? $this->request->getPost('account_number') : null,
+            'ewallet_number'   => $method === 'e_wallet' ? $this->request->getPost('ewallet_number') : null,
+            'status'           => $status,
+            'is_active'        => $approved && self::toBool($this->request->getPost('is_active')),
+            'rejection_reason' => $status === 'rejected' ? $this->request->getPost('rejection_reason') : null,
+            'aggregate_enabled'         => $aggregateEnabled,
+            'aggregate_clear_same_song' => $aggregateEnabled && self::toBool($this->request->getPost('aggregate_clear_same_song')),
+            'updated_at'       => $now,
+        ];
+        if ($status !== (string) $cafe['status']) {
+            $updateData['verified_by'] = $status === 'pending' ? null : (int) session()->get('user_id');
+            $updateData['verified_at'] = $status === 'pending' ? null : $now;
+        }
+        if ($newLogoPath) {
+            $updateData['logo'] = $newLogoPath;
+        }
+
+        $db->transBegin();
+        try {
+            $db->table('cafes')->where('id', $cafeId)->update($updateData);
+            if ($removedIds) {
+                $db->table('cafe_admins')->where('cafe_id', $cafeId)->whereIn('user_id', $removedIds)->delete();
+            }
+            foreach ($addedIds as $userId) {
+                $db->table('cafe_admins')->insert(['cafe_id' => $cafeId, 'user_id' => $userId]);
+            }
+            // Pastikan admin utama (cafes.admin_id) juga tercatat di cafe_admins
+            if ($db->table('cafe_admins')->where('cafe_id', $cafeId)->where('user_id', $adminIds[0])->countAllResults() === 0) {
+                $db->table('cafe_admins')->insert(['cafe_id' => $cafeId, 'user_id' => $adminIds[0]]);
+            }
+            $db->table('users')->whereIn('id', $adminIds)->update([
+                'role' => 'admin', 'is_active' => true, 'is_verified' => true, 'updated_at' => $now,
+            ]);
+            if ($approved && $db->table('cafe_balances')->where('cafe_id', $cafeId)->countAllResults() === 0) {
+                $db->table('cafe_balances')->insert([
+                    'cafe_id' => $cafeId, 'available_balance' => 0, 'held_balance' => 0,
+                    'total_income' => 0, 'total_withdrawn' => 0, 'updated_at' => $now,
+                ]);
+            }
+            $this->demoteOrphanAdmins($removedIds);
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Database transaction failed while updating cafe');
+            }
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Cafe update error #' . $cafeId . ': ' . $e->getMessage());
+            if ($newLogoPath && is_file(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $newLogoPath))) {
+                @unlink(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $newLogoPath));
+            }
+            return $this->response->setStatusCode(500)->setJSON(['success' => false, 'message' => 'Gagal memperbarui kafe.']);
+        }
+        if ($newLogoPath && !empty($cafe['logo']) && str_starts_with((string) $cafe['logo'], 'uploads/cafe-logos/')) {
+            $oldLogo = FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $cafe['logo']);
+            if (is_file($oldLogo)) {
+                @unlink($oldLogo);
+            }
+        }
+        return $this->response->setJSON(['success' => true, 'message' => 'Data kafe berhasil diperbarui.']);
+    }
+
+    /**
+     * POST /superadmin/cafe-delete — hapus kafe beserta seluruh data turunannya,
+     * kemudian periksa ulang ke database bahwa data benar-benar sudah tidak ada.
+     */
+    public function deleteCafe()
+    {
+        $cafeId       = (int) $this->request->getPost('cafe_id');
+        $confirmation = trim((string) $this->request->getPost('confirm_name'));
+        $cafe = $cafeId > 0 ? $this->cafeModel->find($cafeId) : null;
+        if (!$cafe) {
+            return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Kafe tidak ditemukan atau sudah dihapus.']);
+        }
+        if ($confirmation !== trim((string) $cafe['nama_kafe'])) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'message' => 'Nama kafe yang diketik tidak cocok. Penghapusan dibatalkan.']);
+        }
+        $db = \Config\Database::connect();
+        $openWithdrawals = $db->table('withdrawals')
+            ->where('cafe_id', $cafeId)
+            ->whereIn('status', self::OPEN_WITHDRAWAL_STATUSES)
+            ->countAllResults();
+        if ($openWithdrawals > 0) {
+            return $this->response->setStatusCode(409)->setJSON([
+                'success' => false,
+                'message' => "Kafe masih memiliki {$openWithdrawals} withdrawal yang sedang berjalan (pending/approved/processing). Selesaikan atau tolak dahulu sebelum menghapus kafe.",
+            ]);
+        }
+
+        $adminIds   = $this->getCafeAdminIds($cafeId, $cafe['admin_id'] ? (int) $cafe['admin_id'] : null);
+        $requestIds = array_map(
+            static fn (array $row): int => (int) $row['id'],
+            $db->table('song_requests')->select('id')->where('cafe_id', $cafeId)->get()->getResultArray()
+        );
+        // Urutan penghapusan: tabel anak dahulu, baru tabel kafe. Dilakukan eksplisit
+        // agar tetap benar walaupun foreign key ON DELETE CASCADE tidak terpasang di server.
+        $childDeletes = [];
+        if ($requestIds) {
+            foreach (['fcm_notification_outbox', 'song_request_fcm_tokens'] as $table) {
+                if ($db->tableExists($table)) {
+                    $childDeletes[] = [$table, 'song_request_id', $requestIds];
+                }
+            }
+            $childDeletes[] = ['payments', 'request_id', $requestIds];
+        }
+        foreach (['payments', 'song_requests', 'withdrawals', 'financial_ledger', 'cafe_balances', 'cafe_admins'] as $table) {
+            if ($db->tableExists($table)) {
+                $childDeletes[] = [$table, 'cafe_id', $cafeId];
+            }
+        }
+
+        $db->transBegin();
+        try {
+            foreach ($childDeletes as [$table, $column, $value]) {
+                $builder = $db->table($table);
+                is_array($value) ? $builder->whereIn($column, $value) : $builder->where($column, $value);
+                $builder->delete();
+            }
+            $db->table('cafes')->where('id', $cafeId)->delete();
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Database transaction failed while deleting cafe');
+            }
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Cafe delete error #' . $cafeId . ': ' . $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON(['success' => false, 'message' => 'Gagal menghapus kafe: ' . $e->getMessage()]);
+        }
+
+        // ----- Double check: pastikan kafe dan data turunannya benar-benar hilang -----
+        $remaining = ['cafes' => $db->table('cafes')->where('id', $cafeId)->countAllResults()];
+        foreach (['song_requests', 'payments', 'withdrawals', 'cafe_balances', 'cafe_admins'] as $table) {
+            if ($db->tableExists($table)) {
+                $remaining[$table] = $db->table($table)->where('cafe_id', $cafeId)->countAllResults();
+            }
+        }
+        $leftovers = array_filter($remaining);
+        if ($leftovers) {
+            log_message('error', 'Cafe delete verification failed #' . $cafeId . ': ' . json_encode($leftovers));
+            return $this->response->setStatusCode(500)->setJSON([
+                'success'   => false,
+                'verified'  => false,
+                'message'   => 'Penghapusan tidak tuntas, masih ada data tersisa di: ' . implode(', ', array_keys($leftovers)),
+                'remaining' => $remaining,
+            ]);
+        }
+
+        $this->demoteOrphanAdmins($adminIds);
+        if (!empty($cafe['logo']) && str_starts_with((string) $cafe['logo'], 'uploads/cafe-logos/')) {
+            $logoFile = FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $cafe['logo']);
+            if (is_file($logoFile)) {
+                @unlink($logoFile);
+            }
+        }
+        log_message('info', 'Cafe #' . $cafeId . ' (' . $cafe['nama_kafe'] . ') deleted by superadmin #' . session()->get('user_id'));
+        return $this->response->setJSON([
+            'success'   => true,
+            'verified'  => true,
+            'message'   => 'Kafe "' . $cafe['nama_kafe'] . '" berhasil dihapus dan sudah dipastikan tidak ada lagi di database.',
+            'remaining' => $remaining,
+        ]);
     }
     public function toggleCafeActive()
     {
