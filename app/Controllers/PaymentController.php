@@ -216,25 +216,53 @@ class PaymentController extends BaseController
         if (!$payload) {
             $payload = $this->request->getPost();
         }
-        // Payload kosong → tetap 200 agar Midtrans tidak retry
-        if (empty($payload)) {
+        // Invalid payloads cannot be authenticated or associated with a payment.
+        if (!is_array($payload) || empty($payload)) {
             log_message('warning', 'Midtrans webhook: empty payload');
-            return $this->response->setJSON(['success' => true, 'message' => 'OK']);
+            return $this->response->setStatusCode(400)->setJSON([
+                'success' => false,
+                'message' => 'Invalid webhook payload',
+            ]);
         }
-        log_message('info', 'Midtrans webhook: ' . json_encode($payload));
         $orderId      = $payload['order_id']      ?? '';
         $statusCode   = $payload['status_code']   ?? '';
         $grossAmount  = $payload['gross_amount']  ?? '';
         $signatureKey = $payload['signature_key'] ?? '';
         // ── Verifikasi Signature ───────────────────────────────────────────
-        $serverKey = env('MIDTRANS_SERVER_KEY', getenv('MIDTRANS_SERVER_KEY'));
-        if ($serverKey && $signatureKey) {
-            $expected = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
-            if (!hash_equals($expected, $signatureKey)) {
-                log_message('error', "Midtrans webhook: invalid signature order={$orderId}");
-                // Tetap 200 supaya Midtrans tidak anggap URL invalid, tapi log error-nya
-                return $this->response->setJSON(['success' => false, 'message' => 'Invalid signature']);
-            }
+        $serverKey = trim((string) env('MIDTRANS_SERVER_KEY', getenv('MIDTRANS_SERVER_KEY') ?: ''));
+        if ($serverKey === '') {
+            log_message('error', 'Midtrans webhook rejected: server key is not configured');
+            return $this->response->setStatusCode(503)->setJSON([
+                'success' => false,
+                'message' => 'Webhook signature verification is unavailable',
+            ]);
+        }
+        if (!is_scalar($orderId) || !is_scalar($statusCode)
+            || !is_scalar($grossAmount) || !is_string($signatureKey)) {
+            log_message('warning', 'Midtrans webhook rejected: incomplete signature payload');
+            return $this->response->setStatusCode(400)->setJSON([
+                'success' => false,
+                'message' => 'Incomplete webhook payload',
+            ]);
+        }
+
+        $orderId = (string) $orderId;
+        $statusCode = (string) $statusCode;
+        $grossAmount = (string) $grossAmount;
+        if ($orderId === '' || $statusCode === '' || $grossAmount === '' || $signatureKey === '') {
+            return $this->response->setStatusCode(400)->setJSON([
+                'success' => false,
+                'message' => 'Incomplete webhook payload',
+            ]);
+        }
+
+        $expected = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
+        if (!hash_equals($expected, $signatureKey)) {
+            log_message('error', 'Midtrans webhook rejected: invalid signature for order hash ' . hash('sha256', $orderId));
+            return $this->response->setStatusCode(403)->setJSON([
+                'success' => false,
+                'message' => 'Invalid signature',
+            ]);
         }
         // ── Deteksi payload test dari Midtrans dashboard ───────────────────
         // Midtrans "Tes URL notifikasi" kirim order_id = "test-*" atau tanpa transaction_id
@@ -248,24 +276,37 @@ class PaymentController extends BaseController
         // ── Map status ────────────────────────────────────────────────────
         $transactionStatus = $payload['transaction_status'] ?? '';
         $fraudStatus       = $payload['fraud_status'] ?? 'accept';
+        $transactionId     = $payload['transaction_id'] ?? null;
+        if (!is_scalar($transactionStatus) || !is_scalar($fraudStatus) || !is_scalar($transactionId)) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'success' => false,
+                'message' => 'Invalid transaction data',
+            ]);
+        }
+        $transactionStatus = (string) $transactionStatus;
+        $fraudStatus = (string) $fraudStatus;
         $status = match(true) {
             $transactionStatus === 'capture'    && $fraudStatus === 'accept' => 'success',
             $transactionStatus === 'settlement'                               => 'success',
-            in_array($transactionStatus, ['cancel', 'deny', 'expire', 'failure']) => 'failed',
+            in_array($transactionStatus, ['cancel', 'deny', 'expire', 'failure'], true) => 'failed',
             default => 'pending',
         };
         $result = $this->paymentService->handlePaymentWebhook(
-            $payload['transaction_id'] ?? null,
+            (string) $transactionId,
             $orderId ?: null,
-            $status
+            $status,
+            true
         );
         if ($result['success']) {
             log_message('info', "Webhook OK: payment={$result['payment_id']} status={$status}");
             return $this->response->setJSON(['success' => true, 'message' => $result['message']]);
         }
-        // Payment not found = mungkin duplikat / sudah diproses → tetap 200
+        // A processing failure must be retried by Midtrans; successful duplicates are handled above.
         log_message('warning', 'Webhook: ' . $result['message']);
-        return $this->response->setJSON(['success' => true, 'message' => $result['message']]);
+        return $this->response->setStatusCode(500)->setJSON([
+            'success' => false,
+            'message' => $result['message'],
+        ]);
     }
     /**
      * Get payment status

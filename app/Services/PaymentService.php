@@ -71,9 +71,15 @@ class PaymentService
      * @param string|null $transactionId
      * @param string|null $externalReference
      * @param string $status
+     * @param bool $verifiedMidtransWebhook
      * @return array
      */
-    public function handlePaymentWebhook(?string $transactionId, ?string $externalReference, string $status): array
+    public function handlePaymentWebhook(
+        ?string $transactionId,
+        ?string $externalReference,
+        string $status,
+        bool $verifiedMidtransWebhook = false
+    ): array
     {
         $this->db->transStart();
         try {
@@ -150,6 +156,9 @@ class PaymentService
                     $this->db->transRollback();
                     log_message('error', "Failed to activate song request for payment: {$payment['id']}");
                     return ['success' => false, 'message' => 'Failed to activate song request'];
+                }
+                if ($verifiedMidtransWebhook) {
+                    service('fcmPush')->queuePaymentSuccess((int) $payment['request_id']);
                 }
             }
             // Jika payment gagal/expired, batalkan song_request

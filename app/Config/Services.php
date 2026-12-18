@@ -4,6 +4,7 @@ use CodeIgniter\Config\BaseService;
 use App\Services\NotificationEmailService;
 use App\Services\WhatsAppNotificationService;
 use App\Services\FonnteService;
+use App\Services\FcmPushService;
 /**
  * Services Configuration file.
  *
@@ -19,6 +20,15 @@ use App\Services\FonnteService;
  */
 class Services extends BaseService
 {
+    public static function fcmPush($getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('fcmPush');
+        }
+
+        return new FcmPushService();
+    }
+
     public static function notificationEmail($getShared = true)
     {
         if ($getShared) {
