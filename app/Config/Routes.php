@@ -153,6 +153,7 @@ $routes->group('api', static function ($routes) {
         $routes->get('spotify/track/(:segment)', 'API\SongController::getTrackDetail/$1');
         // Public endpoints - Cafes
         $routes->get('cafes', 'API\CafeController::index');
+        $routes->get('cafes/(:num)', 'API\CafeController::show/$1');
         $routes->post('cafes/(:num)/aggregate', 'API\CafeController::toggleAggregate/$1');
         $routes->put('cafes/(:num)/aggregate', 'API\CafeController::toggleAggregate/$1');
         // Protected endpoints (require auth token)
@@ -162,7 +163,6 @@ $routes->group('api', static function ($routes) {
         $routes->get('superadmin/cafes/pending', 'API\CafeController::getPendingCafes');
         $routes->post('superadmin/cafes/approve', 'API\CafeController::approveCafe');
         $routes->post('superadmin/cafes/reject', 'API\CafeController::rejectCafe');
-        $routes->get('cafes', 'API\CafeController::listCafes');
     });
 });
 $routes->get('(:segment)', 'SongRequestController::requestPage/$1');
