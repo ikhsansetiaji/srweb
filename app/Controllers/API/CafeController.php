@@ -16,7 +16,7 @@ class CafeController extends ResourceController
      */
     public function index()
     {
-        $cafes = $this->cafeModel->getActiveCafes();
+        $cafes = $this->cafeModel->attachAdminIds($this->cafeModel->getActiveCafes());
         return $this->respond([
             'success' => true,
             'data' => $cafes,
@@ -29,10 +29,11 @@ class CafeController extends ResourceController
      */
     public function show($id = null)
     {
-        $cafe = $this->cafeModel->getCafeWithOwner($id);
+        $cafe = $id !== null && ctype_digit((string) $id) ? $this->cafeModel->getCafeWithOwner((int) $id) : null;
         if (!$cafe) {
             return $this->failNotFound('Cafe not found');
         }
+        $cafe = $this->cafeModel->attachAdminIds([$cafe])[0];
         return $this->respond([
             'success' => true,
             'data' => $cafe
@@ -54,6 +55,7 @@ class CafeController extends ResourceController
             ->where('is_active', true)
             ->limit(20)
             ->findAll();
+        $cafes = $this->cafeModel->attachAdminIds($cafes);
         return $this->respond([
             'success' => true,
             'data' => $cafes,

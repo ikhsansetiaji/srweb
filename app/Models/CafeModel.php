@@ -179,6 +179,42 @@ class CafeModel extends Model
             ->getRowArray() ?: null;
     }
 
+    /**
+     * Tambahkan field admin_ids (array integer) pada setiap kafe:
+     * gabungan cafes.admin_id dan seluruh user_id di tabel cafe_admins, tanpa duplikat.
+     *
+     * @param array $cafes Daftar kafe (masing-masing berisi minimal id dan admin_id)
+     * @return array
+     */
+    public function attachAdminIds(array $cafes): array
+    {
+        $cafeIds = array_values(array_filter(array_map(static fn ($c) => (int) ($c['id'] ?? 0), $cafes)));
+        $map = [];
+        if ($cafeIds) {
+            $rows = \Config\Database::connect()->table('cafe_admins')
+                ->select('cafe_id, user_id')
+                ->whereIn('cafe_id', $cafeIds)
+                ->orderBy('user_id', 'ASC')
+                ->get()
+                ->getResultArray();
+            foreach ($rows as $row) {
+                $map[(int) $row['cafe_id']][] = (int) $row['user_id'];
+            }
+        }
+        foreach ($cafes as &$cafe) {
+            $ids = [];
+            if (!empty($cafe['admin_id'])) {
+                $ids[] = (int) $cafe['admin_id'];
+            }
+            foreach ($map[(int) ($cafe['id'] ?? 0)] ?? [] as $userId) {
+                $ids[] = $userId;
+            }
+            $cafe['admin_ids'] = array_values(array_unique($ids));
+        }
+        unset($cafe);
+        return $cafes;
+    }
+
     public function getCafesByAdmin(int $adminId): array
     {
         return \Config\Database::connect()->table('cafes c')
