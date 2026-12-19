@@ -1,221 +1,174 @@
 <?= $this->extend('layout/app') ?>
+<?php helper('ui'); ?>
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
-<link href="<?= base_url('assets/css/pages/user-profile.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="container-lg py-5">
-    <div class="profile-container">
-        <div class="profile-card shadow">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <span class="fs-5 fw-bold text-dark"><i class="fas fa-id-card text-danger me-2"></i>Profil Pengguna</span>
-                <a href="/user/dashboard" class="btn btn-outline-dark btn-sm rounded-pill px-3">
-                    <i class="fas fa-arrow-left me-2"></i>Kembali
-                </a>
+<?php
+    $parts = preg_split('/\s+/', trim((string) ($user['name'] ?? ''))) ?: [];
+    $initials = strtoupper(substr($parts[0] ?? 'U', 0, 1) . (isset($parts[1]) ? substr($parts[1], 0, 1) : ''));
+    $username = trim((string) ($user['username'] ?? ''));
+    $userPhone = trim((string) ($user['phone'] ?? ''));
+    $userWa = trim((string) ($user['phone_wa'] ?? ''));
+    $isSameWa = $userWa === '' || ($userPhone !== '' && ($userPhone === $userWa || '62' . ltrim($userPhone, '0') === $userWa));
+    $waEnabled = \App\Services\WhatsAppNotificationService::parseBoolean($user['wa_notif_enabled'] ?? true);
+    $roleLabels = ['user' => 'Pengguna', 'admin' => 'Admin kafe', 'superadmin' => 'Superadmin'];
+?>
+<div class="sr-page">
+    <div class="sr-wrap sr-wrap-narrow">
+        <a href="/user/dashboard" class="sr-back"><?= sr_icon('arrow-left') ?>Dashboard</a>
+
+        <div class="sr-profile-id">
+            <span class="sr-avatar" aria-hidden="true" id="profileAvatar"><?= esc($initials) ?></span>
+            <div>
+                <h1 id="profileName"><?= esc($user['name'] ?? 'Pengguna') ?></h1>
+                <p><span id="profileHandle"><?= $username !== '' ? '@' . esc($username) : esc($user['email'] ?? '') ?></span> · <?= esc($roleLabels[$user['role'] ?? 'user'] ?? 'Pengguna') ?></p>
             </div>
-            <!-- Profile Header -->
-            <div class="profile-header">
-                <?php 
-                    $initials = '';
-                    if (!empty($user['name'])) {
-                        $parts = explode(' ', $user['name']);
-                        $initials = strtoupper(substr($parts[0], 0, 1) . (count($parts) > 1 ? substr($parts[1], 0, 1) : ''));
-                    } else {
-                        $initials = 'U';
-                    }
-                ?>
-                <div class="profile-avatar">
-                    <?= esc($initials) ?>
-                </div>
-                <div class="profile-info">
-                    <h3><?= esc($user['name'] ?? 'Penikmat Musik') ?></h3>
-                    <div class="role-badge">
-                        <i class="fas fa-user-check me-1"></i><?= ucfirst(esc($user['role'] ?? 'user')) ?>
-                    </div>
-                </div>
+        </div>
+
+        <section class="sr-stats sr-stats-3" aria-label="Ringkasan akun">
+            <div class="sr-stat">
+                <p class="sr-stat-label">Total request</p>
+                <p class="sr-stat-value"><?= (int) $totalRequests ?></p>
             </div>
-            <!-- Stats -->
-            <div class="stats-row">
-                <div class="stat-box">
-                    <div class="value"><?= esc($totalRequests) ?></div>
-                    <div class="label">Total Request Lagu</div>
-                </div>
-                <div class="stat-box">
-                    <div class="value">Rp <?= number_format($totalSpent, 2, ',', '.') ?></div>
-                    <div class="label">Pembayaran Berhasil</div>
-                </div>
-                <a href="/user/history" class="stat-box text-decoration-none">
-                    <div class="value"><?= esc($pendingPayments ?? 0) ?></div>
-                    <div class="label">Perlu Pembayaran</div>
-                </a>
+            <div class="sr-stat">
+                <p class="sr-stat-label">Saweran berhasil</p>
+                <p class="sr-stat-value"><?= esc(sr_rupiah($totalSpent)) ?></p>
             </div>
-            <!-- Form Edit -->
-            <form id="profileForm">
-                <?= csrf_field() ?>
-                <input type="hidden" name="_method" value="PUT">
-                <div class="form-group-sr">
-                    <label for="name">Nama Lengkap</label>
-                    <input type="text" id="name" name="name" class="form-control-sr" value="<?= esc($user['name'] ?? '') ?>" required>
-                </div>
-                <div class="form-group-sr">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" class="form-control-sr" value="<?= esc($user['username'] ?? '-') ?>" disabled>
-                </div>
-                <div class="form-group-sr">
-                    <label for="email">Alamat Email</label>
-                    <input type="email" id="email" class="form-control-sr" value="<?= esc($user['email'] ?? '') ?>" disabled>
-                    <small class="text-muted mt-1 d-block"><i class="fas fa-info-circle me-1"></i>Email dan Username tidak dapat diubah.</small>
-                </div>
-                <!-- Nomor HP & WhatsApp -->
-                <div class="form-group-sr">
-                    <label for="phone">Nomor Handphone (HP)</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border"><i class="fas fa-phone-alt text-danger"></i></span>
-                        <input type="tel" id="phone" name="phone" class="form-control form-control-lg border-start-0" value="<?= esc($user['phone'] ?? '') ?>" placeholder="08xxxxxxxxxx">
-                    </div>
-                    <small class="text-muted mt-1 d-block">Nomor kontak utama akun Anda.</small>
-                </div>
-                <?php 
-                    $userPhone = trim((string)($user['phone'] ?? ''));
-                    $userWa = trim((string)($user['phone_wa'] ?? ''));
-                    $isSameWa = empty($userWa) || ($userPhone !== '' && ($userPhone === $userWa || '62'.ltrim($userPhone, '0') === $userWa));
-                    $waEnabled = \App\Services\WhatsAppNotificationService::parseBoolean($user['wa_notif_enabled'] ?? true);
-                ?>
-                <div class="p-3 mb-4 rounded-3 border bg-light">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="fw-bold text-dark">
-                            <i class="fab fa-whatsapp text-success me-1"></i> Notifikasi WhatsApp
-                        </div>
-                        <?php if (!empty($userWa)): ?>
-                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 small">
-                                <i class="fas fa-check-circle me-1"></i> Terhubung
-                            </span>
+            <a href="/user/history" class="sr-stat<?= ((int) ($pendingPayments ?? 0)) > 0 ? ' is-key' : '' ?>">
+                <p class="sr-stat-label">Menunggu pembayaran</p>
+                <p class="sr-stat-value"><?= (int) ($pendingPayments ?? 0) ?></p>
+            </a>
+        </section>
+
+        <form id="profileForm" class="sr-card" novalidate>
+            <?= csrf_field() ?>
+            <input type="hidden" name="_method" value="PUT">
+
+            <div class="sr-form-section">
+                <h2>Akun</h2>
+                <p>Username dan email dipakai untuk masuk ke web dan aplikasi</p>
+                <div class="sr-form-grid">
+                    <label class="sr-field is-wide" for="name">
+                        <span class="sr-label">Nama lengkap</span>
+                        <input type="text" id="name" name="name" class="sr-input" value="<?= esc($user['name'] ?? '', 'attr') ?>" maxlength="100" required autocomplete="name">
+                    </label>
+                    <div class="sr-field">
+                        <label class="sr-label" for="username">Username</label>
+                        <?php if ($username !== ''): ?>
+                            <div class="sr-input-wrap sr-input-prefix">
+                                <input type="text" id="username" class="sr-input" value="<?= esc($username, 'attr') ?>" readonly>
+                            </div>
+                            <span class="sr-hint">Username tidak dapat diubah</span>
+                        <?php else: ?>
+                            <div class="sr-input-wrap sr-input-prefix">
+                                <input type="text" id="username" name="username" class="sr-input" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="namakamu">
+                            </div>
+                            <span class="sr-hint" id="usernameHint">Akunmu belum punya username. Pilih sekali, tidak bisa diubah setelah disimpan</span>
                         <?php endif; ?>
                     </div>
-                    <div class="form-check form-switch mb-2">
-                        <input class="form-check-input" type="checkbox" id="is_wa_same" name="is_wa_same" value="1" <?= $isSameWa ? 'checked' : '' ?>>
-                        <label class="form-check-label small fw-semibold" for="is_wa_same">
-                            Nomor WhatsApp sama dengan Nomor HP di atas
-                        </label>
-                    </div>
-                    <div id="profileWaSeparate" style="<?= $isSameWa ? 'display: none;' : '' ?>" class="mt-2 pt-2 border-top">
-                        <label for="phone_wa" class="form-label small fw-bold text-dark">Nomor WhatsApp Khusus</label>
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white"><i class="fab fa-whatsapp text-success"></i></span>
-                            <input type="tel" class="form-control" id="phone_wa" name="phone_wa" value="<?= esc($userWa) ?>" placeholder="Contoh: 081234567890">
-                        </div>
-                        <small class="text-muted d-block mt-1">Gunakan nomor ini khusus untuk pengiriman pesan WhatsApp.</small>
-                    </div>
-                    <div class="form-check form-switch mt-3 pt-2 border-top">
-                        <input class="form-check-input" type="checkbox" id="wa_notif_enabled" name="wa_notif_enabled" value="1" <?= $waEnabled ? 'checked' : '' ?>>
-                        <label class="form-check-label small text-dark fw-semibold" for="wa_notif_enabled">
-                            Aktifkan notifikasi otomatis via WhatsApp
-                        </label>
-                        <div class="text-muted small">Menerima update saat pembayaran berhasil/gagal, lagu masuk antrean, mulai diputar, dan selesai diputar.</div>
+                    <div class="sr-field">
+                        <label class="sr-label" for="email">Email</label>
+                        <input type="email" id="email" class="sr-input" value="<?= esc($user['email'] ?? '', 'attr') ?>" readonly>
+                        <span class="sr-hint">Email tidak dapat diubah</span>
                     </div>
                 </div>
-                <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap profile-actions">
-                    <button type="button" class="btn btn-outline-danger rounded-pill px-4" id="testEmailBtn">
-                        <i class="fas fa-paper-plane me-2"></i>Kirim Email Percobaan
-                    </button>
-                    <button type="submit" class="btn-save-profile" id="submitBtn">
-                        <i class="fas fa-save"></i> Simpan Perubahan
-                    </button>
+            </div>
+
+            <div class="sr-form-section">
+                <h2>Kontak dan WhatsApp</h2>
+                <p>Notifikasi status request dikirim ke nomor WhatsApp</p>
+                <label class="sr-field" for="phone">
+                    <span class="sr-label">Nomor HP</span>
+                    <input type="tel" id="phone" name="phone" class="sr-input" value="<?= esc($userPhone, 'attr') ?>" placeholder="08xxxxxxxxxx" maxlength="20" autocomplete="tel">
+                </label>
+                <div class="sr-field">
+                    <label class="sr-check" for="is_wa_same">
+                        <input type="checkbox" id="is_wa_same" name="is_wa_same" value="1" <?= $isSameWa ? 'checked' : '' ?>>
+                        <span>Nomor WhatsApp sama dengan nomor HP</span>
+                    </label>
+                    <div id="profileWaSeparate" class="sr-subfield" <?= $isSameWa ? 'hidden' : '' ?>>
+                        <label class="sr-label" for="phone_wa">Nomor WhatsApp</label>
+                        <input type="tel" class="sr-input" id="phone_wa" name="phone_wa" value="<?= esc($userWa, 'attr') ?>" placeholder="08xxxxxxxxxx" maxlength="20">
+                    </div>
+                    <label class="sr-check" for="wa_notif_enabled">
+                        <input type="checkbox" id="wa_notif_enabled" name="wa_notif_enabled" value="1" <?= $waEnabled ? 'checked' : '' ?>>
+                        <span>Kirim notifikasi lewat WhatsApp<small>Saat pembayaran berhasil atau gagal, lagu masuk antrean, mulai diputar, dan selesai</small></span>
+                    </label>
                 </div>
-            </form>
-        </div>
+            </div>
+
+            <div class="sr-form-actions">
+                <a href="/user/dashboard" class="sr-btn sr-btn-quiet">Batal</a>
+                <button type="submit" class="sr-btn sr-btn-primary" id="submitBtn">Simpan perubahan</button>
+            </div>
+        </form>
     </div>
 </div>
 <?= $this->endSection() ?>
 <?= $this->section('js') ?>
 <script>
-// Toggle separate WA input in profile
-const isWaSameProfile = document.getElementById('is_wa_same');
-const profileWaSeparate = document.getElementById('profileWaSeparate');
-const phoneWaProfile = document.getElementById('phone_wa');
-if (isWaSameProfile && profileWaSeparate) {
-    isWaSameProfile.addEventListener('change', function() {
-        if (this.checked) {
-            profileWaSeparate.style.display = 'none';
-        } else {
-            profileWaSeparate.style.display = 'block';
-            if (phoneWaProfile) phoneWaProfile.focus();
+(function () {
+    const isWaSame = document.getElementById('is_wa_same');
+    const waSeparate = document.getElementById('profileWaSeparate');
+    const phoneWa = document.getElementById('phone_wa');
+    isWaSame.addEventListener('change', function () {
+        waSeparate.hidden = this.checked;
+        if (!this.checked) phoneWa.focus();
+    });
+
+    const usernameInput = document.querySelector('#username[name="username"]');
+    if (usernameInput) {
+        usernameInput.addEventListener('input', function () {
+            this.value = this.value.toLowerCase().replace(/\s+/g, '');
+        });
+    }
+
+    const form = document.getElementById('profileForm');
+    const submitBtn = document.getElementById('submitBtn');
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const nameValue = document.getElementById('name').value.trim();
+        if (!nameValue) {
+            showAlert('Nama lengkap wajib diisi', 'danger');
+            return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menyimpan…';
+        try {
+            const response = await fetch('/user/profile', {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await response.json();
+            if (response.ok && data.success) {
+                showAlert(data.message || 'Profil berhasil diperbarui', 'success');
+                document.getElementById('profileName').textContent = nameValue;
+                const parts = nameValue.split(/\s+/);
+                document.getElementById('profileAvatar').textContent =
+                    (parts[0].charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '')).toUpperCase();
+                if (data.username && usernameInput) {
+                    document.getElementById('profileHandle').textContent = '@' + data.username;
+                    usernameInput.value = data.username;
+                    usernameInput.readOnly = true;
+                    usernameInput.removeAttribute('name');
+                    document.getElementById('usernameHint').textContent = 'Username tidak dapat diubah';
+                }
+            } else {
+                let message = data.message || 'Profil belum dapat disimpan';
+                if (data.errors && Object.keys(data.errors).length > 0) {
+                    message = Object.values(data.errors).join('<br>');
+                }
+                showAlert(message, 'danger');
+            }
+        } catch (error) {
+            showAlert('Koneksi bermasalah: ' + error.message, 'danger');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Simpan perubahan';
         }
     });
-}
-document.getElementById('profileForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const submitBtn = document.getElementById('submitBtn');
-    const nameInput = document.getElementById('name').value;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-    try {
-        const formData = new FormData(this);
-        const response = await fetch('/user/profile', {
-            method: 'POST', // standard POST to support FormData + spoofed PUT
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        });
-        const data = await response.json();
-        if (response.ok && data.success) {
-            showAlert(data.message || 'Profil berhasil disimpan!', 'success');
-            // Update the display name in the page header
-            document.querySelector('.profile-info h3').textContent = nameInput;
-            // Generate new avatar initials
-            const parts = nameInput.trim().split(' ');
-            const initials = (parts[0].charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '')).toUpperCase();
-            document.querySelector('.profile-avatar').textContent = initials;
-            // Also update navbar if present
-            const navUser = document.querySelector('.dropdown-toggle');
-            if (navUser) {
-                navUser.innerHTML = `<i class="fas fa-user-circle me-1"></i>${nameInput}`;
-            }
-        } else {
-            let errMsg = data.message || 'Terjadi kesalahan saat menyimpan profil';
-            if (data.errors && Object.keys(data.errors).length > 0) {
-                errMsg = Object.values(data.errors).join('<br>');
-            }
-            showAlert(errMsg, 'danger');
-        }
-    } catch (error) {
-        showAlert('Koneksi bermasalah: ' + error.message, 'danger');
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Perubahan';
-    }
-});
-document.getElementById('testEmailBtn').addEventListener('click', async function() {
-    const button = this;
-    const csrfTokenName = '<?= csrf_token() ?>';
-    const csrfTokenInput = document.querySelector(`input[name="${csrfTokenName}"]`);
-    const formData = new FormData();
-    if (csrfTokenInput) {
-        formData.append(csrfTokenName, csrfTokenInput.value);
-    }
-    button.disabled = true;
-    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mengirim...';
-    try {
-        const response = await fetch('/user/email-test', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        });
-        const data = await response.json();
-        if (response.ok && data.success) {
-            showAlert(data.message || 'Email percobaan berhasil dikirim', 'success');
-        } else {
-            showAlert(data.message || 'Gagal mengirim email percobaan', 'danger');
-        }
-    } catch (error) {
-        showAlert('Koneksi bermasalah: ' + error.message, 'danger');
-    } finally {
-        button.disabled = false;
-        button.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Kirim Email Percobaan';
-    }
-});
+})();
 </script>
 <?= $this->endSection() ?>

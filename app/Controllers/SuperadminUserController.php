@@ -203,7 +203,7 @@ class SuperadminUserController extends BaseController
         $rules = [
             'id'          => 'permit_empty|is_natural_no_zero',
             'name'        => 'required|string|max_length[100]',
-            'username'    => 'permit_empty|string|max_length[50]|alpha_dash',
+            'username'    => 'permit_empty|string|max_length[30]',
             'email'       => 'required|valid_email|max_length[100]',
             'password'    => 'required|min_length[8]',
             'role'        => 'required|in_list[superadmin]',
@@ -232,8 +232,11 @@ class SuperadminUserController extends BaseController
         if ((int) ($db->query('SELECT COUNT(*) AS n FROM users WHERE LOWER(email) = ?', [$email])->getRow()->n ?? 0) > 0) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['email' => 'Email sudah terdaftar.']]);
         }
-        $username = trim((string) ($post['username'] ?? ''));
-        if ($username !== '' && $db->table('users')->where('username', $username)->countAllResults() > 0) {
+        $username = \App\Models\UserModel::normalizeUsername($post['username'] ?? '');
+        if ($username !== '' && !\App\Models\UserModel::isValidUsername($username)) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['username' => 'Username 3-30 karakter, hanya huruf kecil, angka, titik, atau garis bawah.']]);
+        }
+        if ($username !== '' && (new \App\Models\UserModel())->isUsernameTaken($username)) {
             return $this->response->setStatusCode(422)->setJSON(['success' => false, 'errors' => ['username' => 'Username sudah dipakai.']]);
         }
 

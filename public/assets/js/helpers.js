@@ -119,28 +119,28 @@ function showAlert(message, type = 'info') {
         document.body.appendChild(container);
     }
     // Determine Coffee themed Title and Icon based on type
-    let title = '📋 Catatan Barista';
+    let title = 'Info';
     let icon = 'fas fa-mug-hot text-info';
     let typeClass = 'coffee-toast-info';
     switch (type) {
         case 'success':
-            title = '☕ Espresso Sempurna!';
+            title = 'Berhasil';
             icon = 'fas fa-coffee text-success';
             typeClass = 'coffee-toast-success';
             break;
         case 'danger':
         case 'error':
-            title = '⚠️ Kopi Tumpah!';
+            title = 'Gagal';
             icon = 'fas fa-exclamation-triangle text-danger';
             typeClass = 'coffee-toast-danger';
             break;
         case 'warning':
-            title = '🔥 Roast Terlalu Panas!';
+            title = 'Perhatian';
             icon = 'fas fa-fire text-warning';
             typeClass = 'coffee-toast-warning';
             break;
         case 'info':
-            title = '🎙️ Catatan Barista';
+            title = 'Info';
             icon = 'fas fa-mug-hot text-info';
             typeClass = 'coffee-toast-info';
             break;

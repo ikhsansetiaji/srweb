@@ -1,166 +1,155 @@
 <?= $this->extend('layout/app') ?>
+<?php helper('ui'); ?>
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
-<link href="<?= base_url('assets/css/pages/user-dashboard.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="container-lg py-4">
-    <!-- Hero -->
-    <div class="user-hero">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h2><i class="fas fa-coffee me-2"></i>Halo, <?= esc($user['name'] ?? 'Penikmat Musik') ?>!</h2>
-                <p class="lead mb-0 text-light">Temukan kafe favorit dan request lagu kesukaanmu. Musik terbaik menunggu untuk diputar!</p>
+<?php
+    $latest = $recentRequests[0] ?? null;
+    $firstName = trim(explode(' ', trim((string) ($user['name'] ?? '')))[0] ?? '');
+?>
+<div class="sr-page">
+    <div class="sr-wrap">
+        <header class="sr-head sr-rise">
+            <div>
+                <h1>Dashboard</h1>
+                <p><?= $firstName !== '' ? esc($firstName) . ', pilih kafe lalu request lagu untuk diputar di speaker kafe' : 'Pilih kafe lalu request lagu untuk diputar di speaker kafe' ?></p>
             </div>
-            <div class="col-12 col-md-4 text-md-end">
-                <a href="/song-request/request" class="btn btn-danger btn-lg px-4 user-hero-cta">
-                    <i class="fas fa-music me-2 "></i>Request Lagu
-                </a>
-            </div>
-        </div>
-    </div>
-    <!-- Stats -->
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg">
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-headphones"></i></div>
-                <div class="stat-value"><?= esc($totalRequests ?? 0) ?></div>
-                <div class="stat-label">Total Request</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg">
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-store"></i></div>
-                <div class="stat-value"><?= count($cafes) ?></div>
-                <div class="stat-label">Kafe Aktif</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg">
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-star"></i></div>
-                <div class="stat-value"><?= esc($priorityRequests ?? 0) ?></div>
-                <div class="stat-label">Priority</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg">
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-list-ol"></i></div>
-                <div class="stat-value"><?= esc($regularRequests ?? 0) ?></div>
-                <div class="stat-label">Regular (FIFO)</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg">
-            <a href="/user/history" class="text-decoration-none">
-                <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-wallet"></i></div>
-                    <div class="stat-value"><?= esc($pendingPayments ?? 0) ?></div>
-                    <div class="stat-label">Perlu Pembayaran</div>
-                </div>
-            </a>
-        </div>
-    </div>
-    <div class="row g-4">
-        <!-- Cafe List -->
-        <div class="col-lg-7">
-            <h5 class="section-title"><i class="fas fa-store me-2"></i>Pilih Kafe & Request Lagu</h5>
-            <div class="row g-3">
-                <?php if (empty($cafes)): ?>
-                    <div class="col-12">
-                        <div class="cafe-card-sr text-center py-4">
-                            <i class="fas fa-mug-hot fa-2x mb-3" style="opacity:0.3"></i>
-                            <p class="mb-0" style="opacity:0.5">Belum ada kafe aktif saat ini</p>
+            <a href="/song-request/request" class="sr-btn sr-btn-primary"><?= sr_icon('music') ?>Request lagu</a>
+        </header>
+
+        <div class="sr-dash">
+            <section class="sr-night sr-rise" aria-label="Request terakhir">
+                <?php if ($latest): ?>
+                    <?php
+                        $status = sr_request_status($latest['status'] ?? null);
+                        $canRetry = sr_can_retry_payment($latest);
+                    ?>
+                    <p class="sr-night-label">Request terakhir</p>
+                    <div class="sr-night-track">
+                        <?php if (!empty($latest['thumbnail'])): ?>
+                            <img class="sr-cover" src="<?= esc($latest['thumbnail'], 'attr') ?>" alt="">
+                        <?php else: ?>
+                            <span class="sr-cover sr-cover-empty"><?= sr_icon('disc') ?></span>
+                        <?php endif; ?>
+                        <div>
+                            <h2 class="sr-night-title"><?= esc($latest['title'] ?? 'Tanpa judul') ?></h2>
+                            <p class="sr-night-meta"><?= esc($latest['artist'] ?? '') ?><?= !empty($latest['nama_kafe']) ? ' · ' . esc($latest['nama_kafe']) : '' ?></p>
+                            <span class="sr-status is-<?= $status['tone'] ?>"><?= esc($status['label']) ?></span>
                         </div>
+                    </div>
+                    <div class="sr-night-foot">
+                        <span class="sr-mono"><?= ($latest['queue_type'] ?? '') === 'priority' ? 'Antrean prioritas · ' . sr_rupiah($latest['nominal'] ?? 0) : 'Antrean reguler (FIFO)' ?> · <?= esc(sr_date($latest['requested_at'] ?? null)) ?></span>
+                        <?php if ($canRetry): ?>
+                            <a href="/payment/checkout?request_id=<?= (int) $latest['id'] ?>" class="sr-btn sr-btn-light sr-btn-sm"><?= sr_icon('credit-card') ?>Lanjut bayar</a>
+                        <?php else: ?>
+                            <a href="<?= esc(sr_cafe_url($latest, 'cafe_slug', 'cafe_id'), 'attr') ?>" class="sr-btn sr-btn-light sr-btn-sm"><?= sr_icon('rotate') ?>Request lagi di kafe ini</a>
+                        <?php endif; ?>
                     </div>
                 <?php else: ?>
-                    <?php foreach ($cafes as $cafe): ?>
-                        <?php
-                            $cafeLogo = $cafe['logo'] ?? '';
-                            $cafeLogoSrc = preg_match('/^https?:\\/\\//i', $cafeLogo)
-                                ? $cafeLogo
-                                : base_url(ltrim($cafeLogo, '/'));
-                        ?>
-                        <div class="col-sm-6">
-                            <a href="<?= !empty($cafe['slug']) ? base_url(rawurlencode($cafe['slug'])) : '/song-request/request?cafe_id=' . (int) $cafe['id'] ?>" class="text-decoration-none">
-                                <div class="cafe-card-sr">
-                                    <?php if (!empty($cafe['logo'])): ?>
-                                        <img src="<?= esc($cafeLogoSrc, 'attr') ?>" alt="Logo <?= esc($cafe['nama_kafe'], 'attr') ?>" style="width:48px;height:48px;object-fit:cover;border-radius:10px;margin-bottom:10px;">
-                                    <?php else: ?>
-                                        <div style="width:48px;height:48px;border-radius:10px;background:#F4EFEA;display:flex;align-items:center;justify-content:center;color:#2F9B45;margin-bottom:10px;">
-                                            <i class="fas fa-mug-hot"></i>
-                                        </div>
-                                    <?php endif; ?>
-                                    <h6><i class="fas fa-mug-hot me-2" style="color:#2F9B45"></i><?= esc($cafe['nama_kafe']) ?></h6>
-                                    <p class="meta mb-2"><i class="fas fa-map-marker-alt me-1"></i><?= esc($cafe['alamat']) ?></p>
-                                    <span class="badge bg-danger text-white">
-                                        <i class="fas fa-play-circle me-1"></i>Request Lagu
-                                    </span>
-                                </div>
-                            </a>
-                        </div>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </div>
-        </div>
-        <!-- Recent History -->
-        <div class="col-lg-5">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="section-title mb-0"><i class="fas fa-history me-2"></i>Request Terakhir</h5>
-                <?php if (!empty($recentRequests)): ?>
-                    <a href="/user/history" class="text-danger small">Lihat Semua →</a>
-                <?php endif; ?>
-            </div>
-            <?php if (empty($recentRequests)): ?>
-                <div class="history-item justify-content-center py-4">
-                    <div class="text-center" style="opacity:0.4">
-                        <i class="fas fa-music fa-2x mb-2"></i>
-                        <p class="mb-0 small">Belum ada riwayat request</p>
+                    <p class="sr-night-label">Request terakhir</p>
+                    <div class="sr-night-empty">
+                        <h2>Belum ada lagu yang kamu request</h2>
+                        <p>Scan QR di meja kafe atau pilih kafe di bawah. Request reguler gratis dan diputar sesuai urutan, saweran membuat lagumu masuk antrean prioritas.</p>
                     </div>
+                    <div class="sr-night-foot">
+                        <span class="sr-mono">Antrean reguler (FIFO) · Gratis</span>
+                        <a href="/song-request/request" class="sr-btn sr-btn-light sr-btn-sm"><?= sr_icon('music') ?>Request lagu pertama</a>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <section class="sr-stats sr-rise" aria-label="Ringkasan request">
+                <div class="sr-stat">
+                    <p class="sr-stat-label">Total request</p>
+                    <p class="sr-stat-value"><?= (int) ($totalRequests ?? 0) ?></p>
+                    <p class="sr-stat-note">Tidak termasuk yang dibatalkan</p>
                 </div>
-            <?php else: ?>
-                <?php foreach ($recentRequests as $req): ?>
-                    <div class="history-item">
-                        <?php if (!empty($req['thumbnail'])): ?>
-                            <img src="<?= esc($req['thumbnail']) ?>" alt="thumbnail">
-                        <?php else: ?>
-                            <div style="width:45px;height:45px;border-radius:8px;background:#2a2a3e;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-music" style="opacity:0.3"></i>
-                            </div>
-                        <?php endif; ?>
-                        <div class="info">
-                            <div class="song-title"><?= esc($req['title'] ?? 'Unknown') ?></div>
-                            <div class="song-meta"><?= esc($req['artist'] ?? '') ?> · <?= esc($req['nama_kafe'] ?? '') ?></div>
-                        </div>
-                        <?php
-                            $statusColors = [
-                                'pending_payment' => 'warning',
-                                'waiting' => 'warning',
-                                'playing' => 'info',
-                                'done' => 'success',
-                                'cancelled' => 'secondary',
-                            ];
-                            $color = $statusColors[$req['status']] ?? 'secondary';
-                            $canRetryPayment = $req['queue_type'] === 'priority'
-                                && in_array($req['status'], ['pending_payment', 'cancelled'], true)
-                                && (($req['payment_status'] ?? null) === null
-                                    || in_array($req['payment_status'], ['pending', 'failed', 'expired'], true));
-                            $statusLabel = $req['status'] === 'pending_payment' ? 'Menunggu pembayaran' : ucfirst($req['status']);
-                        ?>
-                        <div class="text-end">
-                            <span class="badge bg-<?= $color ?> badge-status"><?= esc($statusLabel) ?></span>
-                            <?php if ($canRetryPayment): ?>
-                                <a href="/payment/checkout?request_id=<?= (int) $req['id'] ?>" class="btn btn-sm btn-warning d-block mt-2">Lanjut Bayar</a>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            <?php endif; ?>
+                <a href="/user/history" class="sr-stat<?= ((int) ($pendingPayments ?? 0)) > 0 ? ' is-key' : '' ?>">
+                    <p class="sr-stat-label">Menunggu pembayaran</p>
+                    <p class="sr-stat-value"><?= (int) ($pendingPayments ?? 0) ?></p>
+                    <p class="sr-stat-note"><?= ((int) ($pendingPayments ?? 0)) > 0 ? 'Buka riwayat untuk melanjutkan' : 'Tidak ada tagihan' ?></p>
+                </a>
+                <div class="sr-stat">
+                    <p class="sr-stat-label">Antrean prioritas</p>
+                    <p class="sr-stat-value"><?= (int) ($priorityRequests ?? 0) ?></p>
+                </div>
+                <div class="sr-stat">
+                    <p class="sr-stat-label">Antrean reguler (FIFO)</p>
+                    <p class="sr-stat-value"><?= (int) ($regularRequests ?? 0) ?></p>
+                </div>
+            </section>
         </div>
-    </div>
-    <!-- Mobile CTA -->
-    <div class="d-md-none mt-4">
-        <a href="/song-request/request" class="btn btn-danger btn-lg w-100">
-            <i class="fas fa-music me-2"></i>Request Lagu Sekarang
-        </a>
+
+        <div class="sr-dash-lower">
+            <section aria-labelledby="cafeHeading">
+                <div class="sr-section-head">
+                    <h2 id="cafeHeading">Pilih kafe</h2>
+                    <span class="sr-count"><?= count($cafes) ?> kafe aktif</span>
+                </div>
+                <?php if (empty($cafes)): ?>
+                    <div class="sr-list sr-empty">
+                        <p>Belum ada kafe aktif saat ini</p>
+                    </div>
+                <?php else: ?>
+                    <div class="sr-cafes">
+                        <?php foreach ($cafes as $cafe): ?>
+                            <?php
+                                $cafeLogo = $cafe['logo'] ?? '';
+                                $cafeLogoSrc = preg_match('/^https?:\\/\\//i', $cafeLogo) ? $cafeLogo : base_url(ltrim($cafeLogo, '/'));
+                            ?>
+                            <a href="<?= esc(sr_cafe_url($cafe), 'attr') ?>" class="sr-cafe">
+                                <?php if (!empty($cafe['logo'])): ?>
+                                    <img class="sr-cafe-logo" src="<?= esc($cafeLogoSrc, 'attr') ?>" alt="">
+                                <?php else: ?>
+                                    <span class="sr-cafe-logo sr-cover-empty"><?= sr_icon('coffee') ?></span>
+                                <?php endif; ?>
+                                <span class="sr-cafe-body">
+                                    <span class="sr-cafe-name d-block"><?= esc($cafe['nama_kafe']) ?></span>
+                                    <span class="sr-cafe-addr d-block"><?= esc($cafe['alamat']) ?></span>
+                                </span>
+                                <?= sr_icon('chevron-right') ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <section aria-labelledby="recentHeading">
+                <div class="sr-section-head">
+                    <h2 id="recentHeading">Request terbaru</h2>
+                    <?php if (!empty($recentRequests)): ?>
+                        <a href="/user/history" class="sr-link">Lihat semua<?= sr_icon('arrow-right') ?></a>
+                    <?php endif; ?>
+                </div>
+                <div class="sr-list">
+                    <?php if (empty($recentRequests)): ?>
+                        <div class="sr-empty"><p>Riwayat request akan muncul di sini</p></div>
+                    <?php else: ?>
+                        <?php foreach ($recentRequests as $req): ?>
+                            <?php $st = sr_request_status($req['status'] ?? null); ?>
+                            <div class="sr-row">
+                                <?php if (!empty($req['thumbnail'])): ?>
+                                    <img class="sr-cover" src="<?= esc($req['thumbnail'], 'attr') ?>" alt="">
+                                <?php else: ?>
+                                    <span class="sr-cover sr-cover-empty"><?= sr_icon('music') ?></span>
+                                <?php endif; ?>
+                                <div class="sr-row-body">
+                                    <p class="sr-row-title"><?= esc($req['title'] ?? 'Tanpa judul') ?></p>
+                                    <p class="sr-row-meta"><?= esc($req['artist'] ?? '') ?><?= !empty($req['nama_kafe']) ? ' · ' . esc($req['nama_kafe']) : '' ?></p>
+                                </div>
+                                <div class="sr-row-end">
+                                    <span class="sr-status is-<?= $st['tone'] ?>"><?= esc($st['label']) ?></span>
+                                    <?php if (sr_can_retry_payment($req)): ?>
+                                        <a href="/payment/checkout?request_id=<?= (int) $req['id'] ?>" class="sr-link">Lanjut bayar<?= sr_icon('arrow-right') ?></a>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </section>
+        </div>
     </div>
 </div>
 <?= $this->endSection() ?>

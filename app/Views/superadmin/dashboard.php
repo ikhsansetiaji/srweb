@@ -1434,7 +1434,7 @@ async function loadAvailableAdmins() {
             select.innerHTML = '<option value="" disabled>(Belum ada pengguna terdaftar yang dapat dijadikan admin kafe)</option>';
             return;
         }
-        const toOption = a => `<option value="${a.id}">${esc(a.name)} (${esc(a.email)})</option>`;
+        const toOption = a => `<option value="${a.id}">${esc(a.name)}${a.username ? ' @' + esc(a.username) : ''} (${esc(a.email)})</option>`;
         const users = admins.filter(a => a.role !== 'admin');
         const orphanAdmins = admins.filter(a => a.role === 'admin');
         let html = '';
@@ -1635,7 +1635,7 @@ async function openEditCafeModal(id) {
         document.getElementById('edit_cafe_ewallet').value = c.ewallet_number || '';
         document.getElementById('edit_cafe_aggregate').checked = isTrue(c.aggregate_enabled);
         document.getElementById('edit_cafe_aggregate_clear').checked = isTrue(c.aggregate_clear_same_song);
-        const opt = (a, selected) => `<option value="${a.id}" ${selected ? 'selected' : ''}>${esc(a.name)} (${esc(a.email)})</option>`;
+        const opt = (a, selected) => `<option value="${a.id}" ${selected ? 'selected' : ''}>${esc(a.name)}${a.username ? ' @' + esc(a.username) : ''} (${esc(a.email)})</option>`;
         const current = detail.data.admins || [];
         const others = (avail.success ? avail.data : []).filter(a => !current.some(x => String(x.id) === String(a.id)));
         let html = '';

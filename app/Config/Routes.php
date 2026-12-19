@@ -17,6 +17,7 @@ $routes->group('auth', static function ($routes) {
     $routes->post('reset-password', 'AuthController::resetPassword', ['filter' => 'csrf']);
     $routes->get('register', 'AuthController::registerPage');
     $routes->post('register', 'AuthController::register');
+    $routes->get('username-available', 'AuthController::usernameAvailable');
     $routes->get('logout', 'AuthController::logout');
 });
 // ==========================================
@@ -27,7 +28,6 @@ $routes->group('user', ['filter' => 'auth'], static function ($routes) {
     $routes->get('history', 'UserController::history');
     $routes->get('profile', 'UserController::profile');
     $routes->put('profile', 'UserController::updateProfile');
-    $routes->post('email-test', 'UserController::sendTestEmail');
 });
 // ==========================================
 // Cafe Routes
@@ -145,6 +145,7 @@ $routes->group('api', static function ($routes) {
         // Auth endpoints
         $routes->post('auth/register', 'API\AuthController::register');
         $routes->post('auth/login', 'API\AuthController::login');
+        $routes->get('auth/username-available', 'AuthController::usernameAvailable');
         $routes->post('fcm/token', 'API\FcmDeviceController::register');
         // Public endpoints - Spotify
         $routes->get('songs/search', 'API\SongController::search');
