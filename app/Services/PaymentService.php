@@ -98,6 +98,11 @@ class PaymentService
             // Idempotency — sudah diproses sebelumnya
             if ($payment['payment_status'] === 'success' && $status === 'success') {
                 $this->db->transComplete();
+                // Webhook ulang dari Midtrans: pastikan notifikasi tetap ada di outbox
+                // (idempoten, tidak menggandakan bila barisnya masih ada).
+                if ($verifiedMidtransWebhook) {
+                    $this->dispatchPaymentSuccessPush((int) $payment['request_id']);
+                }
                 return [
                     'success'    => true,
                     'message'    => 'Payment already processed (idempotent)',
@@ -157,9 +162,6 @@ class PaymentService
                     log_message('error', "Failed to activate song request for payment: {$payment['id']}");
                     return ['success' => false, 'message' => 'Failed to activate song request'];
                 }
-                if ($verifiedMidtransWebhook) {
-                    service('fcmPush')->queuePaymentSuccess((int) $payment['request_id']);
-                }
             }
             // Jika payment gagal/expired, batalkan song_request
             if (in_array($status, ['failed', 'expired'])) {
@@ -206,6 +208,12 @@ class PaymentService
                 } catch (\Throwable $emailEx) {
                     log_message('error', 'Email payment notification error (non-critical): ' . $emailEx->getMessage());
                 }
+                // 3. Push FCM (Android) — di luar transaksi agar kegagalan outbox
+                //    tidak membatalkan pembayaran; kehilangan baris dipulihkan oleh
+                //    rekonsiliasi di worker fcm:process-outbox.
+                if ($status === 'success' && $verifiedMidtransWebhook && $requestId) {
+                    $this->dispatchPaymentSuccessPush($requestId);
+                }
                 // ── End notifikasi ────────────────────────────────────────────────
                 return ['success' => true, 'message' => 'Payment processed', 'payment_id' => $paymentId];
             }
@@ -214,6 +222,25 @@ class PaymentService
             log_message('error', 'Payment webhook error: ' . $e->getMessage());
         }
         return ['success' => false, 'message' => 'Payment processing failed'];
+    }
+    /**
+     * Masukkan notifikasi "pembayaran berhasil" ke outbox FCM lalu, bila
+     * FCM_INLINE_DISPATCH aktif (default), langsung kirim tanpa menunggu cron.
+     * Tidak pernah melempar exception ke pemanggil.
+     */
+    private function dispatchPaymentSuccessPush(int $requestId): void
+    {
+        try {
+            /** @var \App\Services\FcmPushService $fcm */
+            $fcm = service('fcmPush');
+            $fcm->queuePaymentSuccess($requestId);
+            $inline = filter_var(env('FCM_INLINE_DISPATCH', true), FILTER_VALIDATE_BOOLEAN);
+            if ($inline && $fcm->isConfigured()) {
+                $fcm->processOutbox(10);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'FCM push dispatch error (non-critical) for request ' . $requestId . ': ' . $e->getMessage());
+        }
     }
     /**
      * Verify payment menggunakan signature dari payment gateway
@@ -341,4 +368,4 @@ class PaymentService
         }
         return $total;
     }
-}
+}
