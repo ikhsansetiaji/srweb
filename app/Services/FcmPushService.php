@@ -47,19 +47,7 @@ class FcmPushService
         $outbox = new FcmNotificationOutboxModel();
         $queued = 0;
         foreach ($devices as $device) {
-            $deviceId = (int) $device['device_token_id'];
-            $inserted = $outbox->enqueue([
-                'idempotency_key' => "payment_success:request:{$requestId}:device:{$deviceId}",
-                'song_request_id' => $requestId,
-                'device_token_id' => $deviceId,
-                'title'            => 'Pembayaran berhasil',
-                'body'             => 'Request lagu Anda sudah masuk ke antrean.',
-                'data_json'        => json_encode([
-                    'event'      => 'payment_success',
-                    'request_id' => (string) $requestId,
-                ], JSON_THROW_ON_ERROR),
-            ]);
-            if ($inserted) {
+            if ($this->enqueuePaymentSuccess($outbox, $requestId, (int) $device['device_token_id'])) {
                 $queued++;
             }
         }
@@ -67,9 +55,69 @@ class FcmPushService
         return $queued;
     }
 
+    /**
+     * Rekonsiliasi outbox terhadap sumber kebenaran (tabel payments).
+     *
+     * Outbox hanya berisi turunan dari pembayaran yang sukses. Bila baris outbox
+     * hilang (tabel dikosongkan, enqueue gagal setelah commit, dsb.), notifikasi
+     * untuk pembayaran sukses dalam jendela waktu terakhir dibuat ulang. Kunci
+     * idempotensi yang sama menjamin tidak ada duplikasi bila baris masih ada.
+     */
+    public function reconcilePaymentSuccess(int $windowMinutes): int
+    {
+        if ($windowMinutes <= 0) {
+            return 0;
+        }
+
+        $since = date('Y-m-d H:i:s', time() - ($windowMinutes * 60));
+        $rows = Database::connect()->query(
+            "SELECT p.request_id, t.device_token_id
+               FROM payments p
+               JOIN song_request_fcm_tokens t ON t.song_request_id = p.request_id
+               JOIN fcm_device_tokens d ON d.id = t.device_token_id AND d.is_active = TRUE
+              WHERE p.payment_status = 'success'
+                AND COALESCE(p.paid_at, p.updated_at) >= ?
+                AND NOT EXISTS (
+                    SELECT 1 FROM fcm_notification_outbox o
+                     WHERE o.song_request_id = p.request_id
+                       AND o.device_token_id = t.device_token_id
+                )
+              LIMIT 200",
+            [$since]
+        )->getResultArray();
+
+        $outbox = new FcmNotificationOutboxModel();
+        $queued = 0;
+        foreach ($rows as $row) {
+            if ($this->enqueuePaymentSuccess($outbox, (int) $row['request_id'], (int) $row['device_token_id'])) {
+                $queued++;
+            }
+        }
+        if ($queued > 0) {
+            log_message('info', "FCM outbox reconciliation re-queued {$queued} notification(s)");
+        }
+
+        return $queued;
+    }
+
+    private function enqueuePaymentSuccess(FcmNotificationOutboxModel $outbox, int $requestId, int $deviceId): bool
+    {
+        return $outbox->enqueue([
+            'idempotency_key' => "payment_success:request:{$requestId}:device:{$deviceId}",
+            'song_request_id' => $requestId,
+            'device_token_id' => $deviceId,
+            'title'            => 'Pembayaran berhasil',
+            'body'             => 'Request lagu Anda sudah masuk ke antrean.',
+            'data_json'        => json_encode([
+                'event'      => 'payment_success',
+                'request_id' => (string) $requestId,
+            ], JSON_THROW_ON_ERROR),
+        ]);
+    }
+
     public function processOutbox(int $limit = 20): array
     {
-        $stats = ['processed' => 0, 'sent' => 0, 'failed' => 0, 'retried' => 0];
+        $stats = ['processed' => 0, 'sent' => 0, 'failed' => 0, 'retried' => 0, 'reconciled' => 0];
         if (!$this->isConfigured()) {
             throw new RuntimeException('FCM service account is not configured');
         }
@@ -81,6 +129,13 @@ class FcmPushService
         $outbox = new FcmNotificationOutboxModel();
         $devices = new FcmDeviceTokenModel();
         $now = date('Y-m-d H:i:s');
+
+        try {
+            $stats['reconciled'] = $this->reconcilePaymentSuccess((int) env('FCM_RECONCILE_MINUTES', 30));
+        } catch (\Throwable $e) {
+            $stats['reconciled'] = 0;
+            log_message('error', 'FCM outbox reconciliation failed: ' . $e->getMessage());
+        }
 
         $outbox->builder()
             ->where('status', 'processing')

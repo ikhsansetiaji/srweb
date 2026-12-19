@@ -28,7 +28,8 @@ class FcmNotifyProcess extends BaseCommand
         }
 
         CLI::write(sprintf(
-            '[FCM Worker] processed=%d sent=%d retried=%d failed=%d',
+            '[FCM Worker] reconciled=%d processed=%d sent=%d retried=%d failed=%d',
+            $stats['reconciled'] ?? 0,
             $stats['processed'],
             $stats['sent'],
             $stats['retried'],
