@@ -50,15 +50,18 @@ class CafeBalanceModel extends Model
             return false;
         }
         $db = \Config\Database::connect();
-        // Gunakan RETURNING untuk mendapatkan nilai baru setelah update (PostgreSQL)
+        // UPSERT atomik: bila kafe belum memiliki baris saldo (mis. kafe baru atau
+        // tabel cafe_balances pernah dikosongkan), baris dibuat otomatis alih-alih
+        // menggagalkan seluruh transaksi pembayaran. RETURNING memberi saldo baru.
         $result = $db->query(
-            "UPDATE cafe_balances
-             SET available_balance = available_balance + ?,
-                 total_income      = total_income + ?,
+            "INSERT INTO cafe_balances (cafe_id, available_balance, held_balance, total_income, total_withdrawn, updated_at)
+             VALUES (?, ?, 0, ?, 0, NOW())
+             ON CONFLICT (cafe_id) DO UPDATE
+             SET available_balance = cafe_balances.available_balance + EXCLUDED.available_balance,
+                 total_income      = cafe_balances.total_income + EXCLUDED.total_income,
                  updated_at        = NOW()
-             WHERE cafe_id = ?
              RETURNING available_balance",
-            [$amount, $amount, $cafeId]
+            [$cafeId, $amount, $amount]
         );
         if (!$result) {
             log_message('error', "CafeBalanceModel::addBalanceAtomic — UPDATE failed for cafe {$cafeId}");
