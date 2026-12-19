@@ -13,7 +13,6 @@ class UserController extends BaseController
     protected $cafeModel;
     protected $userModel;
     protected $paymentModel;
-    protected $notificationEmailService;
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
@@ -21,7 +20,6 @@ class UserController extends BaseController
         $this->cafeModel = new CafeModel();
         $this->userModel = new UserModel();
         $this->paymentModel = new PaymentModel();
-        $this->notificationEmailService = service('notificationEmail');
     }
     /**
      * User dashboard — daftar cafe + riwayat terbaru
@@ -73,7 +71,7 @@ class UserController extends BaseController
     {
         $userId = session()->get('user_id');
         $requests = $this->requestModel
-            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe, payments.payment_status')
+            ->select('song_requests.*, songs.title, songs.artist, songs.thumbnail, cafes.nama_kafe, cafes.slug AS cafe_slug, payments.payment_status')
             ->join('songs', 'song_requests.song_id = songs.id', 'left')
             ->join('cafes', 'song_requests.cafe_id = cafes.id', 'left')
             ->join('payments', 'payments.request_id = song_requests.id', 'left')
@@ -153,6 +151,27 @@ class UserController extends BaseController
         $finalPhoneWa = ($isSame || empty($phoneWa)) ? $phone : $phoneWa;
         $fonnteService = new \App\Services\FonnteService();
         $normalizedPhoneWa = !empty($finalPhoneWa) ? ($fonnteService->normalizePhone($finalPhoneWa) ?: $finalPhoneWa) : null;
+        // Username hanya dapat diisi satu kali oleh akun lama yang belum memilikinya
+        $currentUser = $this->userModel->find($userId);
+        $newUsername = null;
+        if ($currentUser && empty($currentUser['username'])) {
+            $postedUsername = UserModel::normalizeUsername($this->request->getVar('username'));
+            if ($postedUsername !== '') {
+                if (!UserModel::isValidUsername($postedUsername)) {
+                    return $this->response->setStatusCode(422)->setJSON([
+                        'success' => false,
+                        'errors'  => ['username' => 'Username 3-30 karakter, hanya huruf kecil, angka, titik, atau garis bawah'],
+                    ]);
+                }
+                if ($this->userModel->isUsernameTaken($postedUsername, (int) $userId)) {
+                    return $this->response->setStatusCode(422)->setJSON([
+                        'success' => false,
+                        'errors'  => ['username' => 'Username sudah dipakai'],
+                    ]);
+                }
+                $newUsername = $postedUsername;
+            }
+        }
         $updateData = [
             'name'             => $name,
             'phone'            => $phone ?: null,
@@ -160,42 +179,24 @@ class UserController extends BaseController
             'wa_notif_enabled' => \App\Services\WhatsAppNotificationService::parseBoolean($waNotifEnabled ?? false),
             'updated_at'       => date('Y-m-d H:i:s'),
         ];
+        if ($newUsername !== null) {
+            $updateData['username'] = $newUsername;
+        }
         if ($this->userModel->update($userId, $updateData)) {
             // Update session name
             session()->set('user_name', $name);
+            if ($newUsername !== null) {
+                session()->set('user_username', $newUsername);
+            }
             return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Profil berhasil diperbarui'
+                'success'  => true,
+                'message'  => 'Profil berhasil diperbarui',
+                'username' => $newUsername ?? ($currentUser['username'] ?? null),
             ]);
         }
         return $this->response->setStatusCode(400)->setJSON([
             'success' => false,
             'message' => 'Gagal memperbarui profil'
-        ]);
-    }
-    /**
-     * Send test email to the logged-in user's stored email
-     */
-    public function sendTestEmail()
-    {
-        $userId = session()->get('user_id');
-        $user = $this->userModel->find($userId);
-        if (!$user) {
-            return $this->response->setStatusCode(404)->setJSON([
-                'success' => false,
-                'message' => 'User tidak ditemukan'
-            ]);
-        }
-        $result = $this->notificationEmailService->sendTestEmail($user);
-        if ($result['success']) {
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Email percobaan berhasil dikirim ke alamat akun Anda'
-            ]);
-        }
-        return $this->response->setStatusCode(400)->setJSON([
-            'success' => false,
-            'message' => $result['message'] ?? 'Gagal mengirim email percobaan'
         ]);
     }
 }

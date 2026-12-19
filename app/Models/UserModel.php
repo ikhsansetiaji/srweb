@@ -57,15 +57,66 @@ class UserModel extends Model
         return false;
     }
     /**
-     * Verify password dengan security
+     * Pola username: 3-30 karakter, huruf kecil, angka, titik, atau garis bawah.
+     * Tidak boleh diawali/diakhiri titik dan tidak boleh mengandung dua titik berurutan.
+     */
+    public const USERNAME_PATTERN = '/\A(?!\.)(?!.*\.\.)[a-z0-9._]{3,30}(?<!\.)\z/';
+
+    /**
+     * Normalisasi username (trim + huruf kecil) agar keunikan tidak bergantung pada kapitalisasi.
+     */
+    public static function normalizeUsername(?string $username): string
+    {
+        return strtolower(trim((string) $username));
+    }
+
+    /**
+     * Validasi format username yang sudah dinormalisasi.
+     */
+    public static function isValidUsername(string $username): bool
+    {
+        return (bool) preg_match(self::USERNAME_PATTERN, $username);
+    }
+
+    /**
+     * Cek apakah username sudah dipakai akun lain (tidak peka huruf besar/kecil).
+     */
+    public function isUsernameTaken(string $username, ?int $exceptUserId = null): bool
+    {
+        $builder = $this->db->table($this->table)
+            ->where('LOWER(username)', self::normalizeUsername($username));
+        if ($exceptUserId !== null) {
+            $builder->where('id !=', $exceptUserId);
+        }
+        return $builder->countAllResults() > 0;
+    }
+
+    /**
+     * Cari user berdasarkan email atau username.
+     * Identifier yang mengandung "@" diperlakukan sebagai email, selain itu sebagai username.
+     */
+    public function findByLogin(string $identifier): ?array
+    {
+        $identifier = trim($identifier);
+        if ($identifier === '') {
+            return null;
+        }
+        if (str_contains($identifier, '@')) {
+            return $this->where('LOWER(email)', strtolower($identifier))->first();
+        }
+        return $this->where('LOWER(username)', self::normalizeUsername($identifier))->first();
+    }
+
+    /**
+     * Verifikasi password berdasarkan email atau username.
      *
-     * @param string $email
+     * @param string $identifier Email atau username
      * @param string $password
      * @return array|null
      */
-    public function verifyPassword(string $email, string $password): ?array
+    public function verifyPassword(string $identifier, string $password): ?array
     {
-        $user = $this->where('email', $email)->first();
+        $user = $this->findByLogin($identifier);
         if (!$user) {
             return null;
         }

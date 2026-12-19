@@ -212,30 +212,38 @@ class AuthController extends BaseController
      */
     public function login()
     {
-        $rules = [
-            'email'    => 'required|valid_email',
-            'password' => 'required|min_length[8]',
-        ];
-        if (!$this->validate($rules)) {
+        // Terima "login" (username atau email); "email" tetap diterima untuk kompatibilitas lama
+        try {
+            $json = $this->request->getJSON(true);
+        } catch (\Throwable $e) {
+            $json = null;
+        }
+        $json = is_array($json) ? $json : [];
+        $identifier = '';
+        foreach (['login', 'username', 'email'] as $field) {
+            $value = trim((string) ($this->request->getPost($field) ?? $json[$field] ?? ''));
+            if ($value !== '') {
+                $identifier = $value;
+                break;
+            }
+        }
+        $password   = (string) ($this->request->getPost('password') ?? $json['password'] ?? '');
+        $errors = [];
+        if ($identifier === '') {
+            $errors['login'] = 'Username atau email wajib diisi';
+        } elseif (strlen($identifier) > 100) {
+            $errors['login'] = 'Username atau email terlalu panjang';
+        }
+        if ($password === '') {
+            $errors['password'] = 'Password wajib diisi';
+        }
+        if ($errors) {
             return $this->response->setStatusCode(422)->setJSON([
                 'success' => false,
-                'errors'  => $this->validator->getErrors()
+                'errors'  => $errors,
             ]);
         }
-        $email    = $this->request->getPost('email');
-        $password = $this->request->getPost('password');
-        if (!$email || !$password) {
-            $json     = $this->request->getJSON(true);
-            $email    = $json['email']    ?? $email;
-            $password = $json['password'] ?? $password;
-        }
-        if (!$email || !$password) {
-            return $this->response->setStatusCode(400)->setJSON([
-                'success' => false,
-                'message' => 'Email dan password harus diisi'
-            ]);
-        }
-        $result = $this->authService->login($email, $password);
+        $result = $this->authService->login($identifier, $password);
         if ($result['success']) {
             // Regenerate session ID untuk mencegah session fixation attacks
             session()->regenerate(true);
@@ -243,6 +251,7 @@ class AuthController extends BaseController
             session()->set([
                 'user_id'    => $result['user']['id'],
                 'user_name'  => $result['user']['name'],
+                'user_username' => $result['user']['username'] ?? null,
                 'user_email' => $result['user']['email'],
                 'user_role'  => $result['user']['role'],
                 'logged_in'  => true,
@@ -272,6 +281,7 @@ class AuthController extends BaseController
     {
         $rules = [
             'name'             => 'required|string|max_length[100]',
+            'username'         => 'required|string|min_length[3]|max_length[30]',
             'email'            => 'required|valid_email|is_unique[users.email]',
             'password'         => 'required|min_length[8]',
             'password_confirm' => 'required|matches[password]',
@@ -287,6 +297,7 @@ class AuthController extends BaseController
             ]);
         }
         $name           = $this->request->getPost('name');
+        $username       = $this->request->getPost('username');
         $email          = $this->request->getPost('email');
         $password       = $this->request->getPost('password');
         $phone          = $this->request->getPost('phone');
@@ -296,6 +307,7 @@ class AuthController extends BaseController
         if (!$name || !$email || !$password) {
             $json           = $this->request->getJSON(true);
             $name           = $json['name']             ?? $name;
+            $username       = $json['username']         ?? $username;
             $email          = $json['email']            ?? $email;
             $password       = $json['password']         ?? $password;
             $phone          = $json['phone']            ?? $phone;
@@ -310,6 +322,7 @@ class AuthController extends BaseController
         $normalizedPhoneWa = $fonnteService->normalizePhone($finalPhoneWa) ?: $finalPhoneWa;
         $registerData = [
             'name'             => $name,
+            'username'         => $username,
             'email'            => $email,
             'password'         => $password,
             'role'             => 'user',
@@ -325,9 +338,32 @@ class AuthController extends BaseController
                 'redirect' => '/auth/login'
             ]);
         }
-        return $this->response->setStatusCode(400)->setJSON([
+        return $this->response->setStatusCode(isset($result['errors']) ? 422 : 400)->setJSON([
             'success' => false,
-            'message' => $result['message']
+            'message' => $result['message'],
+            'errors'  => $result['errors'] ?? null,
+        ]);
+    }
+    /**
+     * Cek ketersediaan username (dipakai form pendaftaran web dan aplikasi)
+     * GET /auth/username-available?username=...
+     */
+    public function usernameAvailable()
+    {
+        $username = \App\Models\UserModel::normalizeUsername($this->request->getGet('username'));
+        if (!\App\Models\UserModel::isValidUsername($username)) {
+            return $this->response->setJSON([
+                'success'   => true,
+                'available' => false,
+                'message'   => 'Username 3-30 karakter, hanya huruf kecil, angka, titik, atau garis bawah',
+            ]);
+        }
+        $taken = (new UserModel())->isUsernameTaken($username);
+        return $this->response->setJSON([
+            'success'   => true,
+            'available' => !$taken,
+            'username'  => $username,
+            'message'   => $taken ? 'Username sudah dipakai' : 'Username tersedia',
         ]);
     }
     /**

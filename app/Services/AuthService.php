@@ -28,9 +28,25 @@ class AuthService
                 'message' => 'Password minimal 8 karakter, harus mengandung huruf besar, huruf kecil, dan angka'
             ];
         }
+        // Validate username (wajib, unik, tidak peka huruf besar/kecil)
+        $data['username'] = UserModel::normalizeUsername($data['username'] ?? '');
+        if (!UserModel::isValidUsername($data['username'])) {
+            return [
+                'success' => false,
+                'message' => 'Username 3-30 karakter, hanya huruf kecil, angka, titik, atau garis bawah',
+                'errors'  => ['username' => 'Username 3-30 karakter, hanya huruf kecil, angka, titik, atau garis bawah'],
+            ];
+        }
+        if ($this->userModel->isUsernameTaken($data['username'])) {
+            return [
+                'success' => false,
+                'message' => 'Username sudah dipakai',
+                'errors'  => ['username' => 'Username sudah dipakai'],
+            ];
+        }
         // Check existing email
         if ($this->userModel->getByEmail($data['email'])) {
-            return ['success' => false, 'message' => 'Email sudah terdaftar'];
+            return ['success' => false, 'message' => 'Email sudah terdaftar', 'errors' => ['email' => 'Email sudah terdaftar']];
         }
         // Register
         $result = $this->userModel->register($data);
@@ -51,18 +67,18 @@ class AuthService
         return ['success' => false, 'message' => 'Registrasi gagal'];
     }
     /**
-     * Login user dengan security
+     * Login user dengan email atau username
      *
-     * @param string $email
+     * @param string $identifier Email atau username
      * @param string $password
      * @return array
      */
-    public function login(string $email, string $password): array
+    public function login(string $identifier, string $password): array
     {
-        $user = $this->userModel->verifyPassword($email, $password);
+        $user = $this->userModel->verifyPassword($identifier, $password);
         if (!$user) {
-            log_message('warning', "Login attempt failed for: $email");
-            return ['success' => false, 'message' => 'Email atau password salah'];
+            log_message('warning', 'Login attempt failed for identifier hash: ' . substr(hash('sha256', strtolower(trim($identifier))), 0, 12));
+            return ['success' => false, 'message' => 'Username/email atau password salah'];
         }
         // Admin kafe yang belum diverifikasi superadmin
         if ($user['role'] === 'admin' && !$user['is_active']) {
@@ -83,6 +99,7 @@ class AuthService
             'user' => [
                 'id' => $user['id'],
                 'name' => $user['name'],
+                'username' => $user['username'] ?? null,
                 'email' => $user['email'],
                 'role' => $user['role'],
             ]

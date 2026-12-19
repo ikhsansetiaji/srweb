@@ -266,3 +266,14 @@ a { color: inherit; transition: color 150ms var(--ease), background-color 150ms 
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Akun di dropdown navbar */
+.account-summary-name { color: var(--ink); font-size: 14px; font-weight: 500; }
+.account-summary-meta { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+/* Langkah persiapan di modal partner */
+.partner-steps { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); }
+.partner-steps-title { margin: 0 0 12px; color: var(--ink); font-size: 14px; font-weight: 500; }
+.partner-steps ol { display: grid; gap: 8px; margin: 0 0 12px; padding-left: 20px; color: var(--secondary); font-size: 14px; line-height: 1.55; }
+.partner-steps a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.partner-steps-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }

@@ -1,180 +1,200 @@
 <?= $this->extend('layout/app') ?>
+<?php helper('ui'); ?>
+<?= $this->section('css') ?>
+<link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
+<?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="container-lg py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-5">
-                    <h2 class="fw-bold mb-4 text-center">Daftar Akun</h2>
-                    <form id="registerForm" method="POST" action="<?= site_url('auth/register') ?>">
-                        <div class="mb-3">
-                            <label for="name" class="form-label fw-600">Nama Lengkap</label>
-                            <input type="text" class="form-control form-control-lg" id="name" name="name" required>
-                            <div class="invalid-feedback"></div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="email" class="form-label fw-600">Email</label>
-                            <input type="email" class="form-control form-control-lg" id="email" name="email" required>
-                            <div class="invalid-feedback"></div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="phone" class="form-label fw-600">Nomor Handphone (HP)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white"><i class="fas fa-phone-alt text-danger"></i></span>
-                                <input type="tel" class="form-control form-control-lg" id="phone" name="phone" placeholder="Contoh: 081234567890" required>
-                            </div>
-                            <small class="text-muted d-block mt-1">Nomor ini digunakan untuk kontak dan notifikasi akun Anda.</small>
-                            <div class="invalid-feedback"></div>
-                        </div>
-                        <!-- WhatsApp Confirmation & Number -->
-                        <div class="p-3 mb-3 rounded-3 border bg-light">
-                            <div class="form-check form-switch mb-2">
-                                <input class="form-check-input" type="checkbox" id="is_wa_same" name="is_wa_same" value="1" checked>
-                                <label class="form-check-label fw-semibold" for="is_wa_same">
-                                    <i class="fab fa-whatsapp text-success me-1"></i> Nomor WhatsApp sama dengan Nomor HP
-                                </label>
-                            </div>
-                            <!-- Input Nomor WA Khusus jika berbeda -->
-                            <div id="waSeparateSection" style="display: none;" class="mt-2 pt-2 border-top">
-                                <label for="phone_wa" class="form-label small fw-bold text-dark">Nomor WhatsApp Khusus</label>
-                                <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-white"><i class="fab fa-whatsapp text-success"></i></span>
-                                    <input type="tel" class="form-control" id="phone_wa" name="phone_wa" placeholder="Contoh: 081234567890">
-                                </div>
-                                <small class="text-muted d-block mt-1">Isi jika nomor WhatsApp Anda berbeda dengan nomor HP di atas.</small>
-                            </div>
-                            <div class="form-check mt-2 pt-1">
-                                <input class="form-check-input" type="checkbox" id="wa_notif_enabled" name="wa_notif_enabled" value="1" checked>
-                                <label class="form-check-label small text-muted" for="wa_notif_enabled">
-                                    Kirim notifikasi otomatis (status antrean lagu, pemutaran, pembayaran) via WhatsApp
-                                </label>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="password" class="form-label fw-600">Password</label>
-                            <div class="input-group">
-                                <input type="password" class="form-control form-control-lg" id="password" name="password" required>
-                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('password', this)" tabindex="-1">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                            </div>
-                            <small class="text-muted d-block mt-1">Minimal 8 karakter, harus ada huruf besar, huruf kecil, dan angka</small>
-                            <div class="invalid-feedback"></div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="password_confirm" class="form-label fw-600">Konfirmasi Password</label>
-                            <div class="input-group">
-                                <input type="password" class="form-control form-control-lg" id="password_confirm" name="password_confirm" required>
-                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('password_confirm', this)" tabindex="-1">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                            </div>
-                            <div class="invalid-feedback"></div>
-                        </div>
-                        <p class="text-muted small mb-4">Akun baru terdaftar sebagai pengguna. Akses admin kafe hanya dapat diberikan oleh superadmin.</p>
-                        <button type="submit" id="registerSubmitBtn" class="btn btn-danger btn-lg w-100 mb-3">
-                            <i class="fas fa-user-plus"></i> Daftar
-                        </button>
-                        <p class="text-center text-muted">
-                            Sudah punya akun? <a href="/auth/login" class="text-danger fw-bold">Login sekarang</a>
-                        </p>
-                    </form>
+<div class="sr-page sr-auth">
+    <div class="sr-auth-card is-wide sr-rise">
+        <h1>Daftar akun</h1>
+        <p class="sr-auth-lead">Akun dipakai untuk request lagu, melihat riwayat, dan menerima notifikasi antrean</p>
+        <form id="registerForm" method="POST" action="<?= site_url('auth/register') ?>" novalidate>
+            <div class="sr-form-grid-auth">
+                <div class="sr-field">
+                    <label class="sr-label" for="name">Nama lengkap</label>
+                    <input type="text" class="sr-input" id="name" name="name" maxlength="100" required autocomplete="name">
+                    <span class="sr-hint is-error" data-error-for="name"></span>
+                </div>
+                <div class="sr-field">
+                    <label class="sr-label" for="username">Username</label>
+                    <div class="sr-input-wrap sr-input-prefix">
+                        <input type="text" class="sr-input" id="username" name="username" minlength="3" maxlength="30" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="namakamu" aria-describedby="usernameHint">
+                    </div>
+                    <span class="sr-hint" id="usernameHint" data-error-for="username">3-30 karakter: huruf kecil, angka, titik, atau garis bawah</span>
                 </div>
             </div>
-        </div>
+            <div class="sr-field">
+                <label class="sr-label" for="email">Email</label>
+                <input type="email" class="sr-input" id="email" name="email" maxlength="100" required autocomplete="email">
+                <span class="sr-hint is-error" data-error-for="email"></span>
+            </div>
+
+            <div class="sr-auth-group">
+                <p class="sr-auth-group-title">Kontak</p>
+                <div class="sr-field">
+                    <label class="sr-label" for="phone">Nomor HP</label>
+                    <input type="tel" class="sr-input" id="phone" name="phone" placeholder="081234567890" maxlength="20" required autocomplete="tel">
+                    <span class="sr-hint" data-error-for="phone">Untuk kontak dan notifikasi akun</span>
+                </div>
+                <div class="sr-field">
+                    <label class="sr-check" for="is_wa_same">
+                        <input type="checkbox" id="is_wa_same" name="is_wa_same" value="1" checked>
+                        <span>Nomor WhatsApp sama dengan nomor HP</span>
+                    </label>
+                    <div id="waSeparateSection" class="sr-subfield" hidden>
+                        <label class="sr-label" for="phone_wa">Nomor WhatsApp</label>
+                        <input type="tel" class="sr-input" id="phone_wa" name="phone_wa" placeholder="081234567890" maxlength="20">
+                    </div>
+                    <label class="sr-check" for="wa_notif_enabled">
+                        <input type="checkbox" id="wa_notif_enabled" name="wa_notif_enabled" value="1" checked>
+                        <span>Kirim notifikasi lewat WhatsApp<small>Status antrean, pemutaran, dan pembayaran</small></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="sr-auth-group">
+                <p class="sr-auth-group-title">Kata sandi</p>
+                <div class="sr-form-grid-auth">
+                    <div class="sr-field">
+                        <label class="sr-label" for="password">Kata sandi</label>
+                        <div class="sr-input-wrap">
+                            <input type="password" class="sr-input" id="password" name="password" minlength="8" required autocomplete="new-password">
+                            <button type="button" class="sr-reveal" data-reveal="password" aria-label="Tampilkan kata sandi"><?= sr_icon('eye') ?></button>
+                        </div>
+                    </div>
+                    <div class="sr-field">
+                        <label class="sr-label" for="password_confirm">Ulangi kata sandi</label>
+                        <div class="sr-input-wrap">
+                            <input type="password" class="sr-input" id="password_confirm" name="password_confirm" minlength="8" required autocomplete="new-password">
+                            <button type="button" class="sr-reveal" data-reveal="password_confirm" aria-label="Tampilkan kata sandi"><?= sr_icon('eye') ?></button>
+                        </div>
+                    </div>
+                </div>
+                <span class="sr-hint" data-error-for="password">Minimal 8 karakter dengan huruf besar, huruf kecil, dan angka</span>
+                <span class="sr-hint is-error" data-error-for="password_confirm"></span>
+            </div>
+
+            <div class="sr-notice sr-notice-gap"><?= sr_icon('info') ?><span>Akun baru terdaftar sebagai pengguna. Akses admin kafe diberikan oleh superadmin setelah pengajuan kemitraan disetujui.</span></div>
+            <button type="submit" id="registerSubmitBtn" class="sr-btn sr-btn-primary sr-btn-block">Daftar</button>
+        </form>
+        <p class="sr-auth-alt">Sudah punya akun? <a href="/auth/login">Masuk</a></p>
     </div>
 </div>
+<?= $this->endSection() ?>
+<?= $this->section('js') ?>
+<?= $this->include('auth/_reveal_script') ?>
 <script>
-// Toggle WhatsApp number section
-const isWaSameCheckbox = document.getElementById('is_wa_same');
-const waSeparateSection = document.getElementById('waSeparateSection');
-const phoneWaInput = document.getElementById('phone_wa');
-const phoneInput = document.getElementById('phone');
-if (isWaSameCheckbox && waSeparateSection) {
-    isWaSameCheckbox.addEventListener('change', function() {
-        if (this.checked) {
-            waSeparateSection.style.display = 'none';
-            phoneWaInput.value = '';
-        } else {
-            waSeparateSection.style.display = 'block';
-            phoneWaInput.focus();
-        }
+(function () {
+    const USERNAME_RE = /^(?!\.)(?!.*\.\.)[a-z0-9._]{3,30}(?<!\.)$/;
+    const USERNAME_RULE = '3-30 karakter: huruf kecil, angka, titik, atau garis bawah';
+    const form = document.getElementById('registerForm');
+    const isWaSame = document.getElementById('is_wa_same');
+    const waSection = document.getElementById('waSeparateSection');
+    const phoneWa = document.getElementById('phone_wa');
+    const phone = document.getElementById('phone');
+    const usernameInput = document.getElementById('username');
+    const usernameHint = document.getElementById('usernameHint');
+    const defaultHints = {};
+    document.querySelectorAll('[data-error-for]').forEach(el => { defaultHints[el.dataset.errorFor] = el.textContent; });
+
+    function setHint(field, msg, state) {
+        const hint = document.querySelector(`[data-error-for="${field}"]`);
+        const input = document.getElementById(field);
+        if (input) input.classList.toggle('is-invalid', state === 'error');
+        if (!hint) return;
+        hint.textContent = msg ?? defaultHints[field] ?? '';
+        hint.classList.toggle('is-error', state === 'error' || (!msg && !defaultHints[field]));
+        hint.classList.toggle('is-ok', state === 'ok');
+    }
+
+    isWaSame.addEventListener('change', function () {
+        waSection.hidden = this.checked;
+        if (this.checked) { phoneWa.value = ''; } else { phoneWa.focus(); }
     });
-}
-document.getElementById('registerForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const isSame = isWaSameCheckbox ? isWaSameCheckbox.checked : true;
-    const phoneVal = phoneInput.value.trim();
-    const phoneWaVal = phoneWaInput ? phoneWaInput.value.trim() : '';
-    const formData = {
-        name: document.getElementById('name').value.trim(),
-        email: document.getElementById('email').value.trim(),
-        phone: phoneVal,
-        is_wa_same: isSame,
-        phone_wa: isSame ? phoneVal : phoneWaVal,
-        wa_notif_enabled: document.getElementById('wa_notif_enabled').checked,
-        password: document.getElementById('password').value,
-        password_confirm: document.getElementById('password_confirm').value
-    };
-    // Validasi sisi klien sederhana agar pengguna mendapat umpan balik yang jelas
-    if (!formData.name || !formData.email || !formData.phone || !formData.password || !formData.password_confirm) {
-        showAlert('Semua kolom wajib diisi.', 'danger');
-        return;
-    }
-    if (formData.password !== formData.password_confirm) {
-        showAlert('Konfirmasi password tidak sama dengan password.', 'danger');
-        return;
-    }
-    const submitBtn = document.getElementById('registerSubmitBtn');
-    const originalBtnHtml = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
-    try {
-        const response = await fetch(this.action, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(formData)
-        });
-        let data;
-        try {
-            data = await response.json();
-        } catch (parseError) {
-            throw new Error('Respons server tidak valid (HTTP ' + response.status + ')');
-        }
-        if (data.success) {
-            showAlert(data.message, 'success');
-            setTimeout(() => {
-                window.location.href = '<?= site_url('auth/login') ?>';
-            }, 1500);
-            return;
-        } else {
-            if (data.errors) {
-                Object.keys(data.errors).forEach(key => {
-                    showAlert(`${key}: ${data.errors[key]}`, 'danger');
+
+    // Cek ketersediaan username saat mengetik (debounce)
+    let usernameTimer = null;
+    let usernameState = { value: '', available: null };
+    usernameInput.addEventListener('input', function () {
+        const caret = this.selectionStart;
+        this.value = this.value.toLowerCase().replace(/\s+/g, '');
+        this.setSelectionRange(caret, caret);
+        clearTimeout(usernameTimer);
+        const value = this.value;
+        usernameState = { value, available: null };
+        if (!value) { setHint('username', null, null); return; }
+        if (!USERNAME_RE.test(value)) { setHint('username', USERNAME_RULE, 'error'); return; }
+        setHint('username', 'Memeriksa…', null);
+        usernameTimer = setTimeout(async () => {
+            try {
+                const res = await fetch('<?= site_url('auth/username-available') ?>?username=' + encodeURIComponent(value), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 });
-            } else {
-                showAlert(data.message, 'danger');
+                const data = await res.json();
+                if (usernameInput.value !== value) return;
+                usernameState = { value, available: !!data.available };
+                setHint('username', data.available ? '@' + value + ' tersedia' : (data.message || 'Username sudah dipakai'), data.available ? 'ok' : 'error');
+            } catch (e) {
+                setHint('username', null, null);
             }
+        }, 350);
+    });
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const same = isWaSame.checked;
+        const phoneVal = phone.value.trim();
+        const payload = {
+            name: document.getElementById('name').value.trim(),
+            username: usernameInput.value.trim().toLowerCase(),
+            email: document.getElementById('email').value.trim(),
+            phone: phoneVal,
+            is_wa_same: same,
+            phone_wa: same ? phoneVal : phoneWa.value.trim(),
+            wa_notif_enabled: document.getElementById('wa_notif_enabled').checked,
+            password: document.getElementById('password').value,
+            password_confirm: document.getElementById('password_confirm').value
+        };
+        let invalid = false;
+        ['name', 'email', 'phone'].forEach(f => {
+            if (!payload[f]) { setHint(f, 'Wajib diisi', 'error'); invalid = true; } else { setHint(f, null, null); }
+        });
+        if (!USERNAME_RE.test(payload.username)) { setHint('username', USERNAME_RULE, 'error'); invalid = true; }
+        else if (usernameState.value === payload.username && usernameState.available === false) { setHint('username', 'Username sudah dipakai', 'error'); invalid = true; }
+        if (!payload.password) { setHint('password', 'Wajib diisi', 'error'); invalid = true; }
+        if (payload.password !== payload.password_confirm) { setHint('password_confirm', 'Kata sandi tidak sama', 'error'); invalid = true; }
+        else { setHint('password_confirm', '', null); }
+        if (invalid) return;
+
+        const btn = document.getElementById('registerSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Memproses…';
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify(payload)
+            });
+            let data;
+            try { data = await response.json(); }
+            catch (parseError) { throw new Error('Respons server tidak valid (HTTP ' + response.status + ')'); }
+            if (data.success) {
+                showAlert(data.message || 'Registrasi berhasil', 'success');
+                setTimeout(() => { window.location.href = '<?= site_url('auth/login') ?>'; }, 1200);
+                return;
+            }
+            if (data.errors) {
+                Object.entries(data.errors).forEach(([field, msg]) => setHint(field, msg, 'error'));
+                showAlert(Object.values(data.errors)[0], 'danger');
+            } else {
+                showAlert(data.message || 'Pendaftaran gagal', 'danger');
+            }
+        } catch (error) {
+            showAlert('Pendaftaran gagal: ' + error.message, 'danger');
         }
-    } catch (error) {
-        showAlert('Pendaftaran gagal: ' + error.message, 'danger');
-    }
-    submitBtn.disabled = false;
-    submitBtn.innerHTML = originalBtnHtml;
-});
-function togglePassword(id, btn) {
-    var inp = document.getElementById(id);
-    var icon = btn.querySelector('i');
-    if (inp.type === 'password') {
-        inp.type = 'text';
-        icon.className = 'fas fa-eye-slash';
-    } else {
-        inp.type = 'password';
-        icon.className = 'fas fa-eye';
-    }
-}
+        btn.disabled = false;
+        btn.textContent = 'Daftar';
+    });
+})();
 </script>
 <?= $this->endSection() ?>

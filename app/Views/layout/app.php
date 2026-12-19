@@ -70,12 +70,9 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="userProfileDropdown" id="userProfileDropdownMenu">
                                 <li>
-                                    <div class="px-3 py-2 border-bottom mb-1 d-lg-none">
-                                        <div class="fw-bold text-dark small"><?= esc(session()->get('user_name') ?? 'Pengguna') ?></div>
-                                        <div class="text-muted" style="font-size: 0.75rem;"><?= esc(session()->get('user_email') ?? '') ?></div>
-                                        <span class="badge bg-danger bg-opacity-10 text-danger mt-1" style="font-size: 0.68rem; text-transform: uppercase;">
-                                            <?= esc(session()->get('user_role') ?? 'user') ?>
-                                        </span>
+                                    <div class="account-summary px-3 py-2 border-bottom mb-1">
+                                        <div class="account-summary-name"><?= esc(session()->get('user_name') ?? 'Pengguna') ?></div>
+                                        <div class="account-summary-meta"><?= session()->get('user_username') ? '@' . esc(session()->get('user_username')) : esc(session()->get('user_email') ?? '') ?></div>
                                     </div>
                                 </li>
                                 <li><a class="dropdown-item py-2" href="/user/profile">Profil saya</a></li>
@@ -171,8 +168,38 @@
     });
     </script>
     <?php
-    $partnerEmailSubject = rawurlencode('Pendaftaran Partner Kafe - Song Request');
-    $partnerEmailBody = rawurlencode("Halo Tim Song Request,\n\nSaya tertarik untuk mendaftarkan kafe saya sebagai partner. Berikut informasi kafe kami:\n\n=== DATA KAFE ===\n- Nama Kafe:\n- Nama URL yang diminta (songreq.app/...):\n- Alamat Lengkap:\n- Deskripsi Singkat Kafe:\n- Nomor Telepon Kafe:\n- Instagram Kafe:\n\n=== DATA ADMIN KAFE ===\n- Nama Lengkap:\n- Email Admin:\n- Nomor WhatsApp:\n\n=== INFORMASI PEMBAYARAN ===\n- Nama Penerima Dana:\n- Metode Pencairan (Bank/E-Wallet):\n- Nomor Rekening / Nomor E-Wallet:\n\nMohon informasi langkah selanjutnya. Terima kasih.");
+    $partnerEmailSubject = rawurlencode('Pendaftaran partner kafe - Song Request');
+    $partnerEmailBody = rawurlencode(implode("\n", [
+        'Halo Tim Song Request,',
+        '',
+        'Saya ingin mendaftarkan kafe saya sebagai partner. Berikut data kami:',
+        '',
+        '=== DATA KAFE ===',
+        '- Nama kafe:',
+        '- Alamat URL yang diminta (songreq.app/...), huruf kecil, angka, tanda hubung:',
+        '- Alamat lengkap:',
+        '- Kota/kabupaten:',
+        '- Deskripsi singkat kafe:',
+        '- Nomor telepon kafe:',
+        '- Instagram atau tautan Google Maps:',
+        '- Logo kafe: dilampirkan (PNG/JPG/WebP, maks 2 MB)',
+        '',
+        '=== AKUN ADMIN KAFE ===',
+        '(Admin wajib sudah mendaftar akun pengguna di Song Request)',
+        '- Nama lengkap:',
+        '- Username akun Song Request:',
+        '- Email akun Song Request:',
+        '- Nomor WhatsApp:',
+        '- Username admin tambahan (opsional):',
+        '',
+        '=== INFORMASI PENCAIRAN ===',
+        '- Nama penerima dana (sesuai rekening):',
+        '- Metode pencairan (Transfer bank / E-wallet):',
+        '- Jika transfer bank, nama bank dan nomor rekening:',
+        '- Jika e-wallet, nama e-wallet dan nomor e-wallet:',
+        '',
+        'Mohon informasi langkah selanjutnya. Terima kasih.',
+    ]));
     ?>
     <!-- Modal Partner -->
     <div class="modal fade" id="partnerModal" tabindex="-1" aria-labelledby="partnerModalLabel" aria-hidden="true">
@@ -191,6 +218,16 @@
                         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>Antrean reguler (FIFO).</strong> Request gratis tetap berjalan sesuai urutan.</span></li>
                         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>Terhubung ke Spotify.</strong> Kelola antrean dan pemutaran dari dashboard.</span></li>
                     </ul>
+                    <div class="partner-steps">
+                        <p class="partner-steps-title">Sebelum mengirim email</p>
+                        <ol>
+                            <li>Daftarkan akun pengguna untuk calon admin kafe di <a href="<?= site_url('auth/register') ?>">halaman daftar</a>, lalu catat username-nya.</li>
+                            <li>Siapkan data kafe: nama, alamat URL yang diminta, alamat lengkap, kota, deskripsi, telepon, dan Instagram atau Google Maps.</li>
+                            <li>Siapkan data pencairan: nama penerima, metode, serta nama bank dan nomor rekening atau nama dan nomor e-wallet.</li>
+                            <li>Lampirkan logo kafe (PNG, JPG, atau WebP, maksimal 2 MB).</li>
+                        </ol>
+                        <p class="partner-steps-note">Template email sudah berisi semua kolom di atas. Superadmin akan menautkan kafe ke akun admin berdasarkan username yang Anda kirim.</p>
+                    </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Batal</button>

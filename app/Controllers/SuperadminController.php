@@ -121,7 +121,7 @@ class SuperadminController extends BaseController
                 $assignedIds[(int) $row['admin_id']] = true;
             }
             $candidates = $db->table('users')
-                ->select('id, name, email, role')
+                ->select('id, name, username, email, role')
                 ->whereIn('role', ['user', 'admin'])
                 ->where('is_active', true)
                 ->orderBy('name', 'ASC')
@@ -136,6 +136,7 @@ class SuperadminController extends BaseController
                     'id'    => (int) $user['id'],
                     'name'  => $user['name'],
                     'email' => $user['email'],
+                    'username' => $user['username'] ?? null,
                     'role'  => (string) $user['role'],
                 ];
             }
@@ -462,7 +463,7 @@ class SuperadminController extends BaseController
         }
         $adminIds = $this->getCafeAdminIds($cafeId, $cafe['admin_id'] ? (int) $cafe['admin_id'] : null);
         $admins   = $adminIds
-            ? $this->userModel->select('id, name, email, role')->whereIn('id', $adminIds)->orderBy('name', 'ASC')->findAll()
+            ? $this->userModel->select('id, name, username, email, role')->whereIn('id', $adminIds)->orderBy('name', 'ASC')->findAll()
             : [];
         return $this->response->setJSON([
             'success' => true,

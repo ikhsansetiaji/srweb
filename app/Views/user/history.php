@@ -1,116 +1,80 @@
 <?= $this->extend('layout/app') ?>
+<?php helper('ui'); ?>
 <?= $this->section('css') ?>
 <link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
-<link href="<?= base_url('assets/css/pages/user-history.css') ?>" rel="stylesheet">
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="container-lg py-5">
-    <div class="history-card shadow">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="history-card-title mb-0">
-                <i class="fas fa-history text-danger me-2"></i>Riwayat Request Lagu
-            </h3>
-            <a href="/user/dashboard" class="btn btn-outline-dark btn-sm rounded-pill px-3">
-                <i class="fas fa-arrow-left me-2"></i>Kembali
-            </a>
-        </div>
+<div class="sr-page">
+    <div class="sr-wrap">
+        <a href="/user/dashboard" class="sr-back"><?= sr_icon('arrow-left') ?>Dashboard</a>
+        <header class="sr-head">
+            <div>
+                <h1>Riwayat request</h1>
+                <p><?= empty($requests) ? 'Belum ada request' : count($requests) . ' request, terbaru di atas' ?></p>
+            </div>
+            <a href="/song-request/request" class="sr-btn sr-btn-primary"><?= sr_icon('music') ?>Request lagu</a>
+        </header>
+
         <?php if (empty($requests)): ?>
-            <div class="empty-state">
-                <i class="fas fa-music"></i>
-                <h5>Belum Ada Riwayat Request</h5>
-                <p class="text-muted small">Anda belum melakukan request lagu apapun. Yuk, request lagu kesukaanmu di kafe terdekat!</p>
-                <a href="/song-request/request" class="btn btn-danger mt-3 px-4">
-                    <i class="fas fa-music me-2"></i>Request Sekarang
-                </a>
+            <div class="sr-list sr-empty">
+                <p>Kamu belum pernah request lagu. Pilih kafe, cari lagu, lalu masukkan ke antrean reguler secara gratis atau antrean prioritas dengan saweran.</p>
+                <p><a href="/song-request/request" class="sr-btn sr-btn-quiet">Mulai request</a></p>
             </div>
         <?php else: ?>
-            <div class="history-table-container">
-                <table class="table table-sr">
-                    <thead>
-                        <tr>
-                            <th>Lagu</th>
-                            <th>Kafe</th>
-                            <th>Tipe Antrean</th>
-                            <th>Saweran</th>
-                            <th>Status</th>
-                            <th>Tanggal Request</th>
-                            <th class="text-end">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($requests as $req): ?>
-                            <tr>
-                                <td>
-                                    <div class="song-info">
-                                        <?php if (!empty($req['thumbnail'])): ?>
-                                            <img src="<?= esc($req['thumbnail']) ?>" alt="thumbnail">
-                                        <?php else: ?>
-                                            <div style="width:40px;height:40px;border-radius:6px;background:#2a2a3e;display:flex;align-items:center;justify-content:center;">
-                                                <i class="fas fa-music" style="opacity:0.3"></i>
-                                            </div>
-                                        <?php endif; ?>
-                                        <div>
-                                            <div class="song-title"><?= esc($req['title'] ?? 'Unknown') ?></div>
-                                            <div class="song-artist"><?= esc($req['artist'] ?? '') ?></div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="text-dark fw-semibold"><?= esc($req['nama_kafe'] ?? '') ?></span>
-                                </td>
-                                <td>
-                                    <?php if ($req['queue_type'] === 'priority'): ?>
-                                        <span class="badge badge-queue bg-danger bg-opacity-25 text-danger">Priority</span>
-                                    <?php else: ?>
-                                        <span class="badge badge-queue bg-secondary bg-opacity-25 text-white">Regular (FIFO)</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <span class="text-warning fw-semibold">
-                                        <?= $req['queue_type'] === 'priority' ? 'Rp ' . number_format($req['nominal'], 2, ',', '.') : 'Gratis' ?>
-                                    </span>
-                                </td>
-                                <td>
-                                    <?php
-                                        $statusColors = [
-                                            'pending_payment' => 'warning',
-                                            'waiting' => 'warning',
-                                            'playing' => 'info',
-                                            'done' => 'success',
-                                            'cancelled' => 'secondary',
-                                        ];
-                                        $color = $statusColors[$req['status']] ?? 'secondary';
-                                        $statusLabel = $req['status'] === 'pending_payment' ? 'Menunggu pembayaran' : ucfirst($req['status']);
-                                        $canRetryPayment = $req['queue_type'] === 'priority'
-                                            && in_array($req['status'], ['pending_payment', 'cancelled'], true)
-                                            && (($req['payment_status'] ?? null) === null
-                                                || in_array($req['payment_status'], ['pending', 'failed', 'expired'], true));
-                                    ?>
-                                    <span class="badge bg-<?= $color ?> badge-status"><?= esc($statusLabel) ?></span>
-                                    <?php if ($req['status'] === 'cancelled' && in_array($req['payment_status'] ?? '', ['failed', 'expired'], true)): ?>
-                                        <div class="small text-muted mt-1">Pembayaran <?= esc($req['payment_status']) ?></div>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <span class="small opacity-75">
-                                        <?= date('d M Y, H:i', strtotime($req['requested_at'])) ?> WIB
-                                    </span>
-                                </td>
-                                <td class="text-end">
-                                    <?php if ($canRetryPayment): ?>
-                                        <a href="/payment/checkout?request_id=<?= (int) $req['id'] ?>" class="btn-action-view">
-                                            <i class="fas fa-credit-card me-1"></i>Lanjut Bayar
-                                        </a>
-                                    <?php else: ?>
-                                        <a href="<?= !empty($req['cafe_slug']) ? base_url(rawurlencode($req['cafe_slug'])) : '/song-request/request?cafe_id=' . (int) $req['cafe_id'] ?>" class="btn-action-view">
-                                            <i class="fas fa-play me-1"></i>Request Lagi
-                                        </a>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+            <div class="sr-history" role="table" aria-label="Riwayat request lagu">
+                <div class="sr-history-head" role="row">
+                    <span role="columnheader">Lagu</span>
+                    <span role="columnheader">Kafe</span>
+                    <span role="columnheader">Antrean</span>
+                    <span role="columnheader" class="sr-end">Saweran</span>
+                    <span role="columnheader">Status</span>
+                    <span role="columnheader">Waktu request</span>
+                    <span role="columnheader" class="sr-end">Aksi</span>
+                </div>
+                <?php foreach ($requests as $req): ?>
+                    <?php
+                        $st = sr_request_status($req['status'] ?? null);
+                        $isPriority = ($req['queue_type'] ?? '') === 'priority';
+                        $paymentNote = null;
+                        if (($req['status'] ?? '') === 'cancelled' && in_array($req['payment_status'] ?? '', ['failed', 'expired'], true)) {
+                            $paymentNote = $req['payment_status'] === 'failed' ? 'Pembayaran gagal' : 'Pembayaran kedaluwarsa';
+                        }
+                    ?>
+                    <div class="sr-history-row" role="row">
+                        <div class="sr-history-song" role="cell">
+                            <?php if (!empty($req['thumbnail'])): ?>
+                                <img class="sr-cover" src="<?= esc($req['thumbnail'], 'attr') ?>" alt="">
+                            <?php else: ?>
+                                <span class="sr-cover sr-cover-empty"><?= sr_icon('music') ?></span>
+                            <?php endif; ?>
+                            <div class="sr-row-body">
+                                <p class="sr-row-title"><?= esc($req['title'] ?? 'Tanpa judul') ?></p>
+                                <p class="sr-row-meta"><?= esc($req['artist'] ?? '') ?></p>
+                            </div>
+                        </div>
+                        <div class="sr-history-cafe" role="cell"><?= esc($req['nama_kafe'] ?? '-') ?></div>
+                        <div role="cell">
+                            <span class="sr-tag<?= $isPriority ? ' is-priority' : '' ?>"><?= $isPriority ? 'Prioritas' : 'Reguler' ?></span>
+                        </div>
+                        <div class="sr-history-amount sr-mono<?= $isPriority ? '' : ' is-free' ?>" role="cell">
+                            <?= $isPriority ? esc(sr_rupiah($req['nominal'] ?? 0)) : 'Gratis' ?>
+                        </div>
+                        <div role="cell">
+                            <span class="sr-status is-<?= $st['tone'] ?>"><?= esc($st['label']) ?></span>
+                            <?php if ($paymentNote): ?>
+                                <span class="sr-history-sub"><?= esc($paymentNote) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="sr-history-date sr-mono" role="cell"><?= esc(sr_date($req['requested_at'] ?? null)) ?> WIB</div>
+                        <div class="sr-history-action" role="cell">
+                            <?php if (sr_can_retry_payment($req)): ?>
+                                <a href="/payment/checkout?request_id=<?= (int) $req['id'] ?>" class="sr-btn sr-btn-primary sr-btn-sm">Lanjut bayar</a>
+                            <?php else: ?>
+                                <a href="<?= esc(sr_cafe_url($req, 'cafe_slug', 'cafe_id'), 'attr') ?>" class="sr-btn sr-btn-quiet sr-btn-sm">Request lagi</a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
             </div>
         <?php endif; ?>
     </div>

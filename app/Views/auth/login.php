@@ -1,104 +1,83 @@
 <?= $this->extend('layout/app') ?>
+<?php helper('ui'); ?>
+<?= $this->section('css') ?>
+<link href="<?= base_url('assets/css/pages/user-pages.css') ?>" rel="stylesheet">
+<?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="container-lg py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-5">
-                    <h2 class="fw-bold mb-4 text-center">Login</h2>
-                    <?php if ($notice = session()->getFlashdata('reset_notice')): ?>
-                        <div class="alert alert-info" role="status"><?= esc($notice) ?></div>
-                    <?php endif; ?>
-                    <form id="loginForm" method="POST" action="/auth/login">
-                        <div class="mb-3">
-                            <label for="email" class="form-label fw-600">Email</label>
-                            <input type="email" class="form-control form-control-lg" id="email" name="email" required>
-                            <div class="invalid-feedback"></div>
-                        </div>
-                        <div class="mb-4">
-                            <label for="password" class="form-label fw-600">Password</label>
-                            <div class="input-group">
-                                <input type="password" class="form-control form-control-lg" id="password" name="password" required>
-                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('password', this)" tabindex="-1">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                            </div>
-                            <div class="invalid-feedback" id="passwordError"></div>
-                        </div>
-                        <div class="text-end mb-3">
-                            <a href="/auth/forgot-password" class="text-danger small">Lupa kata sandi?</a>
-                        </div>
-                        <button type="submit" class="btn btn-danger btn-lg w-100 mb-3" id="loginBtn">
-                            <i class="fas fa-sign-in-alt"></i> Login
-                        </button>
-                        <p class="text-center text-muted">
-                            Belum punya akun? <a href="/auth/register" class="text-danger fw-bold">Daftar sekarang</a>
-                        </p>
-                    </form>
-                </div>
+<div class="sr-page sr-auth">
+    <div class="sr-auth-card sr-rise">
+        <h1>Masuk</h1>
+        <p class="sr-auth-lead">Gunakan username atau email akun Song Request</p>
+        <?php if ($notice = session()->getFlashdata('reset_notice')): ?>
+            <div class="sr-notice" role="status"><?= sr_icon('info') ?><span><?= esc($notice) ?></span></div>
+        <?php endif; ?>
+        <form id="loginForm" method="POST" action="/auth/login" novalidate>
+            <div class="sr-field">
+                <label class="sr-label" for="login">Username atau email</label>
+                <input type="text" class="sr-input" id="login" name="login" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100">
+                <span class="sr-hint is-error" data-error-for="login"></span>
             </div>
-        </div>
+            <div class="sr-field">
+                <label class="sr-label" for="password">Kata sandi</label>
+                <div class="sr-input-wrap">
+                    <input type="password" class="sr-input" id="password" name="password" required autocomplete="current-password">
+                    <button type="button" class="sr-reveal" data-reveal="password" aria-label="Tampilkan kata sandi"><?= sr_icon('eye') ?></button>
+                </div>
+                <span class="sr-hint is-error" data-error-for="password"></span>
+            </div>
+            <div class="sr-auth-row">
+                <span></span>
+                <a href="/auth/forgot-password">Lupa kata sandi</a>
+            </div>
+            <button type="submit" class="sr-btn sr-btn-primary sr-btn-block" id="loginBtn">Masuk</button>
+        </form>
+        <p class="sr-auth-alt">Belum punya akun? <a href="/auth/register">Daftar</a></p>
     </div>
 </div>
+<?= $this->endSection() ?>
+<?= $this->section('js') ?>
+<?= $this->include('auth/_reveal_script') ?>
 <script>
 (function () {
-    // ===== LOGIN FORM =====
-    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+    const form = document.getElementById('loginForm');
+    const btn = document.getElementById('loginBtn');
+    const setError = (field, msg) => {
+        const input = document.getElementById(field);
+        const hint = document.querySelector(`[data-error-for="${field}"]`);
+        if (input) input.classList.toggle('is-invalid', !!msg);
+        if (hint) hint.textContent = msg || '';
+    };
+    form.addEventListener('submit', async function (e) {
         e.preventDefault();
-        const btn      = document.getElementById('loginBtn');
-        const email    = document.getElementById('email').value;
+        const login = document.getElementById('login').value.trim();
         const password = document.getElementById('password').value;
-        btn.disabled  = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
-        // Bersihkan error lama
-        document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
-        document.querySelectorAll('.form-control').forEach(el => el.classList.remove('is-invalid'));
+        setError('login', login ? '' : 'Username atau email wajib diisi');
+        setError('password', password ? '' : 'Kata sandi wajib diisi');
+        if (!login || !password) return;
+        btn.disabled = true;
+        btn.textContent = 'Memproses…';
         try {
             const response = await fetch('/auth/login', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({ email, password })
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ login, password })
             });
             const data = await response.json();
             if (data.success) {
                 window.location.href = data.redirect;
-            } else if (data.errors) {
-                // Validation errors
-                Object.entries(data.errors).forEach(([field, msg]) => {
-                    const input = document.getElementById(field);
-                    if (input) {
-                        input.classList.add('is-invalid');
-                        input.nextElementSibling.textContent = msg;
-                    }
-                });
-                btn.disabled  = false;
-                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                return;
+            }
+            if (data.errors) {
+                Object.entries(data.errors).forEach(([field, msg]) => setError(field, msg));
             } else {
-                showAlert(data.message || 'Login gagal', 'danger');
-                btn.disabled  = false;
-                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                showAlert(data.message || 'Gagal masuk', 'danger');
             }
         } catch (error) {
             showAlert('Terjadi kesalahan: ' + error.message, 'danger');
-            btn.disabled  = false;
-            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
         }
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
     });
-    // Menggunakan showAlert global dari helpers.js
 })();
-function togglePassword(id, btn) {
-    var inp = document.getElementById(id);
-    var icon = btn.querySelector('i');
-    if (inp.type === 'password') {
-        inp.type = 'text';
-        icon.className = 'fas fa-eye-slash';
-    } else {
-        inp.type = 'password';
-        icon.className = 'fas fa-eye';
-    }
-}
 </script>
 <?= $this->endSection() ?>
