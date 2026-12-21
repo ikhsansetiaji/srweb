@@ -4,6 +4,28 @@ use App\Services\AggregateQueueService;
 use CodeIgniter\Model;
 class SongRequestModel extends Model
 {
+    /** Nominal saweran minimal (Rupiah) untuk antrean prioritas, berlaku untuk web dan aplikasi Android. */
+    public const MIN_PRIORITY_NOMINAL = 5000;
+
+    /**
+     * Aturan validasi nominal yang sama untuk semua titik masuk (web dan API).
+     */
+    public static function nominalValidationRule(?string $queueType): array
+    {
+        if ($queueType === 'fifo') {
+            return ['rules' => 'permit_empty|integer'];
+        }
+        $min = self::MIN_PRIORITY_NOMINAL;
+        $label = 'Rp ' . number_format($min, 0, ',', '.');
+        return [
+            'rules'  => 'required|integer|greater_than_equal_to[' . $min . ']',
+            'errors' => [
+                'required'              => 'Nominal saweran wajib diisi.',
+                'integer'               => 'Nominal saweran harus berupa angka.',
+                'greater_than_equal_to' => "Nominal saweran minimal {$label}.",
+            ],
+        ];
+    }
     protected $table = 'song_requests';
     protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
