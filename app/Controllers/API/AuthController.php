@@ -26,7 +26,18 @@ class AuthController extends ResourceController
             'username' => 'required|string|min_length[3]|max_length[30]',
             'email' => 'required|valid_email|is_unique[users.email]',
             'password' => 'required|min_length[8]',
-            'phone' => 'permit_empty|string|max_length[20]',
+            // Disamakan dengan form daftar web: nomor HP wajib agar notifikasi WhatsApp bisa terkirim.
+            'phone' => [
+                'rules'  => 'required|string|min_length[9]|max_length[20]',
+                'errors' => [
+                    'required'   => 'Nomor HP wajib diisi.',
+                    'min_length' => 'Nomor HP minimal 9 digit.',
+                    'max_length' => 'Nomor HP maksimal 20 karakter.',
+                ],
+            ],
+            'phone_wa' => 'permit_empty|string|max_length[20]',
+            'is_wa_same' => 'permit_empty',
+            'wa_notif_enabled' => 'permit_empty',
         ];
         if (!$this->validate($rules)) {
             return $this->failValidationErrors($this->validator->getErrors());
@@ -39,9 +50,17 @@ class AuthController extends ResourceController
             'role' => 'user',
         ];
         $phone = trim((string) ($json['phone'] ?? $this->request->getVar('phone') ?? ''));
-        if ($phone !== '') {
-            $data['phone'] = $phone;
-        }
+        $phoneWa = trim((string) ($json['phone_wa'] ?? $this->request->getVar('phone_wa') ?? ''));
+        $isWaSame = filter_var($json['is_wa_same'] ?? $this->request->getVar('is_wa_same') ?? true, FILTER_VALIDATE_BOOLEAN);
+        $waNotifEnabled = $json['wa_notif_enabled'] ?? $this->request->getVar('wa_notif_enabled') ?? true;
+
+        // Logika nomor WhatsApp sama dengan AuthController (web).
+        $finalPhoneWa = ($isWaSame || $phoneWa === '') ? $phone : $phoneWa;
+        $normalizedPhoneWa = (new \App\Services\FonnteService())->normalizePhone($finalPhoneWa) ?: $finalPhoneWa;
+
+        $data['phone'] = $phone;
+        $data['phone_wa'] = $normalizedPhoneWa;
+        $data['wa_notif_enabled'] = \App\Services\WhatsAppNotificationService::parseBoolean($waNotifEnabled);
         $result = $this->authService->register($data);
         if ($result['success']) {
             return $this->respondCreated([

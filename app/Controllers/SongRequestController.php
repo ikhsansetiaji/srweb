@@ -119,7 +119,7 @@ class SongRequestController extends BaseController
     public function createRequest()
     {
         $queueType = $this->request->getVar('queue_type');
-        $nominalRule = ($queueType === 'fifo') ? 'permit_empty|integer' : 'required|integer|greater_than[0]';
+        $nominalRule = \App\Models\SongRequestModel::nominalValidationRule($queueType);
         $rules = [
             'cafe_id'    => 'required|integer',
             'song_id'    => 'required|integer',

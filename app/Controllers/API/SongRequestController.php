@@ -28,7 +28,7 @@ class SongRequestController extends ResourceController
         }
         $json = $this->request->getJSON(true) ?: [];
         $queueType = $json['queue_type'] ?? $this->request->getVar('queue_type') ?? 'priority';
-        $nominalRule = ($queueType === 'fifo') ? 'permit_empty|integer' : 'required|integer|greater_than[0]';
+        $nominalRule = \App\Models\SongRequestModel::nominalValidationRule($queueType);
         $fcmToken = $json['fcm_token'] ?? $this->request->getVar('fcm_token');
         $installationId = $json['installation_id'] ?? $this->request->getVar('installation_id');
         $fcmToken = is_string($fcmToken) ? trim($fcmToken) : $fcmToken;
